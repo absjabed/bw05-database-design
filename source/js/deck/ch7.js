@@ -40,23 +40,29 @@ const store = (fits, why, wrong, tip, note) => ({
 
 export const ch7 = [
   {
-    chapter: 7, title: 'How search works',
+    chapter: 7, title: 'Search',
     createScene: diagram('A query answered by three kinds of index in turn: sorted, full-text and vector'),
     slides: [
       {
         title: 'Rung one: an exact match is a seek',
+        term: 'Exact match: index seek',
+        define: 'An equality filter on an indexed column is answered by walking the B-tree to one entry.',
         text: 'Find order <code>ORD-1001</code>. A sorted index walks straight to it.',
         state: { nodes: { query: query({ tag: 'equals ORD-1001' }), sorted: sorted({ cls: 'is-active', tag: 'seek: one entry', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Four rungs, about 40 seconds each, each a different question. Rung one is the lookup from chapter 4: three or four levels of a tree, whatever the table size.',
       },
       {
         title: 'Rung two: “starts with” is a range',
+        term: 'Prefix search: range scan',
+        define: 'Values with the same beginning sit together in a sorted index. One seek finds the first, then the database reads along the index.',
         text: 'Everything that starts with <code>ORD-10</code> sits side by side in the same index. One seek, then read along.',
         state: { nodes: { query: query({ tag: 'starts ORD-10' }), sorted: sorted({ cls: 'is-active', tag: 'range: neighbours', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'The same index, a different question. This is the phone book from chapter 4: it finds every name that starts with "Sm", and cannot find every name that ends in "son".',
       },
       {
         title: 'Rung three: a word needs its own index',
+        term: 'Full-text: inverted index',
+        define: 'Full-text search uses an inverted index: a list of every word together with the rows that contain it. It answers which rows contain a word without reading the rows.',
         text: `<code>LIKE '%wireless%'</code> scans every row. A full-text index stores each word with the rows that contain it.`,
         points: [
           'Built into SQL Server and PostgreSQL.',
@@ -67,6 +73,8 @@ export const ch7 = [
       },
       {
         title: 'Rung four: same meaning, no shared word',
+        term: 'Vector search: embeddings',
+        define: 'An embedding is a list of numbers that a model produces for a text, placed so that similar meanings are close together. A vector index finds the nearest neighbours of a query.',
         text: '“Something to keep my coffee hot” should find the thermal mug. An embedding turns text into a list of numbers; similar meanings land close together.',
         points: ['A vector index finds the nearest ones.'],
         state: { nodes: { query: query({ tag: 'keep my coffee hot' }), sorted: sorted({ cls: 'is-out' }), fulltext: fulltext({ cls: 'is-out', tag: 'no shared word' }), vector: vector({ cls: 'is-active', tag: 'nearest meaning', tagTone: 'accent' }) }, links: { ...ask1('off'), ...ask2('off'), ...ask3 } },
@@ -85,10 +93,12 @@ export const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'How many databases?',
+    chapter: 7, title: 'Polyglot persistence',
     slides: [
       {
         title: 'Most systems run one database',
+        term: 'Polyglot persistence',
+        define: 'Using more than one kind of database in one system, each for the question it answers best. Every extra one is one more to run.',
         text: 'A realistic growth path, not an architecture poster.',
         table: {
           head: ['Stage', 'What it runs', 'How common'],
@@ -113,10 +123,12 @@ export const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'The stores we run',
+    chapter: 7, title: 'Database types',
     slides: [
       {
         title: 'SQL Server, Azure SQL: start here',
+        term: 'Relational database',
+        define: 'Tables, keys, SQL and ACID transactions. Also written RDBMS. The default choice for business data.',
         text: 'Six stores we run, each in a system where it fits. This is the first: most systems need only this one.',
         table: store(
           'Orders, billing, bookings, HR or ERP: anything with money and related records.',
@@ -128,6 +140,8 @@ export const ch7 = [
       },
       {
         title: 'Redis: fast, and allowed to forget',
+        term: 'In-memory key-value store',
+        define: 'Data is kept in memory and fetched by one key. Extremely fast, with expiry built in. Used as a cache, for sessions and for counters.',
         text: 'The question: what needs an answer in under a millisecond, and can be lost without harm?',
         table: store(
           'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
@@ -140,6 +154,8 @@ export const ch7 = [
       },
       {
         title: 'MongoDB: one document, any shape',
+        term: 'Document database',
+        define: 'Stores each record as one JSON-like document, and documents in one collection may have different fields. One of the NoSQL families.',
         text: 'The question: what if each record has its own shape, and is read whole?',
         table: store(
           'A catalogue where a phone and a shirt have different fields. Forms that all differ. Content management.',
@@ -151,6 +167,8 @@ export const ch7 = [
       },
       {
         title: 'Cassandra: built for endless writes',
+        term: 'Wide-column database',
+        define: 'Rows are grouped by a partition key and spread over many machines. Built for very high write volume, read back by key.',
         text: 'The question: what if writes never stop, and every read goes by one key?',
         table: store(
           'Chat history, delivery tracking pings, sensor readings, audit trails.',
@@ -163,6 +181,8 @@ export const ch7 = [
       },
       {
         title: 'Vector search: not only Pinecone',
+        term: 'Vector database',
+        define: 'Stores embeddings and finds the nearest ones to a query. It can be a dedicated service or an extension of a relational database.',
         text: 'PostgreSQL (with pgvector) and Azure SQL hold vectors too. The question: what is nearest in meaning?',
         table: store(
           '“Ask our documents” assistants for support or HR policy. Duplicate tickets. Search by meaning.',
@@ -175,6 +195,8 @@ export const ch7 = [
       },
       {
         title: 'Search engine: a copy that ranks',
+        term: 'Search engine',
+        define: 'A store built on inverted indexes that returns the best matches first, with typo tolerance and word stems.',
         text: 'Elasticsearch, OpenSearch. The question: which rows contain this word, best match first?',
         table: store(
           'Product or site search with typos and ranking. Log search.',
@@ -187,10 +209,12 @@ export const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Analysing the business',
+    chapter: 7, title: 'OLTP and OLAP',
     slides: [
       {
         title: 'Analysis asks the opposite question',
+        term: 'OLTP and OLAP',
+        define: 'OLTP (online transaction processing): many small reads and writes that run the business. OLAP (online analytical processing): a few very large read-only questions over history. A data warehouse holds cleaned, structured data for OLAP. A data lake holds raw files. A lakehouse, the model behind Databricks, adds tables and SQL on top of a lake.',
         text: 'Many small reads and writes run the business. Analysis asks a few huge questions across years. Climb only as far as needed.',
         table: {
           head: ['Step', 'What it is', 'Use it when'],
@@ -252,17 +276,21 @@ export const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Keeping stores in step',
+    chapter: 7, title: 'Source of truth',
     createScene: diagram('The orders database feeding Redis and a search index, with a warehouse and a vector index added only if needed'),
     slides: [
       {
         title: 'One source of truth',
+        term: 'Source of truth',
+        define: 'The one store where a fact is written, and which wins any disagreement. Every other store holds a copy derived from it.',
         text: 'Orders are written in one place. Every other store holds a copy made from it.',
         state: { nodes: { ordersDb: ordersDb({ cls: 'is-active', tag: 'source of truth', tagTone: 'accent' }), redis: redis(), search: search() }, links: feeds(false) },
         notes: 'This is the realistic final state of the picture that has grown all session: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example.',
       },
       {
         title: 'Copies are fed one way',
+        term: 'One-way synchronization',
+        define: 'Copies are fed from the source of truth, either by change data capture, which reads the transaction log, or by events on a queue. The copies are eventually consistent and can be rebuilt.',
         text: 'Redis and the search index never write back. They run slightly behind, and can be rebuilt from the source.',
         refs: ['BW-06'],
         state: { nodes: { ordersDb: ordersDb({ tag: 'all writes' }), redis: redis({ tag: 'can be rebuilt' }), search: search({ cls: 'is-active', tag: 'slightly behind', tagTone: 'accent' }) }, links: feeds(true) },

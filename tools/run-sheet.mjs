@@ -26,6 +26,7 @@ const live = slides.filter((s) => s.slide.live);
 const votes = slides.filter((s) => s.slide.vote);
 const skips = slides.filter((s) => s.slide.skip);
 const cards = slides.filter((s) => s.slide.board?.fresh);
+const terms = slides.filter((s) => s.slide.term);
 
 const md = `# BW-05 run sheet
 
@@ -72,6 +73,14 @@ ${rows(cards, (s) => [s.n, s.slide.board.turned, plain(s.slide.title)])}
 ## Skip if late
 
 ${skips.length ? `| Slide | Slide title |\n|---|---|\n${rows(skips, (s) => [s.n, plain(s.slide.title)])}` : 'None marked.'}
+
+## Concepts by slide
+
+The standard name shown above the slide's title, and one line to say about it. The same line opens the speaker notes (N).
+
+| Slide | Concept | In one line |
+|---|---|---|
+${rows(terms, (s) => [s.n, plain(s.slide.term), plain(s.slide.define)])}
 
 ## Before the session
 

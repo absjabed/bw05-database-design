@@ -611,6 +611,8 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .notes[hidden] { display: none; }
 .notes h2 { margin: 0 0 6px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
 .notes p { margin: 0; font-size: 16px; line-height: 1.45; }
+.notes .notes__concept { margin-bottom: 9px; padding-left: 11px; border-left: 3px solid var(--accent); font-size: 15px; color: var(--ink-2); }
+.notes__concept b { color: var(--ink); font-weight: 700; }
 .notes__foot { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink-3); }
 .notes__foot b { color: var(--ink); font-weight: 650; }
 .notes__foot time { font: 600 13px var(--font-mono); font-variant-numeric: tabular-nums; }
@@ -1767,6 +1769,8 @@ const ch1 = [
     slides: [
       {
         title: 'A table is a spreadsheet with rules',
+        term: 'Table, column, data type',
+        define: 'A table holds rows of one kind of thing. Every column has a data type and may carry constraints such as NOT NULL. All the tables, columns, keys and rules together are the schema.',
         text: 'Rows and columns, but every column has a type, and the database refuses a row that breaks one.',
         code: { text: ORDERS_TABLE },
         state: { nodes: { orders: orders({ cls: 'is-active', tag: 'one row per order', tagTone: 'accent' }) }, links: {} },
@@ -1774,6 +1778,8 @@ const ch1 = [
       },
       {
         title: 'The primary key names one row',
+        term: 'Primary key',
+        define: 'The column, or set of columns, that identifies exactly one row. It is unique and never empty. Every table should have one.',
         text: 'No two rows share an <code>OrderId</code>, and it is never empty. <code>GET /orders/1001</code> asks for exactly one row.',
         code: { text: ORDERS_TABLE, hl: [2] },
         state: { nodes: { orders: orders({ cls: 'is-active', tag: 'PK: OrderId', tagTone: 'accent' }) }, links: {} },
@@ -1781,6 +1787,8 @@ const ch1 = [
       },
       {
         title: 'A foreign key points at another row',
+        term: 'Foreign key',
+        define: 'A column that holds the primary key of a row in another table. The database refuses a value that points at no row. That guarantee is called referential integrity.',
         text: '<code>Orders.CustomerId</code> holds the key of one customer row. An order for a customer who does not exist is refused.',
         code: { text: `
 ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
@@ -1791,6 +1799,8 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
       },
       {
         title: 'Four tables, three foreign keys',
+        term: 'Schema and ER diagram',
+        define: 'An entity-relationship (ER) diagram draws the schema: one box per table, one arrow per foreign key.',
         text: 'An order line is one product on one order. It points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
         state: { nodes: { orders: orders(), customers: customers(), lines: lines({ cls: 'is-active', tag: '2 foreign keys', tagTone: 'accent' }), products: products() }, links: { ...toCustomer(), ...fromLines } },
         notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Other systems call this table OrderItems, OrderDetails or line items: the same thing. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
@@ -1802,6 +1812,8 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
     slides: [
       {
         title: 'Four moves answer most questions',
+        term: 'SQL: WHERE, JOIN, GROUP BY',
+        define: 'SQL states the result wanted, not the steps to get it. WHERE keeps the rows that match, JOIN follows a key into another table, GROUP BY folds rows into one line per group, ORDER BY sorts.',
         text: 'Each query asks December’s data one question.',
         live: 'L1-tour.sql',
         table: {
@@ -1912,23 +1924,29 @@ CREATE TABLE Orders (
 
 const ch2 = [
   {
-    chapter: 2, title: 'Three relationships',
+    chapter: 2, title: 'Relationships',
     createScene: diagram('Orders tables joined one-to-one, one-to-many and many-to-many, with an arrow from each foreign key to the table it refers to'),
     slides: [
       {
         title: 'One-to-one: one table split in two',
+        term: 'One-to-one relationship',
+        define: 'How many rows may stand on each side of a relationship is its cardinality: one-to-one, one-to-many or many-to-many. One-to-one: a row matches at most one row in the other table, which reuses the same primary key.',
         text: 'Every profile row belongs to exactly one customer. Split a table like this when columns are optional, rarely read or sensitive.',
         state: { nodes: { customers: customers(), profiles: profiles({ cls: 'is-active', tag: 'one-to-one', tagTone: 'accent' }) }, links: profileKey(true) },
         notes: 'CustomerProfiles uses the customer key as its own: its primary key is also its foreign key, so a customer has at most one profile. Three honest reasons to split: columns most customers leave empty, columns few screens read, and columns that need tighter access, such as a date of birth. Without one of those reasons, keep one table.',
       },
       {
         title: 'One-to-many: key on the many side',
+        term: 'One-to-many relationship',
+        define: 'One row on one side, many on the other: one customer, many orders. The foreign key sits on the many side. This is the most common relationship in any database.',
         text: 'A customer has many orders. Each order carries one <code>CustomerId</code>, and the customer row carries nothing.',
         state: { nodes: { customers: customers(), profiles: profiles(), orders: orders({ cls: 'is-active', tag: 'one-to-many', tagTone: 'accent' }) }, links: { ...profileKey(), ...orderKey(true) } },
         notes: 'This is the shape of most of any database. The order knows its customer; the customer row does not list its orders. To get them, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file.',
       },
       {
         title: 'Many-to-many needs a table in between',
+        term: 'Many-to-many: junction table',
+        define: 'Many rows on both sides. One foreign key cannot store it, so a third table holds one row per pair. That table is called a junction table; link, bridge and join table mean the same.',
         text: 'A product sits in many categories, and a category holds many products. One row per pair goes in <code>ProductCategories</code>.',
         code: { text: `
 CREATE TABLE ProductCategories (
@@ -1940,6 +1958,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'OrderLines is the same shape',
+        term: 'Junction table with data',
+        define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
         text: 'An order holds many products, and a product is on many orders. This link table also carries data: quantity and unit price.',
         state: { nodes: { orders: orders(), lines: lines({ cls: 'is-active', tag: 'two keys + data', tagTone: 'accent' }), products: products(), pairs: pairs({ tag: 'two keys only' }), categories: categories() }, links: { ...lineKeys(true), ...pairKeys() } },
         notes: 'Same shape, same colour: two foreign keys pointing down at the tables they join. The difference is that this link has facts of its own: how many, and at what price. That unit price gets its own line in a moment. Reading tip: a table with two foreign keys and little else is a many-to-many.',
@@ -1947,10 +1967,12 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Each fact stored once',
+    chapter: 2, title: 'Normalization',
     slides: [
       {
         title: 'Two truths for one customer',
+        term: 'Redundancy: update anomaly',
+        define: 'Redundancy is the same fact stored in more than one row. An update anomaly follows: one copy is changed, another is missed, and the database now holds two answers. Insert and delete anomalies come from the same cause.',
         text: 'Name and email are copied onto every order. The email changes: 500 rows to update, and one is missed.',
         table: {
           head: ['OrderId', 'CustomerName', 'CustomerEmail', 'TotalAmount'],
@@ -1967,7 +1989,9 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'One row to change, one truth',
-        text: 'The email lives on the customer row. Each order carries only the key.',
+        term: 'Normalization',
+        define: 'Arranging tables so that each fact is stored in exactly one place, and every other table refers to it by key. It removes contradictions. The price is more tables, and a join to read them together.',
+        text: 'The email lives on the customer row, and each order carries only the key. Storing each fact once is called normalization.',
         table: {
           head: ['Table', 'Key', 'The row holds'],
           rows: [
@@ -1978,11 +2002,30 @@ CREATE TABLE ProductCategories (
           ],
           hl: 0,
         },
-        notes: 'Each fact has one home. That is all "normalisation" needs to mean today; nobody needs the numbered normal forms. The price is a join: to show the name beside an order, the database looks it up through the key, as the tour did. That price is usually worth paying. The next slide is about when it is not.',
+        notes: 'Each fact has one home: that is normalization. The price is a join: to show the name beside an order, the database looks it up through the key, as the tour did. That price is usually worth paying. Next: the normal forms by name, then when not to normalize.',
+      },
+      {
+        title: 'Three normal forms cover most designs',
+        term: 'Normal forms: 1NF, 2NF, 3NF',
+        define: 'Numbered rules that say how normalized a table is. Each form includes the ones before it. Six are commonly listed (1NF, 2NF, 3NF, BCNF, 4NF, 5NF). A schema in third normal form is what people mean by normalized.',
+        text: 'Each normal form is a stricter rule for “each fact once”. Six are commonly listed. Most designs stop at the third.',
+        table: {
+          head: ['Form', 'Rule', 'Broken by'],
+          rows: [
+            ['1NF', 'One value in each cell', 'A list of tags in one column'],
+            ['2NF', 'Every column depends on the whole key', 'A category name stored in <code>ProductCategories</code>'],
+            ['3NF', 'Every column depends on nothing but the key', 'A customer email stored in <code>Orders</code>'],
+          ],
+          hl: 2,
+          note: 'BCNF, 4NF and 5NF are stricter rules for rare cases. Each step up: fewer contradictions, more tables and joins.',
+        },
+        notes: 'About one minute. How many: six are commonly listed (1NF, 2NF, 3NF, BCNF, 4NF, 5NF), and textbooks add two more. Each one includes those before it. In practice "normalized" means third normal form. The memory aid: every column depends on the key (1NF), the whole key (2NF), and nothing but the key (3NF). 1NF: one value per cell, so no lists in a column and no repeating columns such as Phone1, Phone2. 2NF only matters when the key has more than one column: ProductCategories is keyed by product and category together, and a category name depends on the category alone. 3NF: the email two slides back depends on the customer, not on the order. Complexity: every step up adds tables and joins, and removes one way for the data to contradict itself. So design the tables that take the writes to 3NF, then copy on purpose where a measurement shows the need. That is the next slide.',
       },
       {
         title: 'Copy on purpose: history or speed',
-        text: 'Two columns in the Orders database look like copies. Both are deliberate.',
+        term: 'Denormalization',
+        define: 'Storing a copy on purpose, to keep history or to make reads faster. It trades simple writes for fast reads: every copy needs an owner who keeps it correct. Do it after measuring, not by default.',
+        text: 'Denormalization is a copy kept on purpose. Two columns in the Orders database look like copies, and both are deliberate.',
         table: {
           rows: [
             ['<code>OrderLines.UnitPrice</code>', 'A different fact: the price on the day of sale. Product prices change. The order must not.'],
@@ -1990,16 +2033,19 @@ CREATE TABLE ProductCategories (
             ['The rule', 'Copy for history or for read speed, and know who keeps the copy correct.'],
           ],
           hl: 2,
+          note: 'Normalize the tables that take the writes. Denormalize copies made for reading: reports, search, caches.',
         },
-        notes: 'UnitPrice is not really a copy: the list price and the price paid are two facts that happen to be equal on the day of the sale. TotalAmount is a true copy, kept for read speed: the order list shows it without adding up the lines. Someone must own it: whoever changes the lines updates the total in the same transaction. That is chapter 3.',
+        notes: 'UnitPrice is not really a copy: the list price and the price paid are two facts that happen to be equal on the day of the sale. TotalAmount is a true copy, kept for read speed: the order list shows it without adding up the lines. Someone must own it: whoever changes the lines updates the total in the same transaction. That is chapter 3. When not to normalize further: reporting tables, search indexes and caches are denormalized on purpose, because they are copies fed from the normalized source.',
       },
     ],
   },
   {
-    chapter: 2, title: 'Everyday choices',
+    chapter: 2, title: 'Design choices',
     slides: [
       {
         title: 'Numbers are guessable. GUIDs are big.',
+        term: 'Surrogate key: int or GUID',
+        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
         text: 'The choice is made once per table and is painful to change. Know what each costs.',
         refs: ['BW-03'],
         table: {
@@ -2016,6 +2062,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'Store UTC. Convert in the UI.',
+        term: 'Audit columns, stored in UTC',
+        define: 'CreatedAt and UpdatedAt record when a row was written. Store them in UTC, set them in one place, and convert to local time only when showing them.',
         text: '<code>CreatedAt</code> and <code>UpdatedAt</code>: one stored instant, shown in each viewer’s time. Set them in one place, never by hand in each endpoint.',
         table: {
           head: ['Stored, in UTC', 'Viewer in', 'The screen shows'],
@@ -2030,6 +2078,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'Soft delete: flag it, do not remove it',
+        term: 'Soft delete',
+        define: 'Marking a row as deleted with a flag column instead of removing it. History and foreign keys stay intact. Every query must then filter on the flag.',
         text: 'Old orders still point at a discontinued product, so it gets a flag. That flag has three costs.',
         aside: 'Soft delete is the recycle bin nobody ever empties.',
         table: {
@@ -2044,7 +2094,7 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Read a design together',
+    chapter: 2, title: 'Design review',
     slides: [
       {
         title: 'Find three smells in this table',
@@ -2055,6 +2105,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'A copy, a list in a string, a float',
+        term: 'Normal forms, applied',
+        define: 'The copied email breaks third normal form: it depends on the customer, not on the order. The list of tags in one column breaks first normal form. Money in a float is a data type mistake: use decimal.',
         points: [
           '<code>CustomerEmail</code>: a second copy of a fact that belongs to <code>Customers</code>.',
           '<code>Tags</code>: a many-to-many squeezed into a string. It cannot be joined or indexed.',
@@ -2076,7 +2128,7 @@ CREATE TABLE ProductCategories (
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
-        know: 'How to read a design: relationships, each fact stored once, and copies made on purpose.',
+        know: 'How to read a design: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
         notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:31.',
       },
@@ -2116,16 +2168,20 @@ const row2 = (o = {}) => ({ x: 0, y: 1.6, title: 'Row 2', sub: 'lid stock', tone
 
 const ch3 = [
   {
-    chapter: 3, title: 'All or nothing',
+    chapter: 3, title: 'Transactions',
     slides: [
       {
         kind: 'statement', title: 'All or nothing',
+        term: 'Transaction',
+        define: 'A group of changes the database treats as one unit: all of them happen, or none do.',
         text: 'A transfer debits one account, the server dies, and the credit never happens. A transaction makes both happen, or neither.',
         refs: ['Pre-watch'],
         notes: 'The pre-watch video covered the bank transfer, so one sentence is enough. Move straight to the Orders version.',
       },
       {
         title: 'Placing an order is three writes',
+        term: 'BEGIN, COMMIT, ROLLBACK',
+        define: 'BEGIN TRANSACTION opens the unit. COMMIT makes all its changes permanent together. ROLLBACK undoes them all. A crash before COMMIT counts as a rollback.',
         text: 'The order, its lines, and the stock. All three, or none.',
         code: {
           title: 'T-SQL', hl: [1, 12],
@@ -2147,6 +2203,8 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'ACID in four plain lines',
+        term: 'ACID',
+        define: 'The four guarantees of a transaction: Atomicity, Consistency, Isolation, Durability. The transaction log, also called the write-ahead log, makes atomic and durable possible: every change is written there before it is applied.',
         text: 'The transaction log does more than survive a crash: replicas and backups are built on it.',
         table: {
           rows: [
@@ -2161,11 +2219,13 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
     ],
   },
   {
-    chapter: 3, title: 'The last item in stock',
+    chapter: 3, title: 'Concurrency',
     createScene: diagram('Two buyers reading and changing one stock row, which produces order rows'),
     slides: [
       {
         title: 'One mug left. Two buyers.',
+        term: 'Concurrency: race condition',
+        define: 'Concurrency: several transactions run at the same moment. A race condition: the result depends on which one happens to go first.',
         text: 'Two checkout requests arrive in the same second.',
         live: 'L2-buyer-A.sql · L2-buyer-B.sql',
         state: { nodes: { buyerA: buyerA(), buyerB: buyerB(), stock: stock({ cls: 'is-active', tag: 'Qty 1', tagTone: 'accent' }) }, links: reads(false, false) },
@@ -2186,6 +2246,8 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'Two orders, one mug',
+        term: 'Lost update',
+        define: 'Two transactions read the same value, each changes it, and the second write silently overwrites the first. No error is raised.',
         text: 'Nobody broke a rule. This is called a lost update.',
         figure: { value: 2, label: 'orders for 1 mug' },
         state: { nodes: { buyerA: buyerA(), buyerB: buyerB(), stock: stock({ tag: 'Qty 0' }), orders: orders({ cls: 'is-found', tag: '2 orders', tagTone: 'accent' }) }, links: { ...reads(false, false), ...sold } },
@@ -2193,6 +2255,8 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'Fix one: notice the clash',
+        term: 'Optimistic locking',
+        define: 'Also called optimistic concurrency. Take no lock. Keep a version on the row and update only if the version is still the one that was read. If someone else changed the row first, nothing is updated and the caller is told.',
         text: 'A version stamp changes on every update. B’s update finds a new stamp and changes nothing.',
         code: { text: `
 UPDATE Stock SET Qty = 0
@@ -2200,10 +2264,12 @@ WHERE ProductId = 1001
   AND RowVer = @versionIRead;
 -- 0 rows changed: someone got there first` },
         state: { nodes: { buyerA: buyerA({ tag: 'saved' }), buyerB: buyerB({ cls: 'is-active', tag: '0 rows changed', tagTone: 'accent' }), stock: stock({ tag: 'new version' }), orders: orders({ tag: '1 order' }) }, links: { ...reads(true, 'wait'), ...sold } },
-        notes: 'Optimistic concurrency: assume clashes are rare, detect them when they happen. SQL Server has a rowversion column type that changes by itself on every update. Demo script X6 shows it, if someone asks.',
+        notes: 'Assume clashes are rare, detect them when they happen. SQL Server has a rowversion column type that changes by itself on every update. Demo script X6 shows it, if someone asks.',
       },
       {
         title: 'The API answers 409 Conflict',
+        term: 'Conflict: HTTP 409',
+        define: 'The failed version check reaches the application as a concurrency exception. The API answers 409 Conflict, and the user reloads and decides.',
         text: 'EF Core raises a concurrency exception. The UI needs something to say: “this record changed, reload?”',
         refs: ['BW-03'],
         code: { lang: 'cs', text: `
@@ -2217,16 +2283,20 @@ catch (DbUpdateConcurrencyException)
       },
       {
         title: 'Fix two: lock the row first',
+        term: 'Pessimistic locking',
+        define: 'Lock the row while reading it, so nobody else can change it until the transaction ends. Others wait their turn.',
         text: 'A takes an update lock when it reads. B waits until A commits, then sees 0.',
         live: 'L2, part two',
         code: { text: `
 SELECT Qty FROM Stock WITH (UPDLOCK, ROWLOCK)
 WHERE ProductId = 1001;` },
         state: { nodes: { buyerA: buyerA({ tag: 'holds the lock' }), buyerB: buyerB({ cls: 'is-active', tag: 'waiting', tagTone: 'accent' }), stock: stock({ tag: 'locked by A' }), orders: orders() }, links: { ...reads(true, 'wait'), sold: { from: 'stock', to: 'orders' } } },
-        notes: 'LIVE L2, part two. Same two windows. After A1, run B1: window B hangs on "Executing query". Let it hang for a few seconds so everyone sees it, then commit in A. Pessimistic locking: use it for short, hotly contested operations such as stock. The cost is waiting, and waiting can time out.',
+        notes: 'LIVE L2, part two. Same two windows. After A1, run B1: window B hangs on "Executing query". Let it hang for a few seconds so everyone sees it, then commit in A. Use it for short, hotly contested operations such as stock. The cost is waiting, and waiting can time out.',
       },
       {
         title: 'Often the best fix: one statement',
+        term: 'Atomic update',
+        define: 'Check and change in a single statement. The lock lasts for that one statement, so there is no gap between reading and writing.',
         text: 'No gap between reading and writing to fall into. Then check that one row changed.',
         code: { text: `
 UPDATE Stock SET Qty = Qty - 1
@@ -2238,29 +2308,60 @@ WHERE ProductId = 1001 AND Qty > 0;
     ],
   },
   {
-    chapter: 3, title: 'Who waits for whom',
+    chapter: 3, title: 'Optimistic or pessimistic',
+    slides: [
+      {
+        title: 'Optimistic or pessimistic: which, when',
+        term: 'Optimistic and pessimistic locking',
+        define: 'Two ways to stop a lost update. Optimistic: take no lock, and refuse a save if the row changed since it was read. Pessimistic: lock the row when reading it, so others wait.',
+        text: 'Both stop the lost update. Choose by how often two people really clash.',
+        table: {
+          head: ['', 'Optimistic', 'Pessimistic'],
+          rows: [
+            ['How', 'No lock. A version is checked when saving', 'The row is locked when it is read'],
+            ['On a clash', 'The second save is refused: <code>409</code>', 'The second request waits its turn'],
+            ['Fits when', 'Clashes are rare: edit forms, profiles, settings', 'Clashes are common and short: stock, seats, balances'],
+            ['Cost', 'The user reloads and tries again', 'Waiting, timeouts and deadlocks'],
+          ],
+          hl: 2,
+          note: 'A rule that fits in one <code>UPDATE</code> needs neither.',
+        },
+        notes: 'About one minute. The two fixes side by side. Optimistic means hoping there is no clash and checking at the end: nothing is locked while the user has the form open, which can be minutes, so it is the only choice for anything a person edits on a screen. Pessimistic means expecting a clash and locking up front: right when the work takes a few milliseconds inside one transaction and losing is expensive, as with the last mug. Never hold a pessimistic lock while waiting for a user. Many systems use both: optimistic for edit screens, pessimistic or a single statement for counters and stock. EF Core supports optimistic out of the box with a row version property; pessimistic needs a transaction and a locking hint in raw SQL.',
+      },
+    ],
+  },
+  {
+    chapter: 3, title: 'Locks and blocking',
     createScene: diagram('An archive job holding locks on the Orders table while three readers wait'),
     slides: [
       {
         title: 'A writer locks the rows it changes',
+        term: 'Row locks',
+        define: 'A lock marks a row, a page or a whole table as in use by one transaction. A write lock is held until that transaction commits or rolls back.',
         text: 'Until it commits, nobody else can change those rows.',
         state: { nodes: { job: job({ cls: 'is-active', tag: 'not committed yet', tagTone: 'accent' }), table: table({ tag: 'rows locked' }) }, links: { write: { from: 'job', to: 'table', flow: true } } },
         notes: 'This is what made window B wait a moment ago. A lock is held to the end of the transaction, not the end of the statement.',
       },
       {
         title: 'Do readers wait too? It depends',
+        term: 'Isolation level',
+        define: 'The isolation level decides how much one transaction sees of another that has not finished, and whether readers wait for writers. The usual default is read committed. With row versioning (read committed snapshot in SQL Server, MVCC in PostgreSQL) readers get the last committed version and do not wait.',
         text: 'SQL Server with default settings: readers wait. Azure SQL Database: they read the last committed version and carry on.',
         state: { nodes: { job: job({ tag: 'still open' }), table: table({ tag: 'rows locked' }), reader1: reader1({ cls: 'is-active', tag: 'waits, by default', tagTone: 'accent' }) }, links: { write: { from: 'job', to: 'table', flow: true }, ...waiting(1) } },
         notes: 'We run both kinds, so know which one a system is on. The setting is called read committed snapshot. It is on by default in Azure SQL Database and off by default in SQL Server. The case-file database is SQL Server with default settings.',
       },
       {
         title: 'One long job can queue a whole site',
+        term: 'Blocking and lock escalation',
+        define: 'Blocking: a transaction waits for a lock that another one holds. Lock escalation: when one statement holds thousands of row locks, SQL Server may replace them with a single table lock. The head blocker is the first in the queue that is not itself waiting.',
         text: 'The archive job marks thousands of old orders in one UPDATE. Lock that many rows and SQL Server may lock the whole table.',
         state: { nodes: { job: job({ cls: 'is-active', tag: 'head blocker', tagTone: 'accent' }), table: table({ tag: 'table lock' }), reader1: reader1(), reader2: reader2(), reader3: reader3() }, links: { write: { from: 'job', to: 'table', flow: true }, ...waiting(1, 2, 3) } },
         notes: 'This is called lock escalation. The first one in the queue that is not itself waiting is the head blocker. Everything behind it is a symptom. Demo script X5 shows this with three windows, if there is time or a question. In rehearsal its archive job changed 162,984 rows and ended up holding one lock: the whole table.',
       },
       {
         title: 'Waiting ends at 30 seconds',
+        term: 'Command timeout',
+        define: 'How long the client library waits for a statement before giving up: 30 seconds by default in .NET. It is set in the application, not in the database.',
         text: 'That is the default command timeout. It is the exact number in the case file, and it points at blocking.',
         figure: { value: CASE.timeoutS, unit: 's', label: 'default command timeout' },
         state: { nodes: { job: job({ tag: 'head blocker' }), table: table({ tag: 'table lock' }), reader1: reader1(), reader2: reader2({ cls: 'is-active', tag: 'timeout', tagTone: 'accent' }), reader3: reader3() }, links: { write: { from: 'job', to: 'table', flow: true }, ...waiting(1, 2, 3) } },
@@ -2274,6 +2375,8 @@ WHERE ProductId = 1001 AND Qty > 0;
     slides: [
       {
         title: 'Deadlock: each holds what the other wants',
+        term: 'Deadlock',
+        define: 'Two transactions each hold a lock the other needs, so neither can continue. Ordinary blocking ends when the blocker commits. A deadlock never ends by itself.',
         text: 'A holds row 1 and wants row 2. B holds row 2 and wants row 1. Neither can move.',
         aside: 'Two developers, each waiting for the other to approve their pull request first.',
         state: {
@@ -2284,6 +2387,8 @@ WHERE ProductId = 1001 AND Qty > 0;
       },
       {
         title: 'The database picks a victim',
+        term: 'Deadlock victim',
+        define: 'The database detects the cycle and rolls one transaction back (error 1205 in SQL Server) so the other can finish. The application retries the victim.',
         text: 'One session gets error 1205 and is rolled back. The other continues. The application retries the victim.',
         state: {
           nodes: { sessA: sessA({ tag: 'continues' }), sessB: sessB({ cls: 'is-out', tag: 'victim: error 1205', tagTone: 'accent' }), row1: row1(), row2: row2() },
@@ -2309,7 +2414,7 @@ WHERE ProductId = 1001 AND Qty > 0;
       },
       {
         kind: 'checkpoint', title: 'Clashes are detected or locked out',
-        know: 'Changes are all or nothing. A clash is either detected or locked out. A lock makes others wait.',
+        know: 'Changes are all or nothing. A clash is either detected (optimistic) or locked out (pessimistic). A lock makes others wait.',
         board: { turned: 2 },
         refs: ['BW-06'],
         notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:51.',
@@ -2446,18 +2551,24 @@ const ch4 = [
       },
       {
         title: 'No index: read every row',
+        term: 'Table scan',
+        define: 'Reading every row of a table to find the ones that match. The cost grows with the size of the table.',
         text: 'To be sure it has them all, the database reads the whole table. This is a scan.',
         state: { read: 'all', hits: WANTED, say: { at: 6, text: '8 read, 3 kept' } },
         notes: 'Like finding every mention of "Kestrel" in a book by reading every page. And the cost grows with the table, not with the answer: this is the case file. 40 ms in January, 9 seconds in December, same query.',
       },
       {
         title: 'An index is a sorted copy',
+        term: 'Index',
+        define: 'A separate, sorted structure on one or more columns, where each entry points at its row. In SQL Server the table itself is normally stored in primary key order: that is the clustered index. Every other index is nonclustered.',
         text: 'One column, sorted, each entry pointing at its row. The list at the back of the book.',
         state: { index: true, say: { on: 'index', at: 4, text: 'sorted' } },
         notes: 'It is a second structure the database keeps beside the table. Sorted means the three 42s sit next to each other.',
       },
       {
         title: 'Seek: go straight to 42',
+        term: 'Index seek',
+        define: 'Using the sort order of an index to jump straight to the matching entries. The cost grows with the size of the answer.',
         text: 'Jump to the first 42, read the three entries, follow three pointers. Nothing else is touched.',
         state: { index: true, ixHits: ENTRIES, hits: WANTED, say: { at: 6, text: '3 read, 3 kept' } },
         notes: 'This is a seek. Its cost grows with the size of the answer, not the size of the table. Next: how the database jumps to "the first 42" without reading the index from the start.',
@@ -2465,11 +2576,13 @@ const ch4 = [
     ],
   },
   {
-    chapter: 4, title: 'The shape of an index',
+    chapter: 4, title: 'B-tree index',
     createScene: diagram('A query walking down an index tree: root page, branch page, leaf page'),
     slides: [
       {
         title: 'An index is a tree',
+        term: 'B-tree',
+        define: 'The structure of an index: a balanced tree of pages. The top page points at pages below it, down to the leaf pages that hold the entries. Every lookup walks the same small number of levels.',
         text: 'Each level narrows the search. Three page reads find one order among ten million.',
         figure: { value: 3, label: 'page reads to find one order' },
         state: { nodes: { query: query(), root: root({ tag: 'read 1' }), branch: branch({ tag: 'read 2' }), leaf: leaf({ cls: 'is-found', tag: 'read 3: found', tagTone: 'accent' }) }, links: walk },
@@ -2491,6 +2604,8 @@ const ch4 = [
     slides: [
       {
         title: 'The same query, before and after',
+        term: 'Logical reads',
+        define: 'One logical read is one 8 KB page read by the query. SET STATISTICS IO ON prints the count. It measures work done and does not change with server load.',
         live: 'L3-scan-vs-seek.sql',
         vote: `How many pages will it read to find ${CASE.ordinary} orders?`,
         code: [
@@ -2534,11 +2649,15 @@ ON dbo.Orders (CustomerId);` },
     slides: [
       {
         kind: 'statement', title: 'An execution plan is a route',
+        term: 'Execution plan',
+        define: 'The steps the database chose for a query: which indexes, in what order, joined how. The query optimizer picks them using statistics, its estimates of how the data is distributed.',
         text: 'The database chooses how to answer a query the way a maps app chooses a road: from statistics about the data. A wrong estimate gives a bad route.',
         notes: 'Statistics are its traffic data: how many rows it expects at each step. Stale or missing statistics are the usual reason for a bad plan.',
       },
       {
         title: 'Two plans: before and after driving',
+        term: 'Estimated and actual plan',
+        define: 'The estimated plan is the choice made before running. The actual plan adds what really happened, with true row counts. A large gap between estimated and actual rows means the optimizer guessed wrongly.',
         text: 'Every database has this under another name.',
         table: {
           head: ['Plan', 'What it shows', 'How to get it'],
@@ -2570,16 +2689,20 @@ ON dbo.Orders (CustomerId);` },
     ],
   },
   {
-    chapter: 4, title: 'The large customer',
+    chapter: 4, title: 'Index design',
     slides: [
       {
         title: 'The big customer breaks the fix',
+        term: 'Selectivity and key lookups',
+        define: 'Selectivity is the share of rows a filter keeps: the smaller, the more an index helps. Each index entry needs a key lookup, a trip back to the table for the other columns. With very many matches a scan is cheaper, and the optimizer chooses it.',
         text: 'Every index hit is a trip back to the table. With this many trips the database may decide a scan is cheaper.',
         figure: { value: CASE.bigCustomer, label: 'orders for one customer' },
         notes: `This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads). Forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse than the scan.`,
       },
       {
         title: 'Sort the index the way the page reads',
+        term: 'Composite and covering index',
+        define: 'A composite index has several columns: sorted by the first, then by the next, so column order matters. A covering index also contains every column the query returns, so no trip back to the table is needed.',
         text: 'Customer, then date: the newest orders sit next to each other. And fetch one page, not everything.',
         code: { title: 'T-SQL', hl: [2, 4], text: `
 CREATE INDEX IX_Orders_Customer_Date
@@ -2593,6 +2716,8 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'Indexes are not free',
+        term: 'Index maintenance cost',
+        define: 'Every insert, update and delete must also update each index, and each index takes space. Indexes make reads faster and writes slower.',
         text: 'Index what you filter, join and sort by. Nothing more.',
         points: [
           'Each index is one more sorted copy.',
@@ -2604,7 +2729,7 @@ ORDER BY OrderDate DESC;` },
     ],
   },
   {
-    chapter: 4, title: 'Queries that defeat an index',
+    chapter: 4, title: 'Sargable queries',
     slides: [
       {
         title: 'A or B: orders from 2026',
@@ -2618,6 +2743,8 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'B: a function hides the column',
+        term: 'Sargable predicate',
+        define: 'Sargable (from search argument) means a filter can be answered with an index seek. Wrapping the indexed column in a function or a calculation makes it non-sargable: the value must be computed for every row.',
         text: 'A must compute YEAR() for every row before it can compare. B names a range, and a sorted index is built for ranges.',
         code: [
           { title: 'A · scan', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE YEAR(OrderDate) = 2026;` },
@@ -2637,6 +2764,8 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'A: sorted lists help with beginnings',
+        term: 'Leading wildcard',
+        define: 'LIKE with the wildcard at the end is a range and can seek. A wildcard at the start cannot, because the index is sorted by the beginning of the value.',
         text: 'A phone book finds everyone whose name starts with “Jab”. It cannot find everyone whose name contains it.',
         code: [
           { title: 'A · seek', hl: [2], text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE 'jab%';` },
@@ -2657,6 +2786,8 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'B: compare like with like',
+        term: 'Implicit conversion',
+        define: 'Comparing a column with a value of a different type makes the database convert the column in every row first, so the index cannot be used for a seek.',
         skip: true,
         text: 'A compares text with a number, so every row is converted first. The plan shows it as a yellow warning.',
         code: [
@@ -2672,6 +2803,8 @@ ORDER BY OrderDate DESC;` },
     slides: [
       {
         title: 'One page, 51 statements',
+        term: 'N+1 query problem',
+        define: 'One query fetches a list of N rows, then one more query runs for each row. The fix is to fetch the related data in the same query.',
         text: 'One query for the page, then one more per order for its lines. Each is a network round trip.',
         refs: ['BW-01'],
         figure: { value: CASE.statements, label: 'statements for one page' },
@@ -2703,7 +2836,7 @@ var page = await db.Orders
     ],
   },
   {
-    chapter: 4, title: 'Paging',
+    chapter: 4, title: 'Pagination',
     createScene: paging,
     slides: [
       {
@@ -2715,6 +2848,8 @@ var page = await db.Orders
       },
       {
         title: 'OFFSET reads rows to throw them away',
+        term: 'Offset pagination',
+        define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
         code: { text: `
 ORDER BY OrderDate DESC
@@ -2725,6 +2860,8 @@ FETCH NEXT ${CASE.page} ROWS ONLY;` },
       },
       {
         title: 'Keyset: start after the last one seen',
+        term: 'Keyset pagination',
+        define: 'Also called seek or cursor pagination. The client sends the last value it saw and the query continues after it with an index seek. Every page costs the same, but there is no jumping to page 37.',
         text: 'The client says where it stopped. The index seeks there. Every page costs the same.',
         code: { text: `
 WHERE CustomerId = 7
@@ -2813,7 +2950,7 @@ const oldServes = { oldUse: { from: 'appOld', to: 'database', flow: true } };
 
 const ch5 = [
   {
-    chapter: 5, title: 'What EF Core is',
+    chapter: 5, title: 'ORM: EF Core',
     createScene: diagram('C# code handing LINQ to EF Core, which writes SQL and sends it to SQL Server'),
     slides: [
       {
@@ -2824,6 +2961,8 @@ const ch5 = [
       },
       {
         title: 'EF Core is a translator',
+        term: 'ORM: EF Core',
+        define: 'An object-relational mapper (ORM) is a library that maps classes to tables and turns code into SQL. EF Core in .NET, Prisma in Node.js, SQLAlchemy in Python, Hibernate in Java.',
         text: 'LINQ and objects go in, SQL comes out, and rows come back as objects. It lives in <code>Orders.Infrastructure</code>.',
         refs: ['BW-04'],
         state: { nodes: { code: code(), ef: ef({ cls: 'is-active', tag: 'LINQ in, SQL out', tagTone: 'accent' }), sql: sql(), server: server() }, links: translated },
@@ -2831,6 +2970,8 @@ const ch5 = [
       },
       {
         title: 'One SaveChanges, one transaction',
+        term: 'Unit of Work: DbContext',
+        define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
         text: 'The <code>DbContext</code> is BW-04’s Unit of Work: one per request. It remembers every change, then writes them all, or none.',
         refs: ['BW-04'],
         code: { lang: 'cs', text: `
@@ -2843,10 +2984,12 @@ await db.SaveChangesAsync();   // one transaction` },
     ],
   },
   {
-    chapter: 5, title: 'Classes and queries',
+    chapter: 5, title: 'Entities and LINQ',
     slides: [
       {
         title: 'A class is a table, a property a column',
+        term: 'Entity and DbSet',
+        define: 'An entity is a class mapped to a table. A DbSet stands for that table in code. Names are matched by convention unless configured otherwise.',
         text: 'A <code>DbSet</code> is one table as C# sees it. The names do the matching: no SQL, no mapping file.',
         code: {
           title: 'C#', lang: 'cs',
@@ -2870,6 +3013,8 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> opts)
       },
       {
         title: 'The LINQ you write, the SQL that runs',
+        term: 'LINQ and deferred execution',
+        define: 'LINQ is the query syntax of C#. EF Core translates it to SQL and sends it only when the results are asked for.',
         text: 'Newest 20 orders for customer 42. Nothing is sent until the results are asked for: here, at <code>ToListAsync()</code>.',
         code: [
           {
@@ -2895,6 +3040,8 @@ ORDER BY [o].[OrderDate] DESC`,
       },
       {
         title: 'ToList() too early loads every row',
+        term: 'Client-side evaluation',
+        define: 'Everything after ToList runs in the application, not in the database, so the whole table is loaded first.',
         text: 'Everything after <code>ToList()</code> runs in the app’s memory. Ten million rows cross the network so the app can keep 20.',
         code: [
           {
@@ -2918,6 +3065,8 @@ FROM [Orders] AS [o]               -- no WHERE, no TOP`,
       },
       {
         title: 'Fetch less, and say it is read-only',
+        term: 'Eager loading and projection',
+        define: 'Include loads related rows in the same query (eager loading). Select fetches only the columns named (projection). AsNoTracking skips change tracking for read-only queries.',
         points: [
           '<code>Include</code>: related rows in the same query, the N+1 fix',
           '<code>AsNoTracking</code>: a read-only page keeps no copy of each row',
@@ -2947,10 +3096,12 @@ var rows = await db.Orders
     ],
   },
   {
-    chapter: 5, title: 'Who owns the schema',
+    chapter: 5, title: 'Code-first or database-first',
     slides: [
       {
         title: 'Code or database: one is the truth',
+        term: 'Code-first and database-first',
+        define: 'Code-first: the classes are the source of truth and the schema is generated from them. Database-first: the database is the source of truth and the classes are generated from it, which EF Core calls scaffolding.',
         text: 'Two ways to start a project. Either works, as long as everyone knows which side is the truth.',
         table: {
           head: ['', 'Code-first', 'Database-first'],
@@ -2975,6 +3126,8 @@ var rows = await db.Orders
     slides: [
       {
         title: 'A schema change is a file in the repo',
+        term: 'Migration',
+        define: 'A small versioned file that changes the schema one step (Up) and can reverse it (Down). A history table in each database records which migrations have run.',
         text: 'Small, versioned and reviewed like code. A history table in each database records which ones have run.',
         code: [
           {
@@ -3014,6 +3167,8 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       },
       {
         title: 'Three reasons for a second DbContext',
+        term: 'Multiple DbContexts',
+        define: 'A DbContext is one model of one database. A second one is justified by a second database, by separate modules (bounded contexts), or by a read-only model pointed at a replica.',
         text: 'The default is one. Real solutions often have two or three, and each extra one has a price.',
         table: {
           head: ['Reason', 'Example', 'What it costs'],
@@ -3028,6 +3183,8 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       },
       {
         title: 'Two contexts, two transactions',
+        term: 'No shared transaction',
+        define: 'Each SaveChanges is its own transaction. Two contexts do not commit together by default, so one can succeed while the other fails.',
         skip: true,
         text: 'Save through both and one can succeed while the other fails. All-or-nothing holds inside one context only.',
         refs: ['BW-06'],
@@ -3043,6 +3200,8 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
       },
       {
         title: 'Startup on a laptop, pipeline elsewhere',
+        term: 'Applying migrations',
+        define: 'Migrations can be applied by the app at startup, by a pipeline step, or by a one-off job. In production: once, before the new app version, by an account that may change the schema.',
         text: 'In production the pipeline applies them: once, before the app, under its own account.',
         refs: ['BW-02'],
         table: {
@@ -3064,6 +3223,8 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
     slides: [
       {
         title: 'The build writes a SQL script',
+        term: 'Idempotent script',
+        define: 'A script that checks the history table before each migration, so running it twice has the same effect as running it once.',
         text: 'Every migration the database might be missing, in one file that can be reviewed, and is safe to run twice.',
         code: { lang: 'sh', text: `
 dotnet ef migrations script --idempotent \\
@@ -3073,6 +3234,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'It runs once, under its own account',
+        term: 'Least privilege',
+        define: 'Each account gets only the rights it needs. The migration account may change the schema. The account the app runs under may only read and write rows.',
         text: 'One pipeline step changes the schema, while version 1 keeps serving. The app’s own login has no right to alter tables.',
         state: {
           nodes: { build: build(), script: script({ cls: 'is-active', tag: 'its own account', tagTone: 'accent' }), database: database(), appOld: appOld() },
@@ -3091,6 +3254,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'Old and new share one database',
+        term: 'Backward-compatible schema',
+        define: 'During a blue-green or canary release two app versions share one database, so every schema change must keep the previous version working.',
         text: 'Blue-green and canary keep version 1 serving while version 2 takes over. Both read and write the same tables.',
         refs: ['BW-02'],
         state: {
@@ -3102,10 +3267,12 @@ dotnet ef migrations script --idempotent \\
     ],
   },
   {
-    chapter: 5, title: 'When a release goes wrong',
+    chapter: 5, title: 'Rollback',
     slides: [
       {
         title: 'Four failures, four different answers',
+        term: 'Roll back or roll forward',
+        define: 'Rolling back the app is safe. Rolling back a schema is risky: a column that is brought back comes back empty. A bad migration is usually corrected by a new one, which is rolling forward.',
         text: 'Roll back the app. Roll the database forward.',
         table: {
           head: ['What happened', 'What to do'],
@@ -3120,6 +3287,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'Add first, remove later',
+        term: 'Expand and contract',
+        define: 'Also called parallel change. Add the new shape first (expand), move code and data across, and remove the old shape only when no running version uses it (contract).',
         text: 'A migration must never break the version already running. So replacing a column takes three releases, not one.',
         refs: ['BW-02'],
         table: {
@@ -3182,6 +3351,8 @@ orders = session.scalars(
       },
       {
         title: 'When EF Core is the wrong tool',
+        term: 'Raw SQL and SQL injection',
+        define: 'Hand-written SQL must pass values as parameters. Building SQL by joining strings lets user input become part of the command: that is SQL injection.',
         text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Always parameters, never string concatenation.',
         refs: ['BW-03', 'BW-04'],
         skip: true,
@@ -3246,10 +3417,12 @@ const routes = (a, b, c) => ({ ask: wire('client', 'router'), toA: wire('router'
 
 const ch6 = [
   {
-    chapter: 6, title: 'The ladder',
+    chapter: 6, title: 'Scaling',
     slides: [
       {
         title: 'Scale by climbing one rung at a time',
+        term: 'Scaling up and scaling out',
+        define: 'Vertical scaling (up): a bigger server. Horizontal scaling (out): more servers, as replicas or shards.',
         text: 'Climb only when the rung below is exhausted. Each rung adds running cost.',
         table: {
           rows: [
@@ -3266,10 +3439,12 @@ const ch6 = [
     ],
   },
   {
-    chapter: 6, title: 'Archive and partition',
+    chapter: 6, title: 'Partitioning',
     slides: [
       {
         title: 'Partition: one table, many drawers',
+        term: 'Table partitioning',
+        define: 'One table stored as several pieces, split by a key such as the month. A query that filters on the key touches only the matching pieces (partition elimination), and a whole piece can be archived or dropped at once.',
         text: 'Split <code>Orders</code> by month. A query with a date filter opens one drawer.',
         points: [
           'An old drawer is archived or dropped in an instant.',
@@ -3279,6 +3454,8 @@ const ch6 = [
       },
       {
         title: 'Sixth suspect: nothing was archived',
+        term: 'Data retention and archiving',
+        define: 'A retention rule says how long data stays in the live table. Archiving moves older rows elsewhere, so the live table stops growing.',
         text: 'Every order ever placed is still in the live table. The table can only grow.',
         board: { turned: 6, fresh: 1 },
         notes: 'Motive, not culprit. Growth alone does not slow a well-indexed query, but it is what made every other suspect visible: the scan, the 51 statements, the deep pages. If someone asks about the archive job from chapter 3: it only marks old orders, it never moves them out. All six cards are now turned. The case is closed in chapter 8.',
@@ -3286,7 +3463,7 @@ const ch6 = [
     ],
   },
   {
-    chapter: 6, title: 'One primary, many replicas',
+    chapter: 6, title: 'Replication',
     createScene: diagram('An app writing to one primary database and reading from replicas that copy it'),
     slides: [
       {
@@ -3297,6 +3474,8 @@ const ch6 = [
       },
       {
         title: 'Job one: a replica takes the reads',
+        term: 'Read replica',
+        define: 'A copy of the database kept up to date by replaying the transaction log of the primary. It serves reads only.',
         text: 'A replica is a copy that replays the primary’s transaction log. Lists and reports read from it.',
         refs: ['BW-04'],
         state: { nodes: { app: app(), primary: primary({ tag: 'writes' }), replica1: replica1({ cls: 'is-active', tag: 'reads', tagTone: 'accent' }) }, links: { ...writes(), ...reads(), ...log1() } },
@@ -3304,12 +3483,16 @@ const ch6 = [
       },
       {
         title: 'Job two: a replica takes over',
+        term: 'Failover: high availability',
+        define: 'Failover: when the primary fails, a replica is promoted to take its place. Keeping a database available this way is called high availability.',
         text: 'If the primary dies, a replica is promoted. Azure SQL does this for us. On SQL Server it is an availability group.',
         state: { nodes: { app: app(), primary: primary({ cls: 'is-out', tag: 'down' }), replica1: replica1({ cls: 'is-active', tag: 'promoted', tagTone: 'accent' }) }, links: { ...writes('off'), ...reads(), ...log1('off') } },
         notes: 'The second job has nothing to do with speed. A replica that is already running and nearly up to date takes over, and the app’s traffic follows it. On Azure SQL the platform does the promotion. On SQL Server we set it up ourselves as an availability group. Chapter 8 comes back to this: a replica is not a backup.',
       },
       {
         title: 'The catch is lag',
+        term: 'Lag: eventual consistency',
+        define: 'A replica runs slightly behind the primary: replication lag. Asynchronous replication is fast but can lose the last seconds in a failover. Synchronous replication loses nothing and slows every write. Reads that may be slightly old are called eventually consistent.',
         text: 'A user saves, the next page reads the replica, and the old value appears.',
         points: [
           'Read your own writes from the primary.',
@@ -3322,6 +3505,8 @@ const ch6 = [
       },
       {
         title: 'There is no write replica',
+        term: 'Single primary',
+        define: 'In primary-replica replication only the primary accepts writes. Replicas add read capacity and availability, never write capacity.',
         text: 'More replicas add read capacity, never write capacity. Every write still goes through the one primary.',
         state: { nodes: { app: app(), primary: primary({ cls: 'is-active', tag: 'every write', tagTone: 'accent' }), replica1: replica1({ tag: 'reads only' }), replica2: replica2() }, links: { ...writes('rush'), ...reads(), ...log1(), ...log2 } },
         notes: 'A second replica arrives. It is one more copy and one more place to read from. The writes still queue at one door. When writes are the limit, replicas do not help: that needs the last rung.',
@@ -3334,18 +3519,24 @@ const ch6 = [
     slides: [
       {
         title: 'Shard: split the rows by a key',
+        term: 'Sharding',
+        define: 'Also called horizontal partitioning across servers. The rows are split over several independent databases by a shard key. This is the step that adds write capacity.',
         text: 'Several databases, each holding some customers’ rows. One customer’s request goes to one shard.',
         state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'key: customer', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(false, true, false) },
         notes: 'Each database is smaller, and writes spread out: this is the rung that adds write capacity, which replicas could not. The key is, for example, the customer or the tenant. Two public examples: Notion split PostgreSQL by workspace (its 2021 engineering post, checked), and Instagram split it by user (its 2012 post; the page did not load when checked, so say it as "as they described it").',
       },
       {
         title: 'Some questions must ask every shard',
+        term: 'Cross-shard query',
+        define: 'A query that is not limited to one shard key goes to every shard and the results are merged (scatter and gather). There are no joins and no transactions across shards.',
         text: 'A question across all customers goes to each shard and is merged. No joins and no transactions across shards.',
         state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'asks every shard', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(true, true, true) },
         notes: 'A question about one customer is as fast as before. A question across customers, such as revenue per category, waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
       },
       {
         title: 'One big customer makes a shard hot',
+        term: 'Shard key and hot shard',
+        define: 'The shard key decides where each row lives. Uneven values put most of the load on one shard: a hot shard. Changing the key later means moving the data.',
         text: `The customer with ${fmt(CASE.bigCustomer)} orders lands on one shard. Moving data between shards later is painful, so the key is the least reversible decision.`,
         aside: 'A shard key is like a house’s foundation: easy to choose, very hard to change once people live upstairs.',
         state: { nodes: { client: client(), router: router({ tag: 'by customer' }), shardA: shardA({ cls: 'is-active', tag: `${fmt(CASE.bigCustomer)} orders`, tagTone: 'accent' }), shardB: shardB(), shardC: shardC() }, links: routes('rush', true, true) },
@@ -3358,6 +3549,8 @@ const ch6 = [
     slides: [
       {
         title: 'Some databases shard for you',
+        term: 'Distributed database',
+        define: 'A database that spreads data over many machines by a key, as a built-in feature. Many of them trade strict consistency for availability: two nodes may briefly disagree.',
         skip: true,
         text: 'MongoDB and Cassandra spread data across machines by a key, as a built-in feature.',
         points: [
@@ -3422,23 +3615,29 @@ const store = (fits, why, wrong, tip, note) => ({
 
 const ch7 = [
   {
-    chapter: 7, title: 'How search works',
+    chapter: 7, title: 'Search',
     createScene: diagram('A query answered by three kinds of index in turn: sorted, full-text and vector'),
     slides: [
       {
         title: 'Rung one: an exact match is a seek',
+        term: 'Exact match: index seek',
+        define: 'An equality filter on an indexed column is answered by walking the B-tree to one entry.',
         text: 'Find order <code>ORD-1001</code>. A sorted index walks straight to it.',
         state: { nodes: { query: query({ tag: 'equals ORD-1001' }), sorted: sorted({ cls: 'is-active', tag: 'seek: one entry', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Four rungs, about 40 seconds each, each a different question. Rung one is the lookup from chapter 4: three or four levels of a tree, whatever the table size.',
       },
       {
         title: 'Rung two: “starts with” is a range',
+        term: 'Prefix search: range scan',
+        define: 'Values with the same beginning sit together in a sorted index. One seek finds the first, then the database reads along the index.',
         text: 'Everything that starts with <code>ORD-10</code> sits side by side in the same index. One seek, then read along.',
         state: { nodes: { query: query({ tag: 'starts ORD-10' }), sorted: sorted({ cls: 'is-active', tag: 'range: neighbours', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'The same index, a different question. This is the phone book from chapter 4: it finds every name that starts with "Sm", and cannot find every name that ends in "son".',
       },
       {
         title: 'Rung three: a word needs its own index',
+        term: 'Full-text: inverted index',
+        define: 'Full-text search uses an inverted index: a list of every word together with the rows that contain it. It answers which rows contain a word without reading the rows.',
         text: `<code>LIKE '%wireless%'</code> scans every row. A full-text index stores each word with the rows that contain it.`,
         points: [
           'Built into SQL Server and PostgreSQL.',
@@ -3449,6 +3648,8 @@ const ch7 = [
       },
       {
         title: 'Rung four: same meaning, no shared word',
+        term: 'Vector search: embeddings',
+        define: 'An embedding is a list of numbers that a model produces for a text, placed so that similar meanings are close together. A vector index finds the nearest neighbours of a query.',
         text: '“Something to keep my coffee hot” should find the thermal mug. An embedding turns text into a list of numbers; similar meanings land close together.',
         points: ['A vector index finds the nearest ones.'],
         state: { nodes: { query: query({ tag: 'keep my coffee hot' }), sorted: sorted({ cls: 'is-out' }), fulltext: fulltext({ cls: 'is-out', tag: 'no shared word' }), vector: vector({ cls: 'is-active', tag: 'nearest meaning', tagTone: 'accent' }) }, links: { ...ask1('off'), ...ask2('off'), ...ask3 } },
@@ -3467,10 +3668,12 @@ const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'How many databases?',
+    chapter: 7, title: 'Polyglot persistence',
     slides: [
       {
         title: 'Most systems run one database',
+        term: 'Polyglot persistence',
+        define: 'Using more than one kind of database in one system, each for the question it answers best. Every extra one is one more to run.',
         text: 'A realistic growth path, not an architecture poster.',
         table: {
           head: ['Stage', 'What it runs', 'How common'],
@@ -3495,10 +3698,12 @@ const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'The stores we run',
+    chapter: 7, title: 'Database types',
     slides: [
       {
         title: 'SQL Server, Azure SQL: start here',
+        term: 'Relational database',
+        define: 'Tables, keys, SQL and ACID transactions. Also written RDBMS. The default choice for business data.',
         text: 'Six stores we run, each in a system where it fits. This is the first: most systems need only this one.',
         table: store(
           'Orders, billing, bookings, HR or ERP: anything with money and related records.',
@@ -3510,6 +3715,8 @@ const ch7 = [
       },
       {
         title: 'Redis: fast, and allowed to forget',
+        term: 'In-memory key-value store',
+        define: 'Data is kept in memory and fetched by one key. Extremely fast, with expiry built in. Used as a cache, for sessions and for counters.',
         text: 'The question: what needs an answer in under a millisecond, and can be lost without harm?',
         table: store(
           'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
@@ -3522,6 +3729,8 @@ const ch7 = [
       },
       {
         title: 'MongoDB: one document, any shape',
+        term: 'Document database',
+        define: 'Stores each record as one JSON-like document, and documents in one collection may have different fields. One of the NoSQL families.',
         text: 'The question: what if each record has its own shape, and is read whole?',
         table: store(
           'A catalogue where a phone and a shirt have different fields. Forms that all differ. Content management.',
@@ -3533,6 +3742,8 @@ const ch7 = [
       },
       {
         title: 'Cassandra: built for endless writes',
+        term: 'Wide-column database',
+        define: 'Rows are grouped by a partition key and spread over many machines. Built for very high write volume, read back by key.',
         text: 'The question: what if writes never stop, and every read goes by one key?',
         table: store(
           'Chat history, delivery tracking pings, sensor readings, audit trails.',
@@ -3545,6 +3756,8 @@ const ch7 = [
       },
       {
         title: 'Vector search: not only Pinecone',
+        term: 'Vector database',
+        define: 'Stores embeddings and finds the nearest ones to a query. It can be a dedicated service or an extension of a relational database.',
         text: 'PostgreSQL (with pgvector) and Azure SQL hold vectors too. The question: what is nearest in meaning?',
         table: store(
           '“Ask our documents” assistants for support or HR policy. Duplicate tickets. Search by meaning.',
@@ -3557,6 +3770,8 @@ const ch7 = [
       },
       {
         title: 'Search engine: a copy that ranks',
+        term: 'Search engine',
+        define: 'A store built on inverted indexes that returns the best matches first, with typo tolerance and word stems.',
         text: 'Elasticsearch, OpenSearch. The question: which rows contain this word, best match first?',
         table: store(
           'Product or site search with typos and ranking. Log search.',
@@ -3569,10 +3784,12 @@ const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Analysing the business',
+    chapter: 7, title: 'OLTP and OLAP',
     slides: [
       {
         title: 'Analysis asks the opposite question',
+        term: 'OLTP and OLAP',
+        define: 'OLTP (online transaction processing): many small reads and writes that run the business. OLAP (online analytical processing): a few very large read-only questions over history. A data warehouse holds cleaned, structured data for OLAP. A data lake holds raw files. A lakehouse, the model behind Databricks, adds tables and SQL on top of a lake.',
         text: 'Many small reads and writes run the business. Analysis asks a few huge questions across years. Climb only as far as needed.',
         table: {
           head: ['Step', 'What it is', 'Use it when'],
@@ -3634,17 +3851,21 @@ const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Keeping stores in step',
+    chapter: 7, title: 'Source of truth',
     createScene: diagram('The orders database feeding Redis and a search index, with a warehouse and a vector index added only if needed'),
     slides: [
       {
         title: 'One source of truth',
+        term: 'Source of truth',
+        define: 'The one store where a fact is written, and which wins any disagreement. Every other store holds a copy derived from it.',
         text: 'Orders are written in one place. Every other store holds a copy made from it.',
         state: { nodes: { ordersDb: ordersDb({ cls: 'is-active', tag: 'source of truth', tagTone: 'accent' }), redis: redis(), search: search() }, links: feeds(false) },
         notes: 'This is the realistic final state of the picture that has grown all session: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example.',
       },
       {
         title: 'Copies are fed one way',
+        term: 'One-way synchronization',
+        define: 'Copies are fed from the source of truth, either by change data capture, which reads the transaction log, or by events on a queue. The copies are eventually consistent and can be rebuilt.',
         text: 'Redis and the search index never write back. They run slightly behind, and can be rebuilt from the source.',
         refs: ['BW-06'],
         state: { nodes: { ordersDb: ordersDb({ tag: 'all writes' }), redis: redis({ tag: 'can be rebuilt' }), search: search({ cls: 'is-active', tag: 'slightly behind', tagTone: 'accent' }) }, links: feeds(true) },
@@ -3701,16 +3922,20 @@ const ch8 = [
     ],
   },
   {
-    chapter: 8, title: 'Backups and restores',
+    chapter: 8, title: 'Backup and restore',
     slides: [
       {
         title: 'Restore to a chosen minute',
+        term: 'Point-in-time restore',
+        define: 'Bringing a database back to its state at a chosen moment: the last full backup, then the last differential, then log backups replayed up to that minute.',
         text: 'Full, differential and transaction log backups together make it possible.',
         figure: { value: '14:32', label: 'one minute before the bad DELETE' },
         notes: 'The transaction log again: the same log that made a commit durable in chapter 3. This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
       },
       {
         title: 'Two numbers to know for every system',
+        term: 'RPO and RTO',
+        define: 'Recovery point objective: how much recent data may be lost. Recovery time objective: how long recovery may take.',
         text: 'Every database and every extra store needs its own answers.',
         table: {
           rows: [
@@ -3724,6 +3949,8 @@ const ch8 = [
       },
       {
         kind: 'statement', title: 'A replica is not a backup',
+        term: 'Replica versus backup',
+        define: 'A replica copies every change within seconds, mistakes included. A backup keeps an older state to return to.',
         text: 'A replica protects against losing a server. A backup protects against a bad DELETE, which a replica copies within seconds. Both are needed.',
         notes: 'This is the most common confusion in the whole subject. Say it twice.',
       },
@@ -3802,6 +4029,8 @@ __m["js/deck/slides.js"] = (() => {
 //   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
 //         next chapter's question by itself; `next` and `nextLabel` replace it,
 //         and `goal` adds a "You leave able to" line
+//   term, define   the standard name of the slide's concept, shown above the
+//         title, and one line to say about it (speaker notes and run sheet)
 //   live     the script to run in SSMS   vote  a question for the Meet chat
 //   refs     ['BW-02'] other sessions this slide links to
 //   aside    a small line under the words   skip: true  may be dropped when late
@@ -4063,7 +4292,7 @@ root.innerHTML = `
   </footer>
   <div class="deck__progress" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${slides.length}"><i></i></div>
   <aside class="notes" aria-label="Speaker notes" hidden>
-    <h2>Notes</h2><p data-notes></p>
+    <h2>Notes</h2><p class="notes__concept" data-concept hidden></p><p data-notes></p>
     <div class="notes__foot"><span>Next: <b data-upnext></b></span><span data-ends></span><time data-timer>00:00</time></div>
   </aside>
   <div class="overview" role="dialog" aria-modal="true" aria-label="All slides" hidden></div>
@@ -4085,7 +4314,7 @@ const upNext = (slide, section) => ({
 function renderText({ slide, section }, dir) {
   const kind = slide.kind || (section.createScene ? 'scene' : 'statement');
   const chapter = CHAPTERS[section.chapter];
-  const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : section.title);
+  const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : slide.term ?? section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
   const question = slide.opens?.question;
   const next = kind === 'checkpoint' && upNext(slide, section);
@@ -4181,6 +4410,10 @@ function go(i) {
   $('.deck__progress i').style.width = `${((i + 1) / slides.length) * 100}%`;
   $('.deck__progress').setAttribute('aria-valuenow', i + 1);
   $('[data-notes]').textContent = slide.notes || 'No notes for this slide.';
+  // The standard name of the slide's concept, and one line to say about it.
+  const concept = $('[data-concept]');
+  concept.hidden = !slide.term;
+  concept.innerHTML = slide.term ? `<b>${esc(slide.term)}.</b> ${esc(slide.define || '')}` : '';
   $('[data-upnext]').textContent = slides[i + 1]?.slide.title || 'End';
   document.title = `${slide.title} · ${DECK.title}`;
   try { history.replaceState(null, '', `#/${i + 1}`); } catch { /* sandboxed frame: the address simply does not update */ }
@@ -4287,6 +4520,7 @@ addEventListener('hashchange', () => go(fromHash()));
 // ---------- Handout for printing ----------
 $('.handout').innerHTML = slides.map(({ slide, section }) => `
   <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
+    ${slide.term ? `<p><b>${esc(slide.term)}:</b> ${esc(slide.define || '')}</p>` : ''}
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}

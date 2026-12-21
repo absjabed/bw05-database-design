@@ -29,6 +29,8 @@ export const ch1 = [
     slides: [
       {
         title: 'A table is a spreadsheet with rules',
+        term: 'Table, column, data type',
+        define: 'A table holds rows of one kind of thing. Every column has a data type and may carry constraints such as NOT NULL. All the tables, columns, keys and rules together are the schema.',
         text: 'Rows and columns, but every column has a type, and the database refuses a row that breaks one.',
         code: { text: ORDERS_TABLE },
         state: { nodes: { orders: orders({ cls: 'is-active', tag: 'one row per order', tagTone: 'accent' }) }, links: {} },
@@ -36,6 +38,8 @@ export const ch1 = [
       },
       {
         title: 'The primary key names one row',
+        term: 'Primary key',
+        define: 'The column, or set of columns, that identifies exactly one row. It is unique and never empty. Every table should have one.',
         text: 'No two rows share an <code>OrderId</code>, and it is never empty. <code>GET /orders/1001</code> asks for exactly one row.',
         code: { text: ORDERS_TABLE, hl: [2] },
         state: { nodes: { orders: orders({ cls: 'is-active', tag: 'PK: OrderId', tagTone: 'accent' }) }, links: {} },
@@ -43,6 +47,8 @@ export const ch1 = [
       },
       {
         title: 'A foreign key points at another row',
+        term: 'Foreign key',
+        define: 'A column that holds the primary key of a row in another table. The database refuses a value that points at no row. That guarantee is called referential integrity.',
         text: '<code>Orders.CustomerId</code> holds the key of one customer row. An order for a customer who does not exist is refused.',
         code: { text: `
 ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
@@ -53,6 +59,8 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
       },
       {
         title: 'Four tables, three foreign keys',
+        term: 'Schema and ER diagram',
+        define: 'An entity-relationship (ER) diagram draws the schema: one box per table, one arrow per foreign key.',
         text: 'An order line is one product on one order. It points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
         state: { nodes: { orders: orders(), customers: customers(), lines: lines({ cls: 'is-active', tag: '2 foreign keys', tagTone: 'accent' }), products: products() }, links: { ...toCustomer(), ...fromLines } },
         notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Other systems call this table OrderItems, OrderDetails or line items: the same thing. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
@@ -64,6 +72,8 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
     slides: [
       {
         title: 'Four moves answer most questions',
+        term: 'SQL: WHERE, JOIN, GROUP BY',
+        define: 'SQL states the result wanted, not the steps to get it. WHERE keeps the rows that match, JOIN follows a key into another table, GROUP BY folds rows into one line per group, ORDER BY sorts.',
         text: 'Each query asks December’s data one question.',
         live: 'L1-tour.sql',
         table: {

@@ -27,7 +27,7 @@ const oldServes = { oldUse: { from: 'appOld', to: 'database', flow: true } };
 
 export const ch5 = [
   {
-    chapter: 5, title: 'What EF Core is',
+    chapter: 5, title: 'ORM: EF Core',
     createScene: diagram('C# code handing LINQ to EF Core, which writes SQL and sends it to SQL Server'),
     slides: [
       {
@@ -38,6 +38,8 @@ export const ch5 = [
       },
       {
         title: 'EF Core is a translator',
+        term: 'ORM: EF Core',
+        define: 'An object-relational mapper (ORM) is a library that maps classes to tables and turns code into SQL. EF Core in .NET, Prisma in Node.js, SQLAlchemy in Python, Hibernate in Java.',
         text: 'LINQ and objects go in, SQL comes out, and rows come back as objects. It lives in <code>Orders.Infrastructure</code>.',
         refs: ['BW-04'],
         state: { nodes: { code: code(), ef: ef({ cls: 'is-active', tag: 'LINQ in, SQL out', tagTone: 'accent' }), sql: sql(), server: server() }, links: translated },
@@ -45,6 +47,8 @@ export const ch5 = [
       },
       {
         title: 'One SaveChanges, one transaction',
+        term: 'Unit of Work: DbContext',
+        define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
         text: 'The <code>DbContext</code> is BW-04’s Unit of Work: one per request. It remembers every change, then writes them all, or none.',
         refs: ['BW-04'],
         code: { lang: 'cs', text: `
@@ -57,10 +61,12 @@ await db.SaveChangesAsync();   // one transaction` },
     ],
   },
   {
-    chapter: 5, title: 'Classes and queries',
+    chapter: 5, title: 'Entities and LINQ',
     slides: [
       {
         title: 'A class is a table, a property a column',
+        term: 'Entity and DbSet',
+        define: 'An entity is a class mapped to a table. A DbSet stands for that table in code. Names are matched by convention unless configured otherwise.',
         text: 'A <code>DbSet</code> is one table as C# sees it. The names do the matching: no SQL, no mapping file.',
         code: {
           title: 'C#', lang: 'cs',
@@ -84,6 +90,8 @@ public class OrdersDbContext(DbContextOptions<OrdersDbContext> opts)
       },
       {
         title: 'The LINQ you write, the SQL that runs',
+        term: 'LINQ and deferred execution',
+        define: 'LINQ is the query syntax of C#. EF Core translates it to SQL and sends it only when the results are asked for.',
         text: 'Newest 20 orders for customer 42. Nothing is sent until the results are asked for: here, at <code>ToListAsync()</code>.',
         code: [
           {
@@ -109,6 +117,8 @@ ORDER BY [o].[OrderDate] DESC`,
       },
       {
         title: 'ToList() too early loads every row',
+        term: 'Client-side evaluation',
+        define: 'Everything after ToList runs in the application, not in the database, so the whole table is loaded first.',
         text: 'Everything after <code>ToList()</code> runs in the app’s memory. Ten million rows cross the network so the app can keep 20.',
         code: [
           {
@@ -132,6 +142,8 @@ FROM [Orders] AS [o]               -- no WHERE, no TOP`,
       },
       {
         title: 'Fetch less, and say it is read-only',
+        term: 'Eager loading and projection',
+        define: 'Include loads related rows in the same query (eager loading). Select fetches only the columns named (projection). AsNoTracking skips change tracking for read-only queries.',
         points: [
           '<code>Include</code>: related rows in the same query, the N+1 fix',
           '<code>AsNoTracking</code>: a read-only page keeps no copy of each row',
@@ -161,10 +173,12 @@ var rows = await db.Orders
     ],
   },
   {
-    chapter: 5, title: 'Who owns the schema',
+    chapter: 5, title: 'Code-first or database-first',
     slides: [
       {
         title: 'Code or database: one is the truth',
+        term: 'Code-first and database-first',
+        define: 'Code-first: the classes are the source of truth and the schema is generated from them. Database-first: the database is the source of truth and the classes are generated from it, which EF Core calls scaffolding.',
         text: 'Two ways to start a project. Either works, as long as everyone knows which side is the truth.',
         table: {
           head: ['', 'Code-first', 'Database-first'],
@@ -189,6 +203,8 @@ var rows = await db.Orders
     slides: [
       {
         title: 'A schema change is a file in the repo',
+        term: 'Migration',
+        define: 'A small versioned file that changes the schema one step (Up) and can reverse it (Down). A history table in each database records which migrations have run.',
         text: 'Small, versioned and reviewed like code. A history table in each database records which ones have run.',
         code: [
           {
@@ -228,6 +244,8 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       },
       {
         title: 'Three reasons for a second DbContext',
+        term: 'Multiple DbContexts',
+        define: 'A DbContext is one model of one database. A second one is justified by a second database, by separate modules (bounded contexts), or by a read-only model pointed at a replica.',
         text: 'The default is one. Real solutions often have two or three, and each extra one has a price.',
         table: {
           head: ['Reason', 'Example', 'What it costs'],
@@ -242,6 +260,8 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       },
       {
         title: 'Two contexts, two transactions',
+        term: 'No shared transaction',
+        define: 'Each SaveChanges is its own transaction. Two contexts do not commit together by default, so one can succeed while the other fails.',
         skip: true,
         text: 'Save through both and one can succeed while the other fails. All-or-nothing holds inside one context only.',
         refs: ['BW-06'],
@@ -257,6 +277,8 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
       },
       {
         title: 'Startup on a laptop, pipeline elsewhere',
+        term: 'Applying migrations',
+        define: 'Migrations can be applied by the app at startup, by a pipeline step, or by a one-off job. In production: once, before the new app version, by an account that may change the schema.',
         text: 'In production the pipeline applies them: once, before the app, under its own account.',
         refs: ['BW-02'],
         table: {
@@ -278,6 +300,8 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
     slides: [
       {
         title: 'The build writes a SQL script',
+        term: 'Idempotent script',
+        define: 'A script that checks the history table before each migration, so running it twice has the same effect as running it once.',
         text: 'Every migration the database might be missing, in one file that can be reviewed, and is safe to run twice.',
         code: { lang: 'sh', text: `
 dotnet ef migrations script --idempotent \\
@@ -287,6 +311,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'It runs once, under its own account',
+        term: 'Least privilege',
+        define: 'Each account gets only the rights it needs. The migration account may change the schema. The account the app runs under may only read and write rows.',
         text: 'One pipeline step changes the schema, while version 1 keeps serving. The app’s own login has no right to alter tables.',
         state: {
           nodes: { build: build(), script: script({ cls: 'is-active', tag: 'its own account', tagTone: 'accent' }), database: database(), appOld: appOld() },
@@ -305,6 +331,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'Old and new share one database',
+        term: 'Backward-compatible schema',
+        define: 'During a blue-green or canary release two app versions share one database, so every schema change must keep the previous version working.',
         text: 'Blue-green and canary keep version 1 serving while version 2 takes over. Both read and write the same tables.',
         refs: ['BW-02'],
         state: {
@@ -316,10 +344,12 @@ dotnet ef migrations script --idempotent \\
     ],
   },
   {
-    chapter: 5, title: 'When a release goes wrong',
+    chapter: 5, title: 'Rollback',
     slides: [
       {
         title: 'Four failures, four different answers',
+        term: 'Roll back or roll forward',
+        define: 'Rolling back the app is safe. Rolling back a schema is risky: a column that is brought back comes back empty. A bad migration is usually corrected by a new one, which is rolling forward.',
         text: 'Roll back the app. Roll the database forward.',
         table: {
           head: ['What happened', 'What to do'],
@@ -334,6 +364,8 @@ dotnet ef migrations script --idempotent \\
       },
       {
         title: 'Add first, remove later',
+        term: 'Expand and contract',
+        define: 'Also called parallel change. Add the new shape first (expand), move code and data across, and remove the old shape only when no running version uses it (contract).',
         text: 'A migration must never break the version already running. So replacing a column takes three releases, not one.',
         refs: ['BW-02'],
         table: {
@@ -396,6 +428,8 @@ orders = session.scalars(
       },
       {
         title: 'When EF Core is the wrong tool',
+        term: 'Raw SQL and SQL injection',
+        define: 'Hand-written SQL must pass values as parameters. Building SQL by joining strings lets user input become part of the command: that is SQL injection.',
         text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Always parameters, never string concatenation.',
         refs: ['BW-03', 'BW-04'],
         skip: true,

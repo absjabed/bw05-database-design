@@ -77,7 +77,7 @@ root.innerHTML = `
   </footer>
   <div class="deck__progress" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${slides.length}"><i></i></div>
   <aside class="notes" aria-label="Speaker notes" hidden>
-    <h2>Notes</h2><p data-notes></p>
+    <h2>Notes</h2><p class="notes__concept" data-concept hidden></p><p data-notes></p>
     <div class="notes__foot"><span>Next: <b data-upnext></b></span><span data-ends></span><time data-timer>00:00</time></div>
   </aside>
   <div class="overview" role="dialog" aria-modal="true" aria-label="All slides" hidden></div>
@@ -99,7 +99,7 @@ const upNext = (slide, section) => ({
 function renderText({ slide, section }, dir) {
   const kind = slide.kind || (section.createScene ? 'scene' : 'statement');
   const chapter = CHAPTERS[section.chapter];
-  const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : section.title);
+  const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : slide.term ?? section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
   const question = slide.opens?.question;
   const next = kind === 'checkpoint' && upNext(slide, section);
@@ -195,6 +195,10 @@ function go(i) {
   $('.deck__progress i').style.width = `${((i + 1) / slides.length) * 100}%`;
   $('.deck__progress').setAttribute('aria-valuenow', i + 1);
   $('[data-notes]').textContent = slide.notes || 'No notes for this slide.';
+  // The standard name of the slide's concept, and one line to say about it.
+  const concept = $('[data-concept]');
+  concept.hidden = !slide.term;
+  concept.innerHTML = slide.term ? `<b>${esc(slide.term)}.</b> ${esc(slide.define || '')}` : '';
   $('[data-upnext]').textContent = slides[i + 1]?.slide.title || 'End';
   document.title = `${slide.title} · ${DECK.title}`;
   try { history.replaceState(null, '', `#/${i + 1}`); } catch { /* sandboxed frame: the address simply does not update */ }
@@ -301,6 +305,7 @@ addEventListener('hashchange', () => go(fromHash()));
 // ---------- Handout for printing ----------
 $('.handout').innerHTML = slides.map(({ slide, section }) => `
   <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
+    ${slide.term ? `<p><b>${esc(slide.term)}:</b> ${esc(slide.define || '')}</p>` : ''}
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}

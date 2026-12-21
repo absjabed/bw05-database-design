@@ -32,10 +32,12 @@ const routes = (a, b, c) => ({ ask: wire('client', 'router'), toA: wire('router'
 
 export const ch6 = [
   {
-    chapter: 6, title: 'The ladder',
+    chapter: 6, title: 'Scaling',
     slides: [
       {
         title: 'Scale by climbing one rung at a time',
+        term: 'Scaling up and scaling out',
+        define: 'Vertical scaling (up): a bigger server. Horizontal scaling (out): more servers, as replicas or shards.',
         text: 'Climb only when the rung below is exhausted. Each rung adds running cost.',
         table: {
           rows: [
@@ -52,10 +54,12 @@ export const ch6 = [
     ],
   },
   {
-    chapter: 6, title: 'Archive and partition',
+    chapter: 6, title: 'Partitioning',
     slides: [
       {
         title: 'Partition: one table, many drawers',
+        term: 'Table partitioning',
+        define: 'One table stored as several pieces, split by a key such as the month. A query that filters on the key touches only the matching pieces (partition elimination), and a whole piece can be archived or dropped at once.',
         text: 'Split <code>Orders</code> by month. A query with a date filter opens one drawer.',
         points: [
           'An old drawer is archived or dropped in an instant.',
@@ -65,6 +69,8 @@ export const ch6 = [
       },
       {
         title: 'Sixth suspect: nothing was archived',
+        term: 'Data retention and archiving',
+        define: 'A retention rule says how long data stays in the live table. Archiving moves older rows elsewhere, so the live table stops growing.',
         text: 'Every order ever placed is still in the live table. The table can only grow.',
         board: { turned: 6, fresh: 1 },
         notes: 'Motive, not culprit. Growth alone does not slow a well-indexed query, but it is what made every other suspect visible: the scan, the 51 statements, the deep pages. If someone asks about the archive job from chapter 3: it only marks old orders, it never moves them out. All six cards are now turned. The case is closed in chapter 8.',
@@ -72,7 +78,7 @@ export const ch6 = [
     ],
   },
   {
-    chapter: 6, title: 'One primary, many replicas',
+    chapter: 6, title: 'Replication',
     createScene: diagram('An app writing to one primary database and reading from replicas that copy it'),
     slides: [
       {
@@ -83,6 +89,8 @@ export const ch6 = [
       },
       {
         title: 'Job one: a replica takes the reads',
+        term: 'Read replica',
+        define: 'A copy of the database kept up to date by replaying the transaction log of the primary. It serves reads only.',
         text: 'A replica is a copy that replays the primary’s transaction log. Lists and reports read from it.',
         refs: ['BW-04'],
         state: { nodes: { app: app(), primary: primary({ tag: 'writes' }), replica1: replica1({ cls: 'is-active', tag: 'reads', tagTone: 'accent' }) }, links: { ...writes(), ...reads(), ...log1() } },
@@ -90,12 +98,16 @@ export const ch6 = [
       },
       {
         title: 'Job two: a replica takes over',
+        term: 'Failover: high availability',
+        define: 'Failover: when the primary fails, a replica is promoted to take its place. Keeping a database available this way is called high availability.',
         text: 'If the primary dies, a replica is promoted. Azure SQL does this for us. On SQL Server it is an availability group.',
         state: { nodes: { app: app(), primary: primary({ cls: 'is-out', tag: 'down' }), replica1: replica1({ cls: 'is-active', tag: 'promoted', tagTone: 'accent' }) }, links: { ...writes('off'), ...reads(), ...log1('off') } },
         notes: 'The second job has nothing to do with speed. A replica that is already running and nearly up to date takes over, and the app’s traffic follows it. On Azure SQL the platform does the promotion. On SQL Server we set it up ourselves as an availability group. Chapter 8 comes back to this: a replica is not a backup.',
       },
       {
         title: 'The catch is lag',
+        term: 'Lag: eventual consistency',
+        define: 'A replica runs slightly behind the primary: replication lag. Asynchronous replication is fast but can lose the last seconds in a failover. Synchronous replication loses nothing and slows every write. Reads that may be slightly old are called eventually consistent.',
         text: 'A user saves, the next page reads the replica, and the old value appears.',
         points: [
           'Read your own writes from the primary.',
@@ -108,6 +120,8 @@ export const ch6 = [
       },
       {
         title: 'There is no write replica',
+        term: 'Single primary',
+        define: 'In primary-replica replication only the primary accepts writes. Replicas add read capacity and availability, never write capacity.',
         text: 'More replicas add read capacity, never write capacity. Every write still goes through the one primary.',
         state: { nodes: { app: app(), primary: primary({ cls: 'is-active', tag: 'every write', tagTone: 'accent' }), replica1: replica1({ tag: 'reads only' }), replica2: replica2() }, links: { ...writes('rush'), ...reads(), ...log1(), ...log2 } },
         notes: 'A second replica arrives. It is one more copy and one more place to read from. The writes still queue at one door. When writes are the limit, replicas do not help: that needs the last rung.',
@@ -120,18 +134,24 @@ export const ch6 = [
     slides: [
       {
         title: 'Shard: split the rows by a key',
+        term: 'Sharding',
+        define: 'Also called horizontal partitioning across servers. The rows are split over several independent databases by a shard key. This is the step that adds write capacity.',
         text: 'Several databases, each holding some customers’ rows. One customer’s request goes to one shard.',
         state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'key: customer', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(false, true, false) },
         notes: 'Each database is smaller, and writes spread out: this is the rung that adds write capacity, which replicas could not. The key is, for example, the customer or the tenant. Two public examples: Notion split PostgreSQL by workspace (its 2021 engineering post, checked), and Instagram split it by user (its 2012 post; the page did not load when checked, so say it as "as they described it").',
       },
       {
         title: 'Some questions must ask every shard',
+        term: 'Cross-shard query',
+        define: 'A query that is not limited to one shard key goes to every shard and the results are merged (scatter and gather). There are no joins and no transactions across shards.',
         text: 'A question across all customers goes to each shard and is merged. No joins and no transactions across shards.',
         state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'asks every shard', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(true, true, true) },
         notes: 'A question about one customer is as fast as before. A question across customers, such as revenue per category, waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
       },
       {
         title: 'One big customer makes a shard hot',
+        term: 'Shard key and hot shard',
+        define: 'The shard key decides where each row lives. Uneven values put most of the load on one shard: a hot shard. Changing the key later means moving the data.',
         text: `The customer with ${fmt(CASE.bigCustomer)} orders lands on one shard. Moving data between shards later is painful, so the key is the least reversible decision.`,
         aside: 'A shard key is like a house’s foundation: easy to choose, very hard to change once people live upstairs.',
         state: { nodes: { client: client(), router: router({ tag: 'by customer' }), shardA: shardA({ cls: 'is-active', tag: `${fmt(CASE.bigCustomer)} orders`, tagTone: 'accent' }), shardB: shardB(), shardC: shardC() }, links: routes('rush', true, true) },
@@ -144,6 +164,8 @@ export const ch6 = [
     slides: [
       {
         title: 'Some databases shard for you',
+        term: 'Distributed database',
+        define: 'A database that spreads data over many machines by a key, as a built-in feature. Many of them trade strict consistency for availability: two nodes may briefly disagree.',
         skip: true,
         text: 'MongoDB and Cassandra spread data across machines by a key, as a built-in feature.',
         points: [

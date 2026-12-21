@@ -27,16 +27,20 @@ export const ch8 = [
     ],
   },
   {
-    chapter: 8, title: 'Backups and restores',
+    chapter: 8, title: 'Backup and restore',
     slides: [
       {
         title: 'Restore to a chosen minute',
+        term: 'Point-in-time restore',
+        define: 'Bringing a database back to its state at a chosen moment: the last full backup, then the last differential, then log backups replayed up to that minute.',
         text: 'Full, differential and transaction log backups together make it possible.',
         figure: { value: '14:32', label: 'one minute before the bad DELETE' },
         notes: 'The transaction log again: the same log that made a commit durable in chapter 3. This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
       },
       {
         title: 'Two numbers to know for every system',
+        term: 'RPO and RTO',
+        define: 'Recovery point objective: how much recent data may be lost. Recovery time objective: how long recovery may take.',
         text: 'Every database and every extra store needs its own answers.',
         table: {
           rows: [
@@ -50,6 +54,8 @@ export const ch8 = [
       },
       {
         kind: 'statement', title: 'A replica is not a backup',
+        term: 'Replica versus backup',
+        define: 'A replica copies every change within seconds, mistakes included. A backup keeps an older state to return to.',
         text: 'A replica protects against losing a server. A backup protects against a bad DELETE, which a replica copies within seconds. Both are needed.',
         notes: 'This is the most common confusion in the whole subject. Say it twice.',
       },

@@ -35,23 +35,29 @@ CREATE TABLE Orders (
 
 export const ch2 = [
   {
-    chapter: 2, title: 'Three relationships',
+    chapter: 2, title: 'Relationships',
     createScene: diagram('Orders tables joined one-to-one, one-to-many and many-to-many, with an arrow from each foreign key to the table it refers to'),
     slides: [
       {
         title: 'One-to-one: one table split in two',
+        term: 'One-to-one relationship',
+        define: 'How many rows may stand on each side of a relationship is its cardinality: one-to-one, one-to-many or many-to-many. One-to-one: a row matches at most one row in the other table, which reuses the same primary key.',
         text: 'Every profile row belongs to exactly one customer. Split a table like this when columns are optional, rarely read or sensitive.',
         state: { nodes: { customers: customers(), profiles: profiles({ cls: 'is-active', tag: 'one-to-one', tagTone: 'accent' }) }, links: profileKey(true) },
         notes: 'CustomerProfiles uses the customer key as its own: its primary key is also its foreign key, so a customer has at most one profile. Three honest reasons to split: columns most customers leave empty, columns few screens read, and columns that need tighter access, such as a date of birth. Without one of those reasons, keep one table.',
       },
       {
         title: 'One-to-many: key on the many side',
+        term: 'One-to-many relationship',
+        define: 'One row on one side, many on the other: one customer, many orders. The foreign key sits on the many side. This is the most common relationship in any database.',
         text: 'A customer has many orders. Each order carries one <code>CustomerId</code>, and the customer row carries nothing.',
         state: { nodes: { customers: customers(), profiles: profiles(), orders: orders({ cls: 'is-active', tag: 'one-to-many', tagTone: 'accent' }) }, links: { ...profileKey(), ...orderKey(true) } },
         notes: 'This is the shape of most of any database. The order knows its customer; the customer row does not list its orders. To get them, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file.',
       },
       {
         title: 'Many-to-many needs a table in between',
+        term: 'Many-to-many: junction table',
+        define: 'Many rows on both sides. One foreign key cannot store it, so a third table holds one row per pair. That table is called a junction table; link, bridge and join table mean the same.',
         text: 'A product sits in many categories, and a category holds many products. One row per pair goes in <code>ProductCategories</code>.',
         code: { text: `
 CREATE TABLE ProductCategories (
@@ -63,6 +69,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'OrderLines is the same shape',
+        term: 'Junction table with data',
+        define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
         text: 'An order holds many products, and a product is on many orders. This link table also carries data: quantity and unit price.',
         state: { nodes: { orders: orders(), lines: lines({ cls: 'is-active', tag: 'two keys + data', tagTone: 'accent' }), products: products(), pairs: pairs({ tag: 'two keys only' }), categories: categories() }, links: { ...lineKeys(true), ...pairKeys() } },
         notes: 'Same shape, same colour: two foreign keys pointing down at the tables they join. The difference is that this link has facts of its own: how many, and at what price. That unit price gets its own line in a moment. Reading tip: a table with two foreign keys and little else is a many-to-many.',
@@ -70,10 +78,12 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Each fact stored once',
+    chapter: 2, title: 'Normalization',
     slides: [
       {
         title: 'Two truths for one customer',
+        term: 'Redundancy: update anomaly',
+        define: 'Redundancy is the same fact stored in more than one row. An update anomaly follows: one copy is changed, another is missed, and the database now holds two answers. Insert and delete anomalies come from the same cause.',
         text: 'Name and email are copied onto every order. The email changes: 500 rows to update, and one is missed.',
         table: {
           head: ['OrderId', 'CustomerName', 'CustomerEmail', 'TotalAmount'],
@@ -90,7 +100,9 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'One row to change, one truth',
-        text: 'The email lives on the customer row. Each order carries only the key.',
+        term: 'Normalization',
+        define: 'Arranging tables so that each fact is stored in exactly one place, and every other table refers to it by key. It removes contradictions. The price is more tables, and a join to read them together.',
+        text: 'The email lives on the customer row, and each order carries only the key. Storing each fact once is called normalization.',
         table: {
           head: ['Table', 'Key', 'The row holds'],
           rows: [
@@ -101,11 +113,30 @@ CREATE TABLE ProductCategories (
           ],
           hl: 0,
         },
-        notes: 'Each fact has one home. That is all "normalisation" needs to mean today; nobody needs the numbered normal forms. The price is a join: to show the name beside an order, the database looks it up through the key, as the tour did. That price is usually worth paying. The next slide is about when it is not.',
+        notes: 'Each fact has one home: that is normalization. The price is a join: to show the name beside an order, the database looks it up through the key, as the tour did. That price is usually worth paying. Next: the normal forms by name, then when not to normalize.',
+      },
+      {
+        title: 'Three normal forms cover most designs',
+        term: 'Normal forms: 1NF, 2NF, 3NF',
+        define: 'Numbered rules that say how normalized a table is. Each form includes the ones before it. Six are commonly listed (1NF, 2NF, 3NF, BCNF, 4NF, 5NF). A schema in third normal form is what people mean by normalized.',
+        text: 'Each normal form is a stricter rule for “each fact once”. Six are commonly listed. Most designs stop at the third.',
+        table: {
+          head: ['Form', 'Rule', 'Broken by'],
+          rows: [
+            ['1NF', 'One value in each cell', 'A list of tags in one column'],
+            ['2NF', 'Every column depends on the whole key', 'A category name stored in <code>ProductCategories</code>'],
+            ['3NF', 'Every column depends on nothing but the key', 'A customer email stored in <code>Orders</code>'],
+          ],
+          hl: 2,
+          note: 'BCNF, 4NF and 5NF are stricter rules for rare cases. Each step up: fewer contradictions, more tables and joins.',
+        },
+        notes: 'About one minute. How many: six are commonly listed (1NF, 2NF, 3NF, BCNF, 4NF, 5NF), and textbooks add two more. Each one includes those before it. In practice "normalized" means third normal form. The memory aid: every column depends on the key (1NF), the whole key (2NF), and nothing but the key (3NF). 1NF: one value per cell, so no lists in a column and no repeating columns such as Phone1, Phone2. 2NF only matters when the key has more than one column: ProductCategories is keyed by product and category together, and a category name depends on the category alone. 3NF: the email two slides back depends on the customer, not on the order. Complexity: every step up adds tables and joins, and removes one way for the data to contradict itself. So design the tables that take the writes to 3NF, then copy on purpose where a measurement shows the need. That is the next slide.',
       },
       {
         title: 'Copy on purpose: history or speed',
-        text: 'Two columns in the Orders database look like copies. Both are deliberate.',
+        term: 'Denormalization',
+        define: 'Storing a copy on purpose, to keep history or to make reads faster. It trades simple writes for fast reads: every copy needs an owner who keeps it correct. Do it after measuring, not by default.',
+        text: 'Denormalization is a copy kept on purpose. Two columns in the Orders database look like copies, and both are deliberate.',
         table: {
           rows: [
             ['<code>OrderLines.UnitPrice</code>', 'A different fact: the price on the day of sale. Product prices change. The order must not.'],
@@ -113,16 +144,19 @@ CREATE TABLE ProductCategories (
             ['The rule', 'Copy for history or for read speed, and know who keeps the copy correct.'],
           ],
           hl: 2,
+          note: 'Normalize the tables that take the writes. Denormalize copies made for reading: reports, search, caches.',
         },
-        notes: 'UnitPrice is not really a copy: the list price and the price paid are two facts that happen to be equal on the day of the sale. TotalAmount is a true copy, kept for read speed: the order list shows it without adding up the lines. Someone must own it: whoever changes the lines updates the total in the same transaction. That is chapter 3.',
+        notes: 'UnitPrice is not really a copy: the list price and the price paid are two facts that happen to be equal on the day of the sale. TotalAmount is a true copy, kept for read speed: the order list shows it without adding up the lines. Someone must own it: whoever changes the lines updates the total in the same transaction. That is chapter 3. When not to normalize further: reporting tables, search indexes and caches are denormalized on purpose, because they are copies fed from the normalized source.',
       },
     ],
   },
   {
-    chapter: 2, title: 'Everyday choices',
+    chapter: 2, title: 'Design choices',
     slides: [
       {
         title: 'Numbers are guessable. GUIDs are big.',
+        term: 'Surrogate key: int or GUID',
+        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
         text: 'The choice is made once per table and is painful to change. Know what each costs.',
         refs: ['BW-03'],
         table: {
@@ -139,6 +173,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'Store UTC. Convert in the UI.',
+        term: 'Audit columns, stored in UTC',
+        define: 'CreatedAt and UpdatedAt record when a row was written. Store them in UTC, set them in one place, and convert to local time only when showing them.',
         text: '<code>CreatedAt</code> and <code>UpdatedAt</code>: one stored instant, shown in each viewer’s time. Set them in one place, never by hand in each endpoint.',
         table: {
           head: ['Stored, in UTC', 'Viewer in', 'The screen shows'],
@@ -153,6 +189,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'Soft delete: flag it, do not remove it',
+        term: 'Soft delete',
+        define: 'Marking a row as deleted with a flag column instead of removing it. History and foreign keys stay intact. Every query must then filter on the flag.',
         text: 'Old orders still point at a discontinued product, so it gets a flag. That flag has three costs.',
         aside: 'Soft delete is the recycle bin nobody ever empties.',
         table: {
@@ -167,7 +205,7 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Read a design together',
+    chapter: 2, title: 'Design review',
     slides: [
       {
         title: 'Find three smells in this table',
@@ -178,6 +216,8 @@ CREATE TABLE ProductCategories (
       },
       {
         title: 'A copy, a list in a string, a float',
+        term: 'Normal forms, applied',
+        define: 'The copied email breaks third normal form: it depends on the customer, not on the order. The list of tags in one column breaks first normal form. Money in a float is a data type mistake: use decimal.',
         points: [
           '<code>CustomerEmail</code>: a second copy of a fact that belongs to <code>Customers</code>.',
           '<code>Tags</code>: a many-to-many squeezed into a string. It cannot be joined or indexed.',
@@ -199,7 +239,7 @@ CREATE TABLE ProductCategories (
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
-        know: 'How to read a design: relationships, each fact stored once, and copies made on purpose.',
+        know: 'How to read a design: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
         notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:31.',
       },

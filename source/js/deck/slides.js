@@ -17,6 +17,8 @@
 //   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
 //         next chapter's question by itself; `next` and `nextLabel` replace it,
 //         and `goal` adds a "You leave able to" line
+//   term, define   the standard name of the slide's concept, shown above the
+//         title, and one line to say about it (speaker notes and run sheet)
 //   live     the script to run in SSMS   vote  a question for the Meet chat
 //   refs     ['BW-02'] other sessions this slide links to
 //   aside    a small line under the words   skip: true  may be dropped when late

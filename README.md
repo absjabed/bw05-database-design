@@ -22,6 +22,7 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 - Nine chapters, 0 to 8, in two acts. Act 1 asks why a query is slow; Act 2 is about changing, growing and placing data.
 - A case file with six suspects. Cards on the suspect board turn as the evidence comes in.
 - Pictures that change as you click: a request path, two buyers and the last item in stock, a table and its index, a release pipeline.
+- The standard name of each concept (normalization, optimistic locking, B-tree, sargable, and so on) above the slide's title, with one line about it in the speaker notes.
 - A checkpoint slide at the end of every chapter: what we now know, and the question the next chapter checks. That chapter's first slide shows the same question above its title.
 
 ## Folders
