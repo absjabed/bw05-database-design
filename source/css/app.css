@@ -1,0 +1,332 @@
+/* Shell + scene styles. Colours come from tokens.css only. */
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 15px/1.4 var(--font-sans);
+  color: var(--ink);
+  background: var(--page);
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.eyebrow { font-size: 11.5px; font-weight: 680; letter-spacing: 0.075em; text-transform: uppercase; color: var(--ink-3); }
+kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(--line-strong); border-radius: 6px; color: var(--ink-3); }
+
+/* ---------- Frame: a fixed, non-scrolling app like an IDE ---------- */
+.app { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: 100vh; }
+.topbar { display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 16px 0 20px; border-bottom: 1px solid var(--line); }
+.brand { font-size: 19px; font-weight: 780; letter-spacing: -0.035em; }
+.brand mark { background: var(--accent-200); color: var(--accent-ink); padding: 1px 7px; border-radius: 6px; margin-left: 4px; }
+.topbar__spacer { flex: 1; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-ctl); box-shadow: var(--shadow-ctl); }
+.icon-btn:hover { border-color: var(--line-strong); }
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.theme-btn svg { transition: transform 0.45s var(--ease-pop); }
+.theme-btn:hover svg { transform: rotate(-18deg); }
+
+/* ---------- Theme change ----------
+   js/theme.js opens the new theme as a circle growing out of the toggle. The
+   browser's default cross-fade is switched off so only that reveal plays.
+   Without the View Transitions API, colours ease across instead (.is-theming). */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.is-theming, .is-theming *, .is-theming *::before, .is-theming *::after {
+  transition: background-color 0.45s ease, color 0.45s ease, border-color 0.45s ease, fill 0.45s ease, stroke 0.45s ease, box-shadow 0.45s ease !important;
+}
+.menu-btn { display: none; }
+
+.workspace {
+  display: grid; gap: 14px; padding: 12px; min-height: 0;
+  grid-template-columns: clamp(240px, 15vw, 276px) minmax(0, 1fr) clamp(360px, 24vw, 440px);
+}
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.panel { background: var(--paper-raised); border: 1px solid var(--line); border-radius: 12px; }
+
+/* ---------- Sidebar: course tree ---------- */
+.side { display: flex; flex-direction: column; min-height: 0; }
+.side__head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 10px 8px; }
+.side__head b { font-size: 16px; font-weight: 750; }
+.side__head span { font-size: 12px; color: var(--ink-3); }
+.tree { flex: 1; overflow-y: auto; padding: 0 4px; }
+.tree details > summary { list-style: none; display: flex; align-items: center; gap: 8px; height: 35px; padding: 0 8px; border-radius: var(--r-ctl); font-size: 13.8px; font-weight: 560; cursor: pointer; }
+.tree details > summary::-webkit-details-marker { display: none; }
+.tree details > summary::before { content: "›"; width: 10px; color: var(--ink-3); transition: transform 0.2s; }
+.tree details[open] > summary::before { transform: rotate(90deg); }
+.tree summary:hover, .tree a:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
+.tree summary span { margin-left: auto; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tree a { display: flex; align-items: center; height: 33px; margin-left: 18px; padding: 0 10px; border-radius: var(--r-ctl); border-left: 1px solid var(--line); border-top-left-radius: 0; border-bottom-left-radius: 0; font-size: 13.8px; color: var(--ink-2); text-decoration: none; }
+.tree a[aria-current="page"] { background: var(--accent-100); color: var(--accent-ink); font-weight: 620; border-left-color: var(--accent); }
+.tree a.is-done::after { content: "✓"; margin-left: auto; color: var(--accent); }
+.progress { margin: 8px 4px 4px; padding: 12px; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 620; }
+.meter { flex: 1; height: 6px; background: var(--paper-sunk); border-radius: 3px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.5s var(--ease-settle); }
+
+/* ---------- Lesson card: header, stage, step rail ---------- */
+.lesson { display: flex; flex-direction: column; gap: 12px; padding: 14px; min-width: 0; min-height: 0; }
+.lesson__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.lesson__head h1 { margin: 0; font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.12; }
+.lesson__head p { margin: 4px 0 0; color: var(--ink-3); font-size: 14px; }
+.lesson__trail { text-align: right; white-space: nowrap; }
+.lesson__trail b { font-size: 14px; }
+.stage { position: relative; flex: 1; min-height: 300px; overflow: hidden; background: var(--stage); isolation: isolate; }
+.stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, var(--stage) 100%); }
+.stage__host, .stage__host svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.steps { padding: 12px 16px 13px; }
+.steps__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.steps__list { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr); overflow-x: auto; scrollbar-width: none; padding: 3px 18px;
+  /* soft edges, so a long rail fades out instead of cutting a label in half */
+  mask-image: linear-gradient(90deg, transparent, #000 22px, #000 calc(100% - 22px), transparent); }
+.steps__item { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 104px; padding: 0 6px; background: none; border: 0; font-size: 12.8px; font-weight: 500; color: var(--ink-3); }
+.steps__item::before { content: ""; position: absolute; top: 14px; left: -50%; width: 100%; height: 1.5px; background: var(--line-strong); }
+.steps__item:first-child::before { display: none; }
+.steps__item i { position: relative; z-index: 1; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--paper-raised); font: 620 13px var(--font-sans); font-style: normal; color: var(--ink-2); transition: background-color 0.25s, border-color 0.25s, color 0.25s, box-shadow 0.25s; }
+.steps__item.is-done::before, .steps__item.is-active::before { background: var(--accent); }
+.steps__item.is-done i { border-color: var(--accent); background: var(--accent-100); color: var(--accent-ink); }
+.steps__item.is-active { color: var(--ink); font-weight: 680; }
+.steps__item.is-active i { border-color: var(--accent); background: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 3px var(--accent-100); }
+
+/* ---------- Right rail: step card, code, facts ---------- */
+.rail { display: flex; flex-direction: column; gap: 14px; overflow: hidden auto; min-height: 0; }
+.rail > * { flex: none; }
+.rail > .card { padding: 16px 18px; }
+.step-card__top { display: flex; justify-content: space-between; align-items: center; }
+.chip { font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; padding: 3px 8px; border-radius: var(--r-chip); background: var(--accent-100); color: var(--accent-ink); }
+.step-card__pages { display: grid; margin: 8px 0 14px; }
+.step-card__page { grid-area: 1 / 1; visibility: hidden; opacity: 0; } /* all pages share one cell: the card never changes height */
+.step-card__page.is-current { visibility: visible; opacity: 1; animation: page-in 0.32s var(--ease-settle) 0.08s both; }
+.step-card__page h2 { margin: 0 0 8px; font-size: 21px; font-weight: 780; letter-spacing: -0.032em; }
+.step-card__page p { margin: 0 0 9px; font-size: 14.2px; line-height: 21px; color: var(--ink-2); }
+.step-card__page code { font: 500 12.5px var(--font-mono); background: var(--paper-sunk); padding: 1px 5px; border-radius: 5px; }
+.note { display: flex; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-50); border: 1px solid var(--accent-200); font-size: 13.3px; line-height: 19px; }
+.note b { display: block; font-size: 10.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent-ink); }
+.step-card__nav { display: flex; gap: 8px; }
+.btn { height: 40px; padding: 0 14px; border-radius: var(--r-ctl); border: 1px solid var(--line-strong); background: var(--paper-raised); font-size: 14px; font-weight: 620; box-shadow: var(--shadow-ctl); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn--primary { flex: 1; display: flex; justify-content: space-between; align-items: center; background: var(--accent); border-color: var(--accent-deep); color: var(--on-accent); }
+.btn--primary:hover { background: var(--accent-deep); }
+/* A long "Next: …" label wraps to two lines inside the same 40px, so the card never changes height. */
+.btn--primary { gap: 10px; text-align: left; line-height: 1.15; }
+
+.code-card { padding: 0 !important; overflow: hidden; }
+.code-card h3, .facts h3 { margin: 0; font-size: 17.5px; font-weight: 750; letter-spacing: -0.032em; }
+.code-card h3 { padding: 14px 18px; }
+.code { margin: 0; padding: 10px 0; max-height: 220px; overflow: auto; background: var(--code-bg); color: var(--code-fg); font: 470 12.3px/19.8px var(--font-mono); }
+.code__line { display: block; padding-left: calc(var(--indent) * 1ch + 46px); border-left: 2px solid transparent; position: relative; transition: opacity 0.3s, background-color 0.3s; }
+.code__line::before { content: attr(data-n); position: absolute; left: 12px; color: var(--code-dim); opacity: 0.6; }
+.code.has-focus .code__line { opacity: 0.42; }
+.code.has-focus .code__line.is-focus { opacity: 1; border-left-color: var(--accent); background: color-mix(in oklab, var(--accent) 14%, transparent); }
+.tok-kw { color: var(--code-kw); }
+.tok-com { color: var(--code-dim); }
+
+.facts dl { margin: 10px 0 0; }
+.facts__row { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 8px; border-radius: 8px; font-size: 14px; font-weight: 620; transition: background-color 0.3s; }
+.facts__row small { font-weight: 440; color: var(--ink-3); }
+.facts__row dd { margin: 0 0 0 auto; min-width: 26px; text-align: center; padding: 2px 7px; border-radius: var(--r-chip); background: var(--paper-sunk); font: 620 13px var(--font-mono); font-variant-numeric: tabular-nums; }
+.facts__row.is-active { background: var(--accent-100); }
+.facts__row.is-active dd { background: var(--accent); color: var(--on-accent); }
+.facts__row dd.is-text { font: 600 13px var(--font-sans); } /* words, not numbers */
+.facts__row dd.is-changed { animation: fact-in 0.45s var(--ease-settle) 0.3s both; }
+.facts p { margin: 8px 0 0; font-size: 13px; color: var(--ink-3); }
+
+/* ---------- Scene ---------- */
+.scene { font-family: var(--font-sans); }
+.s-grid { fill: none; stroke: var(--grid-line); stroke-width: 1; }
+.s-ink { stroke: var(--obj-ink); stroke-width: 1.6; stroke-linejoin: round; }
+.f-ink { fill: var(--obj-ink); }
+.f-top { fill: var(--obj-top); }
+.f-left { fill: var(--obj-left); }
+.f-right { fill: var(--obj-right); }
+.p-accent { fill: var(--accent); }
+.shadow { fill: var(--cast); fill-opacity: var(--cast-strength); stroke: none; } /* fill-opacity, not opacity: the stage writes opacity inline to fade the shadow as its object lifts */
+.actor path, .actor rect, .actor circle { transition: fill 0.4s, stroke 0.4s; }
+.hatch { transition: opacity 0.4s; pointer-events: none; }
+.t-face { font-size: 22px; font-weight: 750; text-anchor: middle; dominant-baseline: central; fill: var(--obj-ink); }
+.t-caption { font-size: 12px; font-weight: 600; letter-spacing: 0.13em; text-anchor: middle; dominant-baseline: central; fill: var(--obj-paper); text-transform: uppercase; }
+
+.block .hatch { opacity: 0; }
+/* Object states mix the accent with the OBJECT colour (--obj-accent*), not with
+   the page: objects stay light in the dark theme, so the page ramp would turn
+   them dark under dark text. */
+.block.is-active .f-top { fill: var(--obj-accent-soft); }
+.block.is-active .hatch, .block.is-found .hatch { opacity: 1; }
+.block.is-found .f-top { fill: var(--obj-accent); }
+.block.is-out .f-top { fill: var(--out-top); }
+.block.is-out .f-left, .block.is-out .f-right { fill: var(--out-side); }
+.block.is-out .s-ink { stroke: var(--out-line); }
+.block.is-out .t-face { fill: var(--out-line); }
+
+/* Array slots and their index numbers: indexedSlab() and slot() */
+.t-index { font: 700 15px var(--font-mono); text-anchor: middle; dominant-baseline: central; fill: var(--obj-paper); }
+.slot .f-slot { fill: var(--obj-left); }
+.slot .s-slot { stroke: var(--line-strong); stroke-width: 1.2; stroke-linejoin: round; transition: fill 0.4s, stroke 0.4s; }
+:root[data-theme="dark"] .slot .s-slot { stroke: var(--out-line); }
+.slot.is-active .f-slot { fill: var(--obj-accent-soft); }
+.slot.is-active .s-slot { stroke: var(--accent); stroke-width: 2.2; }
+
+.node .f-tone { fill: var(--tone); }
+.node .f-tone-mid { fill: var(--tone-side); }
+.node .f-tone-deep { fill: color-mix(in oklab, var(--tone-side) 82%, var(--obj-ink)); }
+.tone-a { --tone: var(--tone-a); --tone-side: var(--tone-a-side); }
+.tone-b { --tone: var(--tone-b); --tone-side: var(--tone-b-side); }
+.tone-c { --tone: var(--tone-c); --tone-side: var(--tone-c-side); }
+.tone-d { --tone: var(--tone-d); --tone-side: var(--tone-d-side); }
+.tone-e { --tone: var(--tone-e); --tone-side: var(--tone-e-side); }
+.tone-f { --tone: var(--tone-f); --tone-side: var(--tone-f-side); }
+/* Soft solid: one outline, light from the back, shade towards the floor. */
+.node .edge { fill: none; stroke-width: 1.8; }
+.node .shade { pointer-events: none; }
+.node .shade--face { fill: #2a1c08; opacity: 0.07; }
+.node .sheen { pointer-events: none; }
+.node .rim { fill: none; stroke: #fff; stroke-opacity: 0.72; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.node .ring { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linejoin: round; opacity: 0; transition: opacity 0.4s; }
+.node.is-out { --tone: var(--out-top); --tone-side: var(--out-side); }
+.node.is-out .edge { stroke: var(--out-line); }
+.node.is-out .sheen, .node.is-out .rim { opacity: 0.4; }
+.node.is-active .ring, .node.is-found .ring { opacity: 1; }
+.node.is-found .f-tone { fill: var(--obj-accent-soft); } /* holds the result */
+.t-node { font-size: 13px; font-weight: 800; text-anchor: middle; fill: var(--obj-ink); }
+.t-node-sub { font-size: 10.5px; font-weight: 600; }
+
+.s-lead { stroke: var(--tag-fill); stroke-width: 1.4; }
+.tag__dot { fill: var(--tag-fill); }
+.tag__pill { fill: var(--tag-fill); stroke: var(--tag-line); stroke-width: 1; }
+.t-tag { font-size: 12.5px; font-weight: 500; text-anchor: middle; dominant-baseline: central; fill: var(--tag-text); }
+.tag--accent .tag__pill, .tag--accent .tag__dot { fill: var(--accent); }
+.tag--accent .s-lead { stroke: var(--accent); }
+.tag--accent .t-tag { fill: var(--on-accent); }
+.tag--quiet .tag__pill { fill: var(--paper-sunk); }
+.tag--quiet .t-tag { fill: var(--ink-2); }
+.tag--quiet .s-lead, .tag--quiet .tag__dot { stroke: var(--ink-4); fill: var(--ink-4); }
+
+.link__line { fill: none; stroke: var(--ink); stroke-width: 1.9; stroke-linecap: round; }
+.link--dashed .link__line { stroke-dasharray: 5 4.5; }
+/* Traffic: outlined beads running along the link. Each bead is a zero-length
+   dash with a round cap, so its diameter is the stroke width; the rim is the
+   same dash drawn wider underneath. Size, gap and speed are tokens. */
+.link .link__bead-rim, .link .link__bead { fill: none; stroke-linecap: round; stroke-dasharray: 0.01 var(--bead-gap); opacity: 0; transition: opacity 0.3s; }
+.link .link__bead-rim { stroke: var(--bead-rim); stroke-width: calc(var(--bead-size) + 3.2px); }
+.link .link__bead { stroke: var(--bead); stroke-width: var(--bead-size); }
+.link.is-flowing .link__bead-rim, .link.is-flowing .link__bead { opacity: 1; animation: flow var(--bead-time) linear infinite; }
+.link.is-flowing.is-back .link__bead-rim, .link.is-flowing.is-back .link__bead { animation-direction: reverse; }
+.link.is-back .link__bead { stroke: var(--bead-back); }
+/* A rush: the same speed, nearly three times as many beads on the arrow. */
+.link.is-rush { --bead-gap: 17px; --bead-time: 0.14s; }
+.link.is-out .link__line { stroke: var(--ink-4); }
+:root[data-theme="dark"] .link__line { stroke: var(--ink-2); }
+:root[data-theme="dark"] #st-head path { fill: var(--ink-2); }
+
+/* ---------- Flat drawing (js/engine/draw.js) ---------- */
+.stage.is-plate .floor { fill: none; } /* a drawing of a real thing stands on no floor pattern */
+.stage.is-plate::after { background: radial-gradient(ellipse at center, transparent 74%, var(--stage) 100%); } /* the drawing fills the stage: keep its corners clear */
+.stage.is-plate--clear::after { display: none; } /* createPlate({ vignette: false }): a solid, light subject up close */
+/* The panel is a column: label chip (narrow screens), picture, colour key. The
+   picture gets what is left, so nothing ever lies on top of it. */
+.stage.is-plate { display: flex; flex-direction: column; }
+.stage.is-plate .stage__host { position: relative; inset: auto; flex: 1; min-height: 0; height: auto; }
+.form__fill { fill: var(--form-fill); fill-opacity: var(--form-alpha); }
+.form__rim { fill: none; stroke: var(--form-rim); stroke-opacity: var(--form-rim-alpha); stroke-linejoin: round; }
+.form__light { fill: var(--form-light); fill-opacity: var(--form-light-alpha); }
+.form__groove { fill: none; stroke: var(--form-shade); stroke-opacity: var(--form-shade-alpha); stroke-linecap: round; stroke-linejoin: round; }
+.form__shadow { fill: var(--form-shade); fill-opacity: var(--form-shade-alpha); }
+.form__edge { fill: none; stroke: var(--form-line); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.form__detail { fill: none; stroke: var(--form-line); stroke-opacity: 0.4; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+
+/* An inner region. Give each kind a class that sets --shape-fill and --shape-line. */
+.shape__fill { fill: var(--shape-fill, var(--paper-sunk)); }
+.shape__detail { fill: none; stroke: var(--shape-line, var(--form-line)); stroke-opacity: 0.55; stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.shape__edge { fill: none; stroke: var(--shape-line, var(--form-line)); stroke-width: 1.3px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.shape__ring { fill: none; stroke: var(--accent); stroke-width: 3.2px; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: 0; transition: opacity 0.4s; }
+.shape__halo { fill: none; stroke: var(--accent); stroke-width: 14px; vector-effect: non-scaling-stroke; stroke-linejoin: round; opacity: 0; transition: opacity 0.5s; }
+.shape.is-active .shape__ring, .shape.is-found .shape__ring { opacity: 1; }
+.shape.is-found .shape__halo { opacity: 0.25; }
+.shape.no-fill .shape__fill { fill: none; }
+/* cls 'is-zone': an invisible region that shows only its accent ring, to light a group of parts. */
+.shape.is-zone .shape__fill, .shape.is-zone .shape__edge { fill: none; stroke: none; }
+
+/* A tube that carries a flow. Its flow marks are quiet on purpose: thin light
+   streaks inside the tube and small arrowheads, so the drawing stays readable. */
+.pipe path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.pipe__edge { stroke: var(--p-edge); }
+.pipe__body { stroke: var(--p-body); }
+.pipe__shine { stroke: var(--pipe-shine); }
+.pipe__cap { stroke: var(--p-body); stroke-opacity: 0.9; }
+.pipe__dim { stroke: var(--pipe-dim); }
+.pipe .pipe__glow { stroke: var(--accent); stroke-width: var(--glow-w, 12px); opacity: 0; transition: opacity 0.4s; }
+.pipe.is-active .pipe__glow { opacity: 0.36; }
+.pipe--toned { --flow-streak: var(--p-edge); --flow-arrow: var(--p-edge); }
+.pipe--toned .pipe__arrow { stroke: none; }
+.pipe { --streak-w: 1.6px; --streak-len: 7px; --streak-gap: 22px; --streak-time: 0.5s; } /* length, gap and width are re-set from the zoom by draw.js */
+.pipe .pipe__streak { stroke: var(--flow-streak); stroke-width: var(--streak-w); stroke-dasharray: var(--streak-len) var(--streak-gap); opacity: 0; transition: opacity 0.35s; }
+.pipe.is-flowing .pipe__streak { opacity: 0.95; animation: streak var(--streak-time) linear infinite; }
+.pipe .pipe__arrow { fill: var(--flow-arrow); stroke: var(--p-edge); stroke-width: 0.9px; vector-effect: non-scaling-stroke; opacity: 0; transition: opacity 0.35s; }
+.pipe.is-flowing .pipe__arrow { opacity: 1; }
+
+/* Callouts are drawn in screen px (draw.js keeps them one size at any zoom). */
+.callout__lead { fill: none; stroke: var(--tag-fill); stroke-width: 1.4px; stroke-linejoin: round; }
+.callout__dot { fill: var(--tag-fill); stroke: var(--stage); stroke-width: 1.4px; }
+.callout__pill { fill: var(--tag-fill); stroke: var(--tag-line); stroke-width: 1px; }
+.t-callout { font-size: 14.5px; font-weight: 600; text-anchor: middle; dominant-baseline: central; fill: var(--tag-text); }
+.callout--accent .callout__pill, .callout--accent .callout__dot { fill: var(--accent); }
+.callout--accent .callout__lead { stroke: var(--accent); }
+.callout--accent .t-callout { fill: var(--on-accent); }
+.callout--quiet .callout__pill { fill: var(--paper-raised); stroke: var(--line-strong); }
+.callout--quiet .t-callout { fill: var(--ink-2); font-weight: 560; }
+.callout--quiet .callout__lead { stroke: var(--ink-4); }
+.callout--quiet .callout__dot { fill: var(--ink-3); }
+
+/* The step's label as a chip, for narrow stages where side labels do not fit (stage.say in draw.js). */
+.stage__say { display: none; }
+/* Colour key for the flows: a strip under the picture (lesson.legend). */
+.stage__legend { position: relative; z-index: 2; flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 16px; padding: 8px 14px; background: var(--paper); border-top: 1px solid var(--line); font-size: 12.5px; font-weight: 560; color: var(--ink-2); }
+.stage:not(.is-plate) .stage__legend { position: absolute; inset: auto 0 0 0; } /* a key on an isometric stage lies over its foot */
+.stage__legend:empty { display: none; }
+.legend__item { display: inline-flex; align-items: center; gap: 6px; }
+.legend__dot { width: 11px; height: 11px; border-radius: 50%; border: 1.6px solid var(--obj-ink); }
+.legend__note { color: var(--ink-3); font-weight: 480; font-size: 12px; margin-left: auto; }
+
+/* ---------- Keyframes ---------- */
+@keyframes page-in { from { opacity: 0; transform: translateX(var(--slide, 24px)); } }
+@keyframes fact-in { from { opacity: 0; transform: translateY(5px) scale(0.9); } }
+@keyframes flow { to { stroke-dashoffset: calc(-1 * var(--bead-gap)); } }
+@keyframes streak { to { stroke-dashoffset: calc(-1 * (var(--streak-len) + var(--streak-gap))); } }
+@keyframes fresh-in { from { opacity: 0; transform: translateY(8px); } }
+/* `backwards`, not `both`: a lingering transform animation would become the
+   containing block for the fixed mobile nav bar inside the step card. */
+.is-fresh { animation: fresh-in 0.5s var(--ease-settle) backwards; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1259px) {
+  .workspace { grid-template-columns: minmax(0, 1fr) clamp(320px, 37vw, 420px); }
+  .side { position: fixed; z-index: 20; inset: 0 auto 0 0; width: min(330px, 88vw); padding: 10px; background: var(--paper); border-right: 1px solid var(--line); transform: translateX(-104%); transition: transform 0.3s var(--ease-settle); }
+  .side.is-open { transform: none; box-shadow: var(--shadow-pop); }
+  .menu-btn { display: grid; }
+}
+@media (max-width: 899px) {
+  .app { height: auto; min-height: 100dvh; }
+  .workspace { display: flex; flex-direction: column; }
+  .lesson, .rail { display: contents; } /* interleave the two columns with `order` */
+  .lesson__head { order: 1; }
+  .lesson .stage { order: 2; position: sticky; top: 8px; z-index: 5; flex: none; height: clamp(250px, 46dvh, 520px); }
+  .step-card { order: 3; }
+  .steps { order: 4; }
+  .code-card { order: 5; }
+  .facts { order: 6; }
+  .lesson__head h1 { font-size: 27px; }
+  .lesson__head { padding: 0 4px; }
+  .workspace > *, .lesson > *, .rail > * { min-width: 0; }
+  .steps__hint { display: none; }
+  .callout { display: none; }
+  .stage__say:not(:empty) { display: block; position: relative; z-index: 2; flex: none; align-self: flex-start; margin: 8px 8px 0; max-width: calc(100% - 16px); padding: 5px 10px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 650; }
+  .lesson .stage.is-plate { height: clamp(300px, 54dvh, 560px); } /* the chip and the key take two rows: give the picture room */
+  .stage__legend { gap: 3px 10px; padding: 6px 10px; font-size: 11px; }
+  .legend__note { font-size: 10.5px; margin-left: 0; }
+  .legend__dot { width: 9px; height: 9px; }
+}
+@media (max-width: 639px) {
+  .step-card__nav { position: fixed; z-index: 15; inset: auto 0 0 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: color-mix(in oklab, var(--page) 85%, transparent); backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
+  .workspace { padding-bottom: 76px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

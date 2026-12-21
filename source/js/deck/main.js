@@ -1,0 +1,301 @@
+// Presentation frame: one slide at a time, the picture kept on screen for a
+// whole section and changed by each slide, big words beside it.
+//
+// It is the lesson site's idea with a different frame. A slide is a step: its
+// `state` is the whole picture, and the stage works out the motion. What
+// differs is the amount of text (one headline, one sentence, one number) and
+// the controls (clicker keys, overview, speaker notes).
+
+import { DECK } from './slides.js';
+import { switchTheme, paintToggle, paintFavicon } from '../theme.js';
+import { codeBlock, panelHTML, hasPanel } from './panels.js';
+
+const STORAGE = document.documentElement.dataset.storage || 'deck';
+const store = {
+  set(key, value) { try { localStorage.setItem(`${STORAGE}:${key}`, JSON.stringify(value)); } catch { /* private mode, or a sandboxed frame */ } },
+};
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------- Flatten sections into one run of slides ----------
+// Inside a section that has a picture, a slide with no `state` keeps the
+// previous slide's picture (useful for a second sentence about the same thing).
+// A section belongs to a chapter (`chapter: n`); the strip at the top shows
+// which chapter is on screen. A `checkpoint` slide closes its chapter: it ticks
+// the chapter and shows the session map without being asked.
+const CHAPTERS = DECK.chapters || [];
+const chapterStart = {};
+const slides = [];
+for (const section of DECK.sections) {
+  let last = null;
+  for (const slide of section.slides) {
+    if (slide.kind === 'checkpoint') slide.map ??= { done: section.chapter ?? -1 };
+    if (section.chapter != null) chapterStart[section.chapter] ??= slides.length;
+    if (section.createScene) {
+      slide.state ??= last;
+      if (!slide.state) throw new Error(`Section "${section.title}": the first slide needs a state for the picture.`);
+      last = slide.state;
+    }
+    slides.push({ slide, section });
+  }
+}
+
+const ICON = {
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  overview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
+  notes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12.5h5"/></svg>',
+  full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+};
+
+const root = document.getElementById('deck');
+root.innerHTML = `
+  <header class="deck__top">
+    <b class="deck__brand">${esc(DECK.title)}</b>
+    ${CHAPTERS.length ? `<nav class="trail" aria-label="Where we are in the session">${[1, 2].map((act) => `
+      <span class="trail__act">Act ${act}</span>${CHAPTERS.filter((c) => c.act === act).map((c) => `<button class="stop" data-chapter="${c.n}" title="${esc(c.title)}"><i>${c.n}</i><span>${esc(c.short)}</span></button>`).join('')}`).join('<span class="trail__break" title="Break, 10 minutes"></span>')}
+    </nav>
+    <span class="rows" title="Rows in the Orders table at this point of the story" hidden><small>Orders</small><b data-rows></b><small>rows</small></span>` : '<span class="deck__section" data-section></span>'}
+  </header>
+  <section class="deck__text" aria-live="polite"></section>
+  <section class="deck__stage stage" aria-label="Diagram"><div class="stage__host"></div></section>
+  <section class="deck__panel" aria-label="Code, table or map for this slide"></section>
+  <footer class="deck__bar">
+    <span class="deck__count" data-count></span>
+    <nav class="deck__tools" aria-label="Presentation controls">
+      <button class="tool" data-act="prev" aria-label="Previous slide" title="Previous (←)">${ICON.prev}</button>
+      <button class="tool" data-act="next" aria-label="Next slide" title="Next (→ or Space)">${ICON.next}</button>
+      <button class="tool" data-act="overview" aria-label="All slides" title="All slides (O)">${ICON.overview}</button>
+      <button class="tool" data-act="notes" aria-label="Speaker notes" aria-pressed="false" title="Speaker notes (N)">${ICON.notes}</button>
+      <button class="tool theme-btn" data-act="theme" title="Theme (T)"></button>
+      <button class="tool" data-act="full" aria-label="Full screen" title="Full screen (F)">${ICON.full}</button>
+    </nav>
+  </footer>
+  <div class="deck__progress" role="progressbar" aria-label="Progress" aria-valuemin="1" aria-valuemax="${slides.length}"><i></i></div>
+  <aside class="notes" aria-label="Speaker notes" hidden>
+    <h2>Notes</h2><p data-notes></p>
+    <div class="notes__foot"><span>Next: <b data-upnext></b></span><span data-ends></span><time data-timer>00:00</time></div>
+  </aside>
+  <div class="overview" role="dialog" aria-modal="true" aria-label="All slides" hidden></div>
+  <ol class="handout"></ol>`;
+
+const $ = (sel) => root.querySelector(sel);
+const textEl = $('.deck__text'), stageEl = $('.deck__stage'), hostEl = $('.stage__host'), panelEl = $('.deck__panel');
+const overviewEl = $('.overview'), notesEl = $('.notes');
+const cur = { index: -1, section: null, scene: null, figure: null };
+
+// ---------- One slide's words ----------
+function renderText({ slide, section }, dir) {
+  const kind = slide.kind || (section.createScene ? 'scene' : 'statement');
+  const chapter = CHAPTERS[section.chapter];
+  const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : section.title);
+  const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
+  // A section's `caveat` ("Round example numbers") sits under every figure in
+  // it, so the room knows what the big number is; a slide may override it.
+  const caveat = slide.caveat ?? (slide.figure ? section.caveat : '');
+  const page = document.createElement('div');
+  page.className = `page page--${kind}`;
+  page.style.setProperty('--slide', `${dir * 26}px`);
+  page.innerHTML = [
+    (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
+    slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
+    `<h1>${esc(slide.title)}</h1>`,
+    slide.text && `<p class="page__text">${slide.text}</p>`,
+    slide.points && `<ul class="page__points">${slide.points.map((p) => `<li><span>${p}</span></li>`).join('')}</ul>`,
+    kind === 'checkpoint' && `<dl class="cp">
+      <div><dt>We now know</dt><dd>${slide.know}</dd></div>
+      <div><dt>${esc(slide.mondayLabel || 'On Monday')}</dt><dd>${slide.monday}</dd></div>
+      <div class="cp__next"><dt>Next question</dt><dd>${slide.next}</dd></div></dl>`,
+    // Beside a moving picture, a short snippet sits under the words.
+    section.createScene && slide.code && codeBlock([].concat(slide.code)[0], true),
+    slide.figure && `<div class="figure"><b data-figure></b><span>${esc(slide.figure.label)}</span></div>`,
+    slide.vote && `<p class="page__vote"><b>Chat vote</b>${slide.vote}</p>`,
+    slide.aside && `<p class="page__aside">${slide.aside}</p>`,
+    caveat && `<p class="page__caveat">${esc(caveat)}</p>`,
+    slide.byline && `<p class="page__byline">${esc(slide.byline)}</p>`,
+  ].filter(Boolean).join('');
+  textEl.replaceChildren(page);
+  if (slide.figure) countTo(page.querySelector('[data-figure]'), slide.figure);
+  else cur.figure = null;
+}
+
+// The headline number rolls from the previous slide's value to this one's,
+// so the audience sees it change rather than be replaced. It rolls only when
+// the unit is the same: 2,400 ms rolling into 90% would show nonsense on the
+// way ("1,200%"). The unit is set smaller than the number.
+// `roll: false` stops the roll when two numbers share a unit but count
+// different things (0 turned away, then 2,000 served).
+// `prefix` is set before the number at full size ("$"); `decimals` keeps that
+// many places, also while it rolls ($1.50, not $2).
+const number = (n, decimals = 0) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+function countTo(el, { value, unit = '', prefix = '', decimals = 0, roll = true }) {
+  const u = unit ? `<small>${esc(unit)}</small>` : '';
+  const show = (n) => { el.innerHTML = `${esc(prefix)}${number(n, decimals)}${u}`; };
+  const prev = cur.figure;
+  const from = roll && prev && typeof prev.value === 'number' && prev.unit === unit && prev.prefix === prefix ? prev.value : value;
+  cur.figure = { value, unit, prefix };
+  if (typeof value !== 'number') { el.innerHTML = `${esc(prefix)}${esc(value)}${u}`; return; }
+  if (from === value || reduced()) { show(value); return; }
+  const t0 = performance.now(), dur = 700;
+  (function tick(now) {
+    if (!el.isConnected) return; // the slide changed mid-count
+    const k = Math.min(1, (now - t0) / dur);
+    show(from + (value - from) * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+
+// ---------- Moving between slides ----------
+function go(i) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  if (i === cur.index) return;
+  const dir = i > cur.index ? 1 : -1;
+  const entry = slides[i];
+  const { slide, section } = entry;
+
+  // Set the layout first: the stage measures itself when a scene is created.
+  const layout = section.createScene ? 'scene' : hasPanel(slide) ? 'split' : 'text';
+  root.dataset.layout = layout;
+  root.dataset.kind = slide.kind || '';
+  panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
+  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK) : '';
+  if (section !== cur.section) {
+    cur.scene?.destroy();
+    cur.scene = null;
+    cur.section = section;
+    if (section.createScene) {
+      stageEl.classList.remove('is-fresh'); void stageEl.offsetWidth; stageEl.classList.add('is-fresh');
+      cur.scene = section.createScene(hostEl, section.slides);
+    }
+  }
+  cur.scene?.show(slide.state, { animate: true });
+  renderText(entry, dir);
+
+  cur.index = i;
+  if (CHAPTERS.length) paintTrail(section.chapter ?? 0, slide.kind === 'checkpoint');
+  else $('[data-section]').textContent = section.title || '';
+  $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
+  $('.deck__progress i').style.width = `${((i + 1) / slides.length) * 100}%`;
+  $('.deck__progress').setAttribute('aria-valuenow', i + 1);
+  $('[data-notes]').textContent = slide.notes || 'No notes for this slide.';
+  $('[data-upnext]').textContent = slides[i + 1]?.slide.title || 'End';
+  document.title = `${slide.title} · ${DECK.title}`;
+  try { history.replaceState(null, '', `#/${i + 1}`); } catch { /* sandboxed frame: the address simply does not update */ }
+  if (i > 0) startTimer();
+}
+// The strip at the top: finished chapters ticked, the current one named.
+function paintTrail(chapter, closed) {
+  for (const stop of root.querySelectorAll('.stop')) {
+    const n = +stop.dataset.chapter, done = n < chapter || (n === chapter && closed);
+    stop.classList.toggle('is-done', done);
+    stop.classList.toggle('is-now', n === chapter);
+    stop.firstElementChild.textContent = done ? '✓' : n;
+    if (n === chapter) stop.setAttribute('aria-current', 'step'); else stop.removeAttribute('aria-current');
+  }
+  const c = CHAPTERS[chapter] || {};
+  $('.rows').hidden = !c.rows;
+  $('[data-rows]').textContent = c.rows || '';
+  $('[data-ends]').innerHTML = c.ends ? `Chapter ends at <b>${esc(c.ends)}</b>` : '';
+}
+const next = () => go(cur.index + 1);
+const prev = () => go(cur.index - 1);
+
+// ---------- Overview ----------
+function openOverview() {
+  // One block per chapter (or per section, in a deck without chapters).
+  const groups = [];
+  for (const s of DECK.sections) {
+    const c = CHAPTERS[s.chapter];
+    const label = c ? `${c.n} · ${c.title}` : s.title || '';
+    if (!groups.length || groups.at(-1).label !== label) groups.push({ label, slides: [] });
+    groups.at(-1).slides.push(...s.slides);
+  }
+  let n = 0;
+  overviewEl.innerHTML = groups.map((g) => `
+    ${g.label ? `<h2>${esc(g.label)}</h2>` : ''}
+    <div class="overview__row">${g.slides.map((sl) => { const i = n++; return `<button class="overview__card" data-go="${i}" aria-current="${i === cur.index}"><small>${String(i + 1).padStart(2, '0')}${sl.live ? ' · live' : ''}${sl.skip ? ' · skip if late' : ''}</small>${esc(sl.title)}</button>`; }).join('')}</div>`).join('');
+  overviewEl.hidden = false;
+  overviewEl.querySelector('[aria-current="true"]')?.focus();
+}
+const closeOverview = () => { overviewEl.hidden = true; };
+
+// ---------- Notes and timer ----------
+let started = 0, ticker = 0;
+function startTimer() {
+  if (started) return;
+  started = Date.now();
+  ticker = setInterval(() => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    $('[data-timer]').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }, 1000);
+}
+function toggleNotes() {
+  notesEl.hidden = !notesEl.hidden;
+  $('[data-act="notes"]').setAttribute('aria-pressed', !notesEl.hidden);
+}
+
+function toggleFull() {
+  try { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())?.catch?.(() => {}); } catch { /* not allowed here */ }
+}
+const toggleTheme = () => store.set('theme', switchTheme($('[data-act="theme"]')));
+
+// ---------- Input ----------
+const ACT = { prev, next, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
+root.addEventListener('click', (e) => {
+  const card = e.target.closest('[data-go]');
+  if (card) { closeOverview(); return go(+card.dataset.go); }
+  if (e.target === overviewEl) return closeOverview();
+  const stop = e.target.closest('.stop');
+  if (stop && chapterStart[stop.dataset.chapter] != null) return go(chapterStart[stop.dataset.chapter]);
+  const act = e.target.closest('[data-act]')?.dataset.act;
+  if (act) ACT[act]();
+});
+
+addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key;
+  if (!overviewEl.hidden) { if (k === 'Escape' || k === 'o' || k === 'O') closeOverview(); return; }
+  if ((k === ' ' || k === 'Enter') && e.target.closest('button')) return; // let the button do its own thing
+  // PageDown / PageUp are what a presentation clicker sends.
+  if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
+  else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0);
+  else if (k === 'End') go(slides.length - 1);
+  else if (k === 'o' || k === 'O') openOverview();
+  else if (k === 'n' || k === 'N') toggleNotes();
+  else if (k === 't' || k === 'T') toggleTheme();
+  else if (k === 'f' || k === 'F') toggleFull();
+  else if (k === 'Escape') { notesEl.hidden = true; $('[data-act="notes"]').setAttribute('aria-pressed', 'false'); }
+});
+
+// Swipe on a touch screen.
+let touch = null;
+root.addEventListener('touchstart', (e) => { touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+root.addEventListener('touchend', (e) => {
+  if (!touch || !overviewEl.hidden) return;
+  const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+  touch = null;
+  if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? next : prev)();
+}, { passive: true });
+
+const fromHash = () => Math.max(1, parseInt(location.hash.replace(/^#\/?/, ''), 10) || 1) - 1;
+addEventListener('hashchange', () => go(fromHash()));
+
+// ---------- Handout for printing ----------
+$('.handout').innerHTML = slides.map(({ slide }) => `
+  <li><h3>${esc(slide.title)}</h3>
+    ${slide.text ? `<p>${slide.text}</p>` : ''}
+    ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
+    ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
+    ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p><p><b>On Monday:</b> ${slide.monday}</p><p><b>Next question:</b> ${slide.next}</p>` : ''}
+    ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
+    ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
+    ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');
+
+paintToggle($('[data-act="theme"]'));
+paintFavicon();
+go(fromHash());
+
+// Handle for checking a build from the console or a test script:
+//   __deck.cur.index   __deck.go(3)   __deck.next()   __deck.slides.length
+window.__deck = { cur, slides, go, next, prev };

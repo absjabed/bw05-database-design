@@ -1,0 +1,183 @@
+/* Design tokens. Change a skin by editing this file only.
+   Rule of the system: warm neutrals + ink ramp + ONE accent. The accent means
+   "this is what the current step is about" and nothing else. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces: page < card < panel < stage */
+  --page: #f5f2ea;
+  --paper: #f8f6f0;
+  --paper-raised: #fbfaf6;
+  --paper-sunk: #e9e5da;
+  --line: #ddd8cb;
+  --line-strong: #c9c3b4;
+
+  /* Ink ramp */
+  --ink: #22252b;
+  --ink-2: #40444d;
+  --ink-3: #737781;
+  --ink-4: #a3a6ad;
+
+  /* Accent ramp, derived from one colour so a skin is a one-line change */
+  --accent: #1f8f84;
+  --on-accent: #fff;
+  --accent-deep: color-mix(in oklab, var(--accent) 86%, black);
+  --accent-300: color-mix(in oklab, var(--accent) 42%, var(--paper));
+  --accent-200: color-mix(in oklab, var(--accent) 28%, var(--paper));
+  --accent-100: color-mix(in oklab, var(--accent) 16%, var(--paper));
+  --accent-50: color-mix(in oklab, var(--accent) 8%, var(--paper));
+  --accent-ink: color-mix(in oklab, var(--accent) 60%, var(--ink));
+
+  /* Code block stays dark in both themes */
+  --code-bg: #262830;
+  --code-fg: #e8e6e0;
+  --code-dim: #8f93a3;
+  --code-kw: color-mix(in oklab, var(--accent) 55%, white);
+  --code-str: #d9c38f;
+
+  /* Stage and objects */
+  --stage: var(--paper-raised);
+  --grid-line: #d8d2c3;
+  --obj-top: #fcfbf7;
+  --obj-left: #efece3;
+  --obj-right: color-mix(in oklab, var(--accent) 14%, #fbf8f1);
+  --obj-ink: #22252b;
+  --obj-paper: #f8f6f0;
+  /* Accent as it appears ON objects: mixed with the object colour, so it is
+     right in both themes (objects stay light when the page goes dark). */
+  --obj-accent-soft: color-mix(in oklab, var(--accent) 38%, var(--obj-top));
+  --obj-accent: color-mix(in oklab, var(--accent) 72%, var(--obj-top));
+  --out-top: #f1eee6;
+  --out-side: #e6e2d8;
+  --out-line: #b9b4a8;
+  --cast: #4a3d2a;
+  --cast-strength: 0.22;
+  /* Traffic beads on links: diameter, distance between beads, and the time a
+     bead takes to cover that distance (gap / time = speed, here about 120 px/s). */
+  --bead: color-mix(in oklab, var(--accent) 80%, white);
+  --bead-back: color-mix(in oklab, var(--accent) 30%, var(--obj-top));
+  --bead-rim: var(--obj-ink);
+  --bead-size: 10.5px;
+  --bead-gap: 46px;
+  --bead-time: 0.38s;
+  --tag-fill: var(--ink);
+  --tag-line: transparent;
+  --tag-text: var(--paper);
+
+  /* Flat drawing (js/engine/draw.js): a real thing drawn realistically.
+     form = the subject's outline, see-through by default (raise --form-alpha
+     for a solid thing); rim, light and shade paint its volume. */
+  --form-fill: #cfd8e3; --form-alpha: 0.34; --form-line: #8794a4;
+  --form-rim: #8a9bb2; --form-rim-alpha: 0.085;
+  --form-light: #ffffff; --form-light-alpha: 0.62;
+  --form-shade: #5b6f8e; --form-shade-alpha: 0.34;
+  /* Pipes: one pair per kind of flow, named by tone (--pipe-<tone> and
+     --pipe-<tone>-edge). Add a pair for every tone a lesson uses. Keep these
+     hues away from the accent: only the accent may mean "look here". */
+  --pipe-warm: #d8353c; --pipe-warm-edge: #9e1f26;
+  --pipe-cool: #4a66d6; --pipe-cool-edge: #2a3f9c;
+  --pipe-shine: rgba(255, 255, 255, 0.4);
+  --pipe-dim: rgba(0, 0, 0, 0.28); /* darkens the edge of a tube whose colour fades */
+  --flow-streak: #ffffff;
+  --flow-arrow: rgba(255, 255, 255, 0.92);
+
+  /* Role colours for nodes (top / side). Six are defined; use at most four in
+     one scene, and keep a role's colour the same in every lesson. Tone f is a
+     neutral: it looks close to the greyed-out state, so do not use both. Skip
+     any tone close to the accent's hue (tone a with a blue accent): only the
+     accent may mean "look here". */
+  --tone-a: #dce9f8; --tone-a-side: #b3cdea;
+  --tone-b: #dff0d6; --tone-b-side: #b6d9a5;
+  --tone-c: #fdebc8; --tone-c-side: #f3cf8d;
+  --tone-d: #ece2f6; --tone-d-side: #cfbde8;
+  --tone-e: #fbded3; --tone-e-side: #f0b7a2;
+  --tone-f: #ece7dc; --tone-f-side: #d9d1c2;
+
+  /* Shape */
+  --r-card: 14px;
+  --r-ctl: 8px;
+  --r-chip: 7px;
+  --shadow-card: 0 1px 0 #ffffffbf inset, 0 1px 2px #4a3a280a, 0 6px 14px -8px #4a3a281f;
+  --shadow-ctl: 0 1px 0 #fffc inset, 0 1px 2px #4a3a280d;
+  --shadow-pop: 0 2px 4px #4a3a280f, 0 30px 60px -22px #4a3a2873;
+
+  /* Type */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Motion (CSS side; the stage engine has its own presets in stage.js) */
+  --ease-settle: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0c0d10;
+  --paper: #15161a;
+  --paper-raised: #1b1c21;
+  --paper-sunk: #25272d;
+  --line: #282a30;
+  --line-strong: #3a3d45;
+  --ink: #f1efe9;
+  --ink-2: #c7c4bd;
+  --ink-3: #8f8d87;
+  --ink-4: #66645f;
+  --code-bg: #101114;
+  --stage: #101114;
+  --grid-line: #22242a;
+  /* Objects stay light on a dark floor: the diagram is the same artwork in
+     both themes, which keeps contrast and halves the design work. */
+  --obj-top: #e7e4dc;
+  --obj-left: #d5d1c8;
+  --obj-right: color-mix(in oklab, var(--accent) 22%, #e9e3d8);
+  --obj-ink: #272a30;
+  --obj-paper: #f1efe9;
+  --obj-accent-soft: color-mix(in oklab, var(--accent) 38%, var(--obj-top));
+  --obj-accent: color-mix(in oklab, var(--accent) 72%, var(--obj-top));
+  --out-top: #9b9891;
+  --out-side: #86837d;
+  --out-line: #5c5a55;
+  --cast: #000;
+  --cast-strength: 0.45;
+  --bead: color-mix(in oklab, var(--accent) 68%, white);
+  --bead-rim: #f1efe9; /* pale ring, so a bead stands out on the dark floor */
+  --tag-fill: #1d1e23;
+  --tag-line: #868990;
+  --tag-text: #f1efe9;
+  --form-fill: #7f98b8; --form-alpha: 0.1; --form-line: #5d7aa3;
+  --form-rim: #8fb0dc; --form-rim-alpha: 0.055;
+  --form-light: #b9d2ff; --form-light-alpha: 0.12;
+  --form-shade: #02060f; --form-shade-alpha: 0.5;
+  --pipe-warm: #ff3d4a; --pipe-warm-edge: #b3202b;
+  --pipe-cool: #3f8cff; --pipe-cool-edge: #1f56b8;
+  --shadow-card: 0 1px 0 #ffffff09 inset, 0 10px 24px -14px #000000b3;
+  --shadow-ctl: 0 1px 0 #ffffff0d inset, 0 1px 2px #0006;
+  --shadow-pop: 0 0 0 1px #00000080, 0 30px 70px -20px #000000d9;
+}
+
+/* Skins: set data-skin on <html>. Add your own by overriding a few tokens.
+   A skin's accent and fonts go in the plain block. Its page, paper, line and
+   ink colours go in a :not([data-theme="dark"]) block: a plain skin block has
+   the same weight as the dark theme and comes later, so it would keep a light
+   page (and dark ink) in dark mode. A skin that wants its own dark page adds a
+   [data-skin="…"][data-theme="dark"] block. */
+:root[data-skin="ember"] { --accent: #d2562f; }
+:root[data-skin="blueprint"] { --accent: #2f5fd0; --font-sans: var(--font-mono); }
+:root[data-skin="blueprint"]:not([data-theme="dark"]) {
+  --page: #f2f4f9; --paper: #f6f8fc; --paper-raised: #fbfcfe; --paper-sunk: #e3e8f2;
+  --line: #d5dbe8; --line-strong: #bcc5d8; --grid-line: #d3daea;
+}
+:root[data-skin="field"] { --accent: #c8661d; }
+:root[data-skin="field"]:not([data-theme="dark"]) {
+  --page: #f1e9d8; --paper: #f5eedf; --paper-raised: #f9f3e6; --paper-sunk: #e4d9c3;
+  --line: #d6c9b0; --line-strong: #bfb094; --grid-line: #d9ccb3;
+  --ink: #1f3327; --ink-2: #33473a;
+}
+
+/* This talk's skin: case-file red on warm paper. */
+:root[data-skin="casefile"] { --accent: #cf4a2c; }
+:root[data-skin="casefile"]:not([data-theme="dark"]) {
+  --page: #f4f0e6; --paper: #f8f5ec; --paper-raised: #fcfaf4; --paper-sunk: #e8e3d5;
+  --line: #dcd5c5; --line-strong: #c6bead; --grid-line: #d9d2c1;
+}
