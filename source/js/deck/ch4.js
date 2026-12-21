@@ -1,6 +1,6 @@
 // Chapter 4. Indexes, execution plans and debugging (23 minutes, 10M rows).
 
-import { CASE, DEMO, ESTIMATE, fmt, diagram } from './case.js';
+import { CASE, DEMO, MEASURED, fmt, diagram } from './case.js';
 import { rowsScene } from './rows-scene.js';
 
 // ---------- Picture 1: a table, and a sorted copy of one column ----------
@@ -71,7 +71,7 @@ export const ch4 = [
         text: 'Each level narrows the search. Three page reads find one order among ten million.',
         figure: { value: 3, label: 'page reads to find one order' },
         state: { nodes: { query: query(), root: root({ tag: 'read 1' }), branch: branch({ tag: 'read 2' }), leaf: leaf({ cls: 'is-found', tag: 'read 3: found', tagTone: 'accent' }) }, links: walk },
-        notes: 'Picture level only: no page internals. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred.',
+        notes: `Picture level only: no page internals. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads.`,
         caveat: 'Round numbers. Real trees are three to four levels at this size.',
       },
       {
@@ -101,7 +101,7 @@ WHERE CustomerId = 4242;` },
 CREATE INDEX IX_Orders_CustomerId
 ON dbo.Orders (CustomerId);` },
         ],
-        notes: `LIVE L3. Switch to SSMS. Turn on Include Actual Execution Plan (Ctrl+M). Ask for the chat vote first. Run the query: read out the logical reads from the Messages tab and show the scan in the plan. Create the index, run again: a seek, a handful of reads. Leave the plan on screen: the next slides read it. The demo table holds ${fmt(DEMO.rows)} orders; the story says ten million. If it does not work within 30 seconds, use the next slide.`,
+        notes: `LIVE L3. Switch to SSMS. Turn on Include Actual Execution Plan (Ctrl+M). Ask for the chat vote first. Run the query: read out the logical reads from the Messages tab and show the scan in the plan. Create the index, run again: a seek, a handful of reads. Leave the plan on screen: the next slides read it. The demo table holds ${fmt(DEMO.rows)} orders; the story says ten million. Numbers to expect, measured in rehearsal: ${fmt(DEMO.scanReads)} logical reads before the index, between ${DEMO.seekReads} and about 210 after (run it twice: the second run settles at ${DEMO.seekReads}), and about ${DEMO.indexSeconds} seconds to build the index. On a warm laptop the scan still returns in a fraction of a second, so read out the page reads, not the time. If it does not work within 30 seconds, use the next slide.`,
       },
       {
         title: 'Same answer, a fraction of the work',
@@ -110,14 +110,14 @@ ON dbo.Orders (CustomerId);` },
           head: ['', 'No index', 'With the index'],
           rows: [
             ['Plan', 'Scan: the whole table', `Seek, then ${CASE.ordinary} lookups`],
-            ['Page reads', `about ${fmt(DEMO.scanReads)}`, `about ${fmt(DEMO.seekReads)}`],
+            ['Page reads', fmt(DEMO.scanReads), `about ${Math.round(DEMO.seekReads / 10) * 10}`],
             ['Grows with', 'The table', 'The answer'],
           ],
           hl: 1,
         },
         aside: 'Before the index: “It works on my 10 rows.”',
-        caveat: ESTIMATE,
-        notes: 'Fallback for L3, and the numbers to remember. Replace the two figures with the measured ones after rehearsal.',
+        caveat: MEASURED,
+        notes: `Fallback for L3, and the numbers to remember. Both figures were measured on the demo database. ${fmt(DEMO.scanReads)} pages is the whole table, read to find ${CASE.ordinary} rows: that number is the same on every run. With the index it is ${DEMO.seekReads} once the pages are in memory: a walk down the index plus ${CASE.ordinary} trips back to the table. The very first run after creating the index can show up to about 210, because some pages come from disk. Either way, nearly 600 times less work.`,
       },
       {
         title: 'Third suspect: guilty',
@@ -174,7 +174,7 @@ ON dbo.Orders (CustomerId);` },
         title: 'The big customer breaks the fix',
         text: 'Every index hit is a trip back to the table. With this many trips the database may decide a scan is cheaper.',
         figure: { value: CASE.bigCustomer, label: 'orders for one customer' },
-        notes: 'This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it.',
+        notes: `This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads). Forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse than the scan.`,
       },
       {
         title: 'Sort the index the way the page reads',
@@ -187,7 +187,7 @@ SELECT TOP (50) OrderId, OrderDate, TotalAmount
 FROM dbo.Orders
 WHERE CustomerId = 7
 ORDER BY OrderDate DESC;` },
-        notes: 'The index answers the filter and the sort together, so the database reads 50 entries and stops. Covering indexes, which also hold the displayed columns, are in the handout.',
+        notes: `The index answers the filter and the sort together, so the database reads 50 entries and stops. Measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
       },
       {
         title: 'Indexes are not free',
@@ -221,7 +221,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · scan', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE YEAR(OrderDate) = 2026;` },
           { title: 'B · seek', hl: [2, 3], text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE OrderDate >= '2026-01-01'\n  AND OrderDate <  '2027-01-01';` },
         ],
-        notes: 'Rule: leave the indexed column bare on one side of the comparison. Demo script X1 has all three pairs with page reads.',
+        notes: 'Rule: leave the indexed column bare on one side of the comparison. Demo script X1 has all three pairs with page reads. Measured: A reads 12,563 pages, the whole index. B reads 2,397, only the 2026 part. Same answer: 964,088 orders.',
       },
       {
         title: 'A or B: find an email',
@@ -240,7 +240,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · seek', hl: [2], text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE 'jab%';` },
           { title: 'B · scan', text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE '%jab%';` },
         ],
-        notes: 'This is the first suspect again: the tag filter runs LIKE \'%sale%\'. Chapter 7 shows what "contains" needs instead.',
+        notes: 'This is the first suspect again: the tag filter runs LIKE \'%sale%\'. Chapter 7 shows what "contains" needs instead. Measured in X1: A reads 41 pages, B reads 892, the whole index. The tag filter in the same script also matches "wholesale": slow and wrong.',
       },
       {
         title: 'A or B: a reference number',
@@ -261,7 +261,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · scan, with a warning', text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = 1234567;` },
           { title: 'B · seek', hl: [2], text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = '1234567';` },
         ],
-        notes: 'In application code this happens when a parameter is sent with the wrong type. It is number four on the five-things list.',
+        notes: 'In application code this happens when a parameter is sent with the wrong type. It is number four on the five-things list. Measured in X1: A reads 15,756 pages, B reads 3.',
       },
     ],
   },
@@ -319,7 +319,7 @@ ORDER BY OrderDate DESC
 OFFSET ${DEEP} ROWS
 FETCH NEXT ${CASE.page} ROWS ONLY;` },
         state: { read: [0, 1, 2, 3, 4, 5], hits: [6, 7], say: { at: 5, text: 'read, then discarded' } },
-        notes: 'The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,000 is slow, and search engines have the same problem.',
+        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,000 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}.`,
       },
       {
         title: 'Keyset: start after the last one seen',
@@ -329,7 +329,7 @@ WHERE CustomerId = 7
   AND OrderDate < @lastSeenDate
 ORDER BY OrderDate DESC   -- TOP (50)` },
         state: { hits: [6, 7], say: { at: 6, text: 'seek to here' } },
-        notes: 'Needs the index on customer and date from a few slides ago. Fits infinite scroll and "load more"; it cannot jump to "page 37". Real code adds OrderId as a tie-breaker for equal dates: demo script X3.',
+        notes: `Needs the index on customer and date from a few slides ago. Fits infinite scroll and "load more"; it cannot jump to "page 37". Real code adds OrderId as a tie-breaker for equal dates: demo script X3. Measured there: the same 50 rows as the OFFSET query, in ${DEMO.keysetReads} page reads instead of ${fmt(DEMO.offsetReads)}.`,
       },
     ],
   },
@@ -362,7 +362,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
             ['7 · Fix the smallest thing', 'Measure reads and duration again. Bigger hardware comes last'],
           ],
         },
-        notes: 'This one slide is the whole of Act 1 as a procedure. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. The same routine for PostgreSQL, MongoDB, Cassandra and Redis is in the handout.',
+        notes: 'This one slide is the whole of Act 1 as a procedure. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. In rehearsal it listed a blocked reader at 23 seconds with 3 page reads: long duration with few reads means waiting, not working. The same routine for PostgreSQL, MongoDB, Cassandra and Redis is in the handout.',
       },
       {
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',

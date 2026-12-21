@@ -48,4 +48,4 @@ Then open `/deck.html`. The packed single file is rebuilt from `source/` with th
 
 ## Numbers
 
-Timings and page-read counts on the slides are examples until they are measured on the demo database; slides that quote them say so on screen.
+Page-read counts on the slides were measured on the session's demo database (SQL Server 2022, five million orders). The case file itself is a made-up story: its response times (2 ms, 40 ms, 9 s) are not measurements. The replica lag is an illustration and the EF Core log output is what EF Core is expected to print; those slides say so on screen.

@@ -16,7 +16,7 @@ export const ch0 = [
         kind: 'title', eyebrow: 'BW-05 · Backend Track · All-Stack Engineering Programme',
         title: 'Database Design & Data Fundamentals',
         text: 'From one table to a billion rows.',
-        byline: 'Mohammad Abu Bakar Siddqe Jabed · ASTHA IT · 22 December 2026',
+        byline: ['MD ABS Jabed', 'Senior Software Engineer II, Core Engineering Team, Astha IT', '22 December 2026'],
         notes: 'Welcome. Housekeeping: 2.5 hours, one 10-minute break after chapter 4, questions in Meet chat at any time. I will ask you to type guesses in chat several times: please do, it is the interactive part. Keys: arrows move, O shows all slides, N shows these notes.',
       },
       {

@@ -93,15 +93,18 @@ GROUP BY CustomerId
 ORDER BY OrderCount DESC;`,
           },
           {
-            title: 'Expected output', lang: 'text', hl: [3],
+            title: 'Output', lang: 'text', hl: [3],
             text: `
 CustomerId   OrderCount
 ----------   ----------
          7       ${CASE.bigCustomer}
-(four more rows, a few dozen orders each)`,
+         1           50
+     15983           50
+     37201           50
+     41584           50`,
           },
         ],
-        notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. In the demo database an ordinary customer holds about ${CASE.ordinary} orders; customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
+        notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. The output is the real result from the demo database: every other customer holds 48 to 50 orders (customer 4242, used in chapter 4, holds ${CASE.ordinary}); customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
       },
     ],
   },

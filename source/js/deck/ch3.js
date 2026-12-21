@@ -169,7 +169,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         title: 'One long job can queue a whole site',
         text: 'The archive job marks thousands of old orders in one UPDATE. Lock that many rows and SQL Server may lock the whole table.',
         state: { nodes: { job: job({ cls: 'is-active', tag: 'head blocker', tagTone: 'accent' }), table: table({ tag: 'table lock' }), reader1: reader1(), reader2: reader2(), reader3: reader3() }, links: { write: { from: 'job', to: 'table', flow: true }, ...waiting(1, 2, 3) } },
-        notes: 'This is called lock escalation. The first one in the queue that is not itself waiting is the head blocker. Everything behind it is a symptom. Demo script X5 shows this with three windows, if there is time or a question.',
+        notes: 'This is called lock escalation. The first one in the queue that is not itself waiting is the head blocker. Everything behind it is a symptom. Demo script X5 shows this with three windows, if there is time or a question. In rehearsal its archive job changed 162,984 rows and ended up holding one lock: the whole table.',
       },
       {
         title: 'Waiting ends at 30 seconds',
@@ -201,7 +201,7 @@ WHERE ProductId = 1001 AND Qty > 0;
           nodes: { sessA: sessA({ tag: 'continues' }), sessB: sessB({ cls: 'is-out', tag: 'victim: error 1205', tagTone: 'accent' }), row1: row1(), row2: row2() },
           links: { a1: { from: 'sessA', to: 'row1', flow: true }, a2: { from: 'sessA', to: 'row2', flow: true }, b2: { from: 'sessB', to: 'row2', dashed: true }, b1: { from: 'sessB', to: 'row1', dashed: true } },
         },
-        notes: 'SQL Server checks for these cycles every few seconds. Prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show it live, if asked.',
+        notes: 'SQL Server checks for these cycles every few seconds. Prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show it live, if asked: in rehearsal the victim got error 1205 four seconds after the cycle closed.',
       },
     ],
   },

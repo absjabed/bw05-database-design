@@ -42,14 +42,24 @@ export const CASE = {
   ordinary: 48,         // orders held by an ordinary customer (id 4242 in the demo)
 };
 
-// What the demo database should show. These are estimates until the kit has
-// been run once; the slides that quote them say so on screen.
+// What the demo database shows. Measured on 21 December 2026 by running every
+// demo script against the kit (SQL Server 2022, 5,000,000 orders). The seed data
+// is the same on every run, so scans repeat exactly. Seeks that go back to the
+// table (seekReads, bigPageReads) are the in-memory figures: the first run after
+// an index is built can read a few dozen pages more.
 export const DEMO = {
   rows: 5000000,
-  scanReads: 90000,     // logical reads to find one customer's orders with no index
-  seekReads: 150,       // the same after CREATE INDEX on CustomerId
+  scanReads: 93363,       // L3: customer 4242's 48 orders with no index (whole table read)
+  seekReads: 159,         // L3: the same after CREATE INDEX on CustomerId
+  pkReads: 3,             // L3: one order by its primary key
+  indexSeconds: 4,        // L3: time to build the index on CustomerId
+  bigForcedReads: 551712, // X2: customer 7 forced through the CustomerId index
+  bigPageReads: 166,      // X2: customer 7, newest 50, index on customer and date
+  bigCoveringReads: 3,    // X2: the same with the displayed columns in the index
+  offsetReads: 1103,      // X3: OFFSET 150,000, 50 rows returned
+  keysetReads: 4,         // X3: the same 50 rows by keyset
 };
-export const ESTIMATE = 'Expected figures. Measured ones from the demo database replace them after rehearsal.';
+export const MEASURED = 'Measured on the demo database: 5 million orders, SQL Server 2022.';
 
 export const fmt = (n) => n.toLocaleString('en-US');
 

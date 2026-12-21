@@ -573,7 +573,8 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .page__points li { display: flex; gap: 0.65em; }
 .page__points li::before { content: ""; flex: none; width: 0.48em; height: 0.48em; margin-top: 0.42em; border-radius: 50%; background: var(--accent); }
 .page__caveat { margin: 1.1em 0 0; font-size: clamp(12px, 0.95vw, 16px); color: var(--ink-3); }
-.page__byline { margin: 2.2em 0 0; font-size: clamp(13px, 1.05vw, 18px); color: var(--ink-3); }
+.page__byline { margin: 2.2em 0 0; font-size: clamp(13px, 1.05vw, 18px); line-height: 1.55; color: var(--ink-3); }
+.page__byline b { font-size: 1.15em; font-weight: 600; color: var(--ink-2); }
 
 /* The one number a slide is about. */
 .figure { display: flex; align-items: baseline; flex-wrap: wrap; gap: clamp(12px, 1.8vh, 20px) 0.4em; margin-top: clamp(16px, 3.2vh, 46px); } /* the row gap clears a comma's tail when the label wraps under the number */
@@ -1577,14 +1578,24 @@ const CASE = {
   ordinary: 48,         // orders held by an ordinary customer (id 4242 in the demo)
 };
 
-// What the demo database should show. These are estimates until the kit has
-// been run once; the slides that quote them say so on screen.
+// What the demo database shows. Measured on 21 December 2026 by running every
+// demo script against the kit (SQL Server 2022, 5,000,000 orders). The seed data
+// is the same on every run, so scans repeat exactly. Seeks that go back to the
+// table (seekReads, bigPageReads) are the in-memory figures: the first run after
+// an index is built can read a few dozen pages more.
 const DEMO = {
   rows: 5000000,
-  scanReads: 90000,     // logical reads to find one customer's orders with no index
-  seekReads: 150,       // the same after CREATE INDEX on CustomerId
+  scanReads: 93363,       // L3: customer 4242's 48 orders with no index (whole table read)
+  seekReads: 159,         // L3: the same after CREATE INDEX on CustomerId
+  pkReads: 3,             // L3: one order by its primary key
+  indexSeconds: 4,        // L3: time to build the index on CustomerId
+  bigForcedReads: 551712, // X2: customer 7 forced through the CustomerId index
+  bigPageReads: 166,      // X2: customer 7, newest 50, index on customer and date
+  bigCoveringReads: 3,    // X2: the same with the displayed columns in the index
+  offsetReads: 1103,      // X3: OFFSET 150,000, 50 rows returned
+  keysetReads: 4,         // X3: the same 50 rows by keyset
 };
-const ESTIMATE = 'Expected figures. Measured ones from the demo database replace them after rehearsal.';
+const MEASURED = 'Measured on the demo database: 5 million orders, SQL Server 2022.';
 
 const fmt = (n) => n.toLocaleString('en-US');
 
@@ -1593,7 +1604,7 @@ const fmt = (n) => n.toLocaleString('en-US');
 const diagram = (label) => (el, slides) => createDiagramScene(el, slides, {
   label, pad: { x: 46, top: 96, bottom: 44 }, maxZoom: 2.2,
 });
-return { CHAPTERS, SUSPECTS, CASE, DEMO, ESTIMATE, fmt, diagram };
+return { CHAPTERS, SUSPECTS, CASE, DEMO, MEASURED, fmt, diagram };
 })();
 __m["js/deck/ch0.js"] = (() => {
 // Chapter 0. Where we are, and the case file (5 minutes).
@@ -1614,7 +1625,7 @@ const ch0 = [
         kind: 'title', eyebrow: 'BW-05 · Backend Track · All-Stack Engineering Programme',
         title: 'Database Design & Data Fundamentals',
         text: 'From one table to a billion rows.',
-        byline: 'Mohammad Abu Bakar Siddqe Jabed · ASTHA IT · 22 December 2026',
+        byline: ['MD ABS Jabed', 'Senior Software Engineer II, Core Engineering Team, Astha IT', '22 December 2026'],
         notes: 'Welcome. Housekeeping: 2.5 hours, one 10-minute break after chapter 4, questions in Meet chat at any time. I will ask you to type guesses in chat several times: please do, it is the interactive part. Keys: arrows move, O shows all slides, N shows these notes.',
       },
       {
@@ -1815,15 +1826,18 @@ GROUP BY CustomerId
 ORDER BY OrderCount DESC;`,
           },
           {
-            title: 'Expected output', lang: 'text', hl: [3],
+            title: 'Output', lang: 'text', hl: [3],
             text: `
 CustomerId   OrderCount
 ----------   ----------
          7       ${CASE.bigCustomer}
-(four more rows, a few dozen orders each)`,
+         1           50
+     15983           50
+     37201           50
+     41584           50`,
           },
         ],
-        notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. In the demo database an ordinary customer holds about ${CASE.ordinary} orders; customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
+        notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. The output is the real result from the demo database: every other customer holds 48 to 50 orders (customer 4242, used in chapter 4, holds ${CASE.ordinary}); customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
       },
     ],
   },
@@ -2242,7 +2256,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         title: 'One long job can queue a whole site',
         text: 'The archive job marks thousands of old orders in one UPDATE. Lock that many rows and SQL Server may lock the whole table.',
         state: { nodes: { job: job({ cls: 'is-active', tag: 'head blocker', tagTone: 'accent' }), table: table({ tag: 'table lock' }), reader1: reader1(), reader2: reader2(), reader3: reader3() }, links: { write: { from: 'job', to: 'table', flow: true }, ...waiting(1, 2, 3) } },
-        notes: 'This is called lock escalation. The first one in the queue that is not itself waiting is the head blocker. Everything behind it is a symptom. Demo script X5 shows this with three windows, if there is time or a question.',
+        notes: 'This is called lock escalation. The first one in the queue that is not itself waiting is the head blocker. Everything behind it is a symptom. Demo script X5 shows this with three windows, if there is time or a question. In rehearsal its archive job changed 162,984 rows and ended up holding one lock: the whole table.',
       },
       {
         title: 'Waiting ends at 30 seconds',
@@ -2274,7 +2288,7 @@ WHERE ProductId = 1001 AND Qty > 0;
           nodes: { sessA: sessA({ tag: 'continues' }), sessB: sessB({ cls: 'is-out', tag: 'victim: error 1205', tagTone: 'accent' }), row1: row1(), row2: row2() },
           links: { a1: { from: 'sessA', to: 'row1', flow: true }, a2: { from: 'sessA', to: 'row2', flow: true }, b2: { from: 'sessB', to: 'row2', dashed: true }, b1: { from: 'sessB', to: 'row1', dashed: true } },
         },
-        notes: 'SQL Server checks for these cycles every few seconds. Prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show it live, if asked.',
+        notes: 'SQL Server checks for these cycles every few seconds. Prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show it live, if asked: in rehearsal the victim got error 1205 four seconds after the cycle closed.',
       },
     ],
   },
@@ -2389,7 +2403,7 @@ return { rowsScene };
 __m["js/deck/ch4.js"] = (() => {
 // Chapter 4. Indexes, execution plans and debugging (23 minutes, 10M rows).
 
-const { CASE, DEMO, ESTIMATE, fmt, diagram } = __m["js/deck/case.js"];
+const { CASE, DEMO, MEASURED, fmt, diagram } = __m["js/deck/case.js"];
 const { rowsScene } = __m["js/deck/rows-scene.js"];
 
 // ---------- Picture 1: a table, and a sorted copy of one column ----------
@@ -2460,7 +2474,7 @@ const ch4 = [
         text: 'Each level narrows the search. Three page reads find one order among ten million.',
         figure: { value: 3, label: 'page reads to find one order' },
         state: { nodes: { query: query(), root: root({ tag: 'read 1' }), branch: branch({ tag: 'read 2' }), leaf: leaf({ cls: 'is-found', tag: 'read 3: found', tagTone: 'accent' }) }, links: walk },
-        notes: 'Picture level only: no page internals. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred.',
+        notes: `Picture level only: no page internals. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads.`,
         caveat: 'Round numbers. Real trees are three to four levels at this size.',
       },
       {
@@ -2490,7 +2504,7 @@ WHERE CustomerId = 4242;` },
 CREATE INDEX IX_Orders_CustomerId
 ON dbo.Orders (CustomerId);` },
         ],
-        notes: `LIVE L3. Switch to SSMS. Turn on Include Actual Execution Plan (Ctrl+M). Ask for the chat vote first. Run the query: read out the logical reads from the Messages tab and show the scan in the plan. Create the index, run again: a seek, a handful of reads. Leave the plan on screen: the next slides read it. The demo table holds ${fmt(DEMO.rows)} orders; the story says ten million. If it does not work within 30 seconds, use the next slide.`,
+        notes: `LIVE L3. Switch to SSMS. Turn on Include Actual Execution Plan (Ctrl+M). Ask for the chat vote first. Run the query: read out the logical reads from the Messages tab and show the scan in the plan. Create the index, run again: a seek, a handful of reads. Leave the plan on screen: the next slides read it. The demo table holds ${fmt(DEMO.rows)} orders; the story says ten million. Numbers to expect, measured in rehearsal: ${fmt(DEMO.scanReads)} logical reads before the index, between ${DEMO.seekReads} and about 210 after (run it twice: the second run settles at ${DEMO.seekReads}), and about ${DEMO.indexSeconds} seconds to build the index. On a warm laptop the scan still returns in a fraction of a second, so read out the page reads, not the time. If it does not work within 30 seconds, use the next slide.`,
       },
       {
         title: 'Same answer, a fraction of the work',
@@ -2499,14 +2513,14 @@ ON dbo.Orders (CustomerId);` },
           head: ['', 'No index', 'With the index'],
           rows: [
             ['Plan', 'Scan: the whole table', `Seek, then ${CASE.ordinary} lookups`],
-            ['Page reads', `about ${fmt(DEMO.scanReads)}`, `about ${fmt(DEMO.seekReads)}`],
+            ['Page reads', fmt(DEMO.scanReads), `about ${Math.round(DEMO.seekReads / 10) * 10}`],
             ['Grows with', 'The table', 'The answer'],
           ],
           hl: 1,
         },
         aside: 'Before the index: “It works on my 10 rows.”',
-        caveat: ESTIMATE,
-        notes: 'Fallback for L3, and the numbers to remember. Replace the two figures with the measured ones after rehearsal.',
+        caveat: MEASURED,
+        notes: `Fallback for L3, and the numbers to remember. Both figures were measured on the demo database. ${fmt(DEMO.scanReads)} pages is the whole table, read to find ${CASE.ordinary} rows: that number is the same on every run. With the index it is ${DEMO.seekReads} once the pages are in memory: a walk down the index plus ${CASE.ordinary} trips back to the table. The very first run after creating the index can show up to about 210, because some pages come from disk. Either way, nearly 600 times less work.`,
       },
       {
         title: 'Third suspect: guilty',
@@ -2563,7 +2577,7 @@ ON dbo.Orders (CustomerId);` },
         title: 'The big customer breaks the fix',
         text: 'Every index hit is a trip back to the table. With this many trips the database may decide a scan is cheaper.',
         figure: { value: CASE.bigCustomer, label: 'orders for one customer' },
-        notes: 'This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it.',
+        notes: `This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads). Forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse than the scan.`,
       },
       {
         title: 'Sort the index the way the page reads',
@@ -2576,7 +2590,7 @@ SELECT TOP (50) OrderId, OrderDate, TotalAmount
 FROM dbo.Orders
 WHERE CustomerId = 7
 ORDER BY OrderDate DESC;` },
-        notes: 'The index answers the filter and the sort together, so the database reads 50 entries and stops. Covering indexes, which also hold the displayed columns, are in the handout.',
+        notes: `The index answers the filter and the sort together, so the database reads 50 entries and stops. Measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
       },
       {
         title: 'Indexes are not free',
@@ -2610,7 +2624,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · scan', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE YEAR(OrderDate) = 2026;` },
           { title: 'B · seek', hl: [2, 3], text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE OrderDate >= '2026-01-01'\n  AND OrderDate <  '2027-01-01';` },
         ],
-        notes: 'Rule: leave the indexed column bare on one side of the comparison. Demo script X1 has all three pairs with page reads.',
+        notes: 'Rule: leave the indexed column bare on one side of the comparison. Demo script X1 has all three pairs with page reads. Measured: A reads 12,563 pages, the whole index. B reads 2,397, only the 2026 part. Same answer: 964,088 orders.',
       },
       {
         title: 'A or B: find an email',
@@ -2629,7 +2643,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · seek', hl: [2], text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE 'jab%';` },
           { title: 'B · scan', text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE '%jab%';` },
         ],
-        notes: 'This is the first suspect again: the tag filter runs LIKE \'%sale%\'. Chapter 7 shows what "contains" needs instead.',
+        notes: 'This is the first suspect again: the tag filter runs LIKE \'%sale%\'. Chapter 7 shows what "contains" needs instead. Measured in X1: A reads 41 pages, B reads 892, the whole index. The tag filter in the same script also matches "wholesale": slow and wrong.',
       },
       {
         title: 'A or B: a reference number',
@@ -2650,7 +2664,7 @@ ORDER BY OrderDate DESC;` },
           { title: 'A · scan, with a warning', text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = 1234567;` },
           { title: 'B · seek', hl: [2], text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = '1234567';` },
         ],
-        notes: 'In application code this happens when a parameter is sent with the wrong type. It is number four on the five-things list.',
+        notes: 'In application code this happens when a parameter is sent with the wrong type. It is number four on the five-things list. Measured in X1: A reads 15,756 pages, B reads 3.',
       },
     ],
   },
@@ -2708,7 +2722,7 @@ ORDER BY OrderDate DESC
 OFFSET ${DEEP} ROWS
 FETCH NEXT ${CASE.page} ROWS ONLY;` },
         state: { read: [0, 1, 2, 3, 4, 5], hits: [6, 7], say: { at: 5, text: 'read, then discarded' } },
-        notes: 'The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,000 is slow, and search engines have the same problem.',
+        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,000 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}.`,
       },
       {
         title: 'Keyset: start after the last one seen',
@@ -2718,7 +2732,7 @@ WHERE CustomerId = 7
   AND OrderDate < @lastSeenDate
 ORDER BY OrderDate DESC   -- TOP (50)` },
         state: { hits: [6, 7], say: { at: 6, text: 'seek to here' } },
-        notes: 'Needs the index on customer and date from a few slides ago. Fits infinite scroll and "load more"; it cannot jump to "page 37". Real code adds OrderId as a tie-breaker for equal dates: demo script X3.',
+        notes: `Needs the index on customer and date from a few slides ago. Fits infinite scroll and "load more"; it cannot jump to "page 37". Real code adds OrderId as a tie-breaker for equal dates: demo script X3. Measured there: the same 50 rows as the OFFSET query, in ${DEMO.keysetReads} page reads instead of ${fmt(DEMO.offsetReads)}.`,
       },
     ],
   },
@@ -2751,7 +2765,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
             ['7 · Fix the smallest thing', 'Measure reads and duration again. Bigger hardware comes last'],
           ],
         },
-        notes: 'This one slide is the whole of Act 1 as a procedure. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. The same routine for PostgreSQL, MongoDB, Cassandra and Redis is in the handout.',
+        notes: 'This one slide is the whole of Act 1 as a procedure. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. In rehearsal it listed a blocked reader at 23 seconds with 3 page reads: long duration with few reads means waiting, not working. The same routine for PostgreSQL, MongoDB, Cassandra and Redis is in the handout.',
       },
       {
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
@@ -4091,7 +4105,9 @@ function renderText({ slide, section }, dir) {
     slide.vote && `<p class="page__vote"><b>Chat vote</b>${slide.vote}</p>`,
     slide.aside && `<p class="page__aside">${slide.aside}</p>`,
     caveat && `<p class="page__caveat">${esc(caveat)}</p>`,
-    slide.byline && `<p class="page__byline">${esc(slide.byline)}</p>`,
+    // One line per entry; the first is the author's name.
+    slide.byline && `<p class="page__byline">${[].concat(slide.byline)
+      .map((line, i) => (i === 0 ? `<b>${esc(line)}</b>` : esc(line))).join('<br>')}</p>`,
   ].filter(Boolean).join('');
   textEl.replaceChildren(page);
   if (slide.figure) countTo(page.querySelector('[data-figure]'), slide.figure);

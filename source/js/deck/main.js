@@ -112,7 +112,9 @@ function renderText({ slide, section }, dir) {
     slide.vote && `<p class="page__vote"><b>Chat vote</b>${slide.vote}</p>`,
     slide.aside && `<p class="page__aside">${slide.aside}</p>`,
     caveat && `<p class="page__caveat">${esc(caveat)}</p>`,
-    slide.byline && `<p class="page__byline">${esc(slide.byline)}</p>`,
+    // One line per entry; the first is the author's name.
+    slide.byline && `<p class="page__byline">${[].concat(slide.byline)
+      .map((line, i) => (i === 0 ? `<b>${esc(line)}</b>` : esc(line))).join('<br>')}</p>`,
   ].filter(Boolean).join('');
   textEl.replaceChildren(page);
   if (slide.figure) countTo(page.querySelector('[data-figure]'), slide.figure);
