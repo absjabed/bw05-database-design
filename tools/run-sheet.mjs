@@ -67,7 +67,8 @@ ${skips.length ? `| Slide | Slide title |\n|---|---|\n${rows(skips, (s) => [s.n,
 
 ## Before the session
 
-- Start the demo database and wait for the seed to finish (see the demo kit's README). Run \`reset.sql\`.
+- Close programs you do not need: SQL Server takes up to 3 GB of memory beside the video call.
+- Start Docker, then the demo database (\`docker compose up -d\` in the demo folder; it is ready in about 15 seconds once seeded). Run \`reset.sql\`.
 - SSMS open, connected, two query windows side by side for L2, large font for text and results.
 - Share the whole screen, so moving between the deck and SSMS needs no re-share.
 - Notifications off. Meet chat and this sheet on a second screen if there is one.
