@@ -27,6 +27,7 @@ const votes = slides.filter((s) => s.slide.vote);
 const skips = slides.filter((s) => s.slide.skip);
 const cards = slides.filter((s) => s.slide.board?.fresh);
 const terms = slides.filter((s) => s.slide.term);
+const views = slides.filter((s) => s.slide.viz?.views);
 
 const md = `# BW-05 run sheet
 
@@ -74,6 +75,14 @@ ${rows(cards, (s) => [s.n, s.slide.board.turned, plain(s.slide.title)])}
 
 ${skips.length ? `| Slide | Slide title |\n|---|---|\n${rows(skips, (s) => [s.n, plain(s.slide.title)])}` : 'None marked.'}
 
+## Pictures with buttons
+
+These pictures have several views. Click a button above the picture, or press its number (1 for the first button). The slide opens on the view marked with a star.
+
+| Slide | Slide title | Buttons |
+|---|---|---|
+${rows(views, (s) => [s.n, plain(s.slide.title), s.slide.viz.views.map((v, i) => `${plain(v.label)}${i === (s.slide.viz.at ?? 0) ? ' ★' : ''}`).join(' · ')])}
+
 ## Concepts by slide
 
 The standard name shown above the slide's title, and one line to say about it. The same line opens the speaker notes (N).
@@ -93,7 +102,7 @@ ${rows(terms, (s) => [s.n, plain(s.slide.term), plain(s.slide.define)])}
 
 ## Keys
 
-Right arrow, Space or Page Down: next. Left arrow or Page Up: back. O: all slides. N: speaker notes with a timer and the chapter's end time. T: light or dark. F: full screen. Click a number in the strip at the top to jump to a chapter.
+Right arrow, Space or Page Down: next. Left arrow or Page Up: back. O: all slides. N: speaker notes with a timer and the chapter's end time. T: light or dark. F: full screen. 1 to 9: switch the view of a picture that has buttons above it. Click a number in the strip at the top to jump to a chapter.
 `;
 
 const out = join(here, '../run-sheet.md');

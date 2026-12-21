@@ -739,6 +739,159 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .cp .cp__next dt { color: var(--accent-ink); }
 .cp .cp__next dd { color: var(--ink); font-weight: 650; }
 
+/* ---------- Pictures made from data (viz.js): bars, columns, timelines, grids, a plot ---------- */
+/* Every size inside a picture is in em, so one font-size scales the whole picture with the window. */
+.vz { margin: 0; min-width: 0; font-size: clamp(12px, 1.14vw, 20px); line-height: 1.3; color: var(--ink-2); }
+.vz__title { margin: 0 0 0.5em 0.2em; font-size: 0.68em; font-weight: 720; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-3); }
+.vz__body { padding: 1.05em 1.15em; border: 1px solid var(--line); border-radius: 16px; background: var(--paper-raised); box-shadow: var(--shadow-card); }
+.vz__say { margin: 0.8em 0 0; padding-left: 0.85em; border-left: 3px solid var(--accent); font-size: 1.04em; font-weight: 650; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+.vz__note { margin: 0.65em 0.2em 0; font-size: 0.84em; color: var(--ink-3); }
+.vz code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.9em var(--font-mono); }
+.deck__panel > .vz.is-swap { animation: swap 0.22s ease-out; }
+
+/* Buttons that switch the view, and tabs that lead to sibling slides. */
+.vz__switch { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 0.75em; font-size: clamp(12px, 1.14vw, 20px); }
+.vz__switch button { padding: 0.4em 0.95em; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper-raised); color: var(--ink-2); font: 650 0.8em var(--font-sans); line-height: 1.25; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.vz__switch button:hover { border-color: var(--accent); }
+.vz__switch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz__tabs { margin: 0; }
+.vz__tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz--side { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 10fr); align-items: start; gap: 0.9em; }
+.vz__switch--list { flex-direction: column; flex-wrap: nowrap; gap: 0.36em; margin: 0; font-size: inherit; }
+.vz__switch--list button { padding: 0.55em 0.9em; border-radius: 11px; text-align: left; font-size: 0.92em; font-weight: 600; }
+.vz__main { min-width: 0; }
+
+/* Bars */
+.vz-bars { display: grid; gap: 0.8em; }
+.vz-bar { display: grid; grid-template-columns: minmax(6em, 32%) minmax(0, 1fr) minmax(4.2em, auto); align-items: center; gap: 0.8em; }
+.vz-bar__label { font-weight: 650; color: var(--ink); }
+.vz-bar__label small { display: block; font-size: 0.78em; font-weight: 500; color: var(--ink-3); }
+.vz-bar__track { height: 1.55em; border-radius: 7px; background: var(--paper-sunk); overflow: hidden; }
+.vz-bar__track i { display: block; height: 100%; min-width: 5px; border-radius: 7px; background: var(--ink-3); transform-origin: left; animation: grow-x 0.7s var(--ease-settle) 0.15s backwards; }
+.vz-bar.is-accent .vz-bar__track i { background: var(--accent); }
+.vz-bar__value { text-align: right; font: 700 0.95em var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.vz-bar.is-accent .vz-bar__value { color: var(--accent-ink); }
+
+/* Columns */
+.vz-cols__bars { display: flex; align-items: flex-end; gap: 0.6em; height: 12.5em; }
+.vz-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; text-align: center; }
+.vz-col__well { flex: 1; min-height: 0; display: flex; align-items: flex-end; }
+.vz-col__top { flex: none; display: flex; align-items: flex-end; justify-content: center; min-height: 2.5em; margin-bottom: 0.4em; font-size: 0.74em; font-weight: 650; line-height: 1.2; color: var(--ink-3); }
+.vz-col__body { width: 100%; display: flex; flex-direction: column-reverse; gap: 0.3em; padding: 0.4em; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--paper-sunk); transform-origin: bottom; animation: grow-y 0.6s var(--ease-settle) 0.1s backwards; }
+.vz-col:nth-child(2) .vz-col__body { animation-delay: 0.18s; }
+.vz-col:nth-child(3) .vz-col__body { animation-delay: 0.26s; }
+.vz-col:nth-child(4) .vz-col__body { animation-delay: 0.34s; }
+.vz-col:nth-child(5) .vz-col__body { animation-delay: 0.42s; }
+.vz-col.is-accent .vz-col__body { border-color: var(--accent); background: var(--accent); }
+.vz-col.is-accent .vz-col__top { color: var(--accent-ink); font-weight: 750; }
+.vz-col.is-dim .vz-col__body { opacity: 0.45; }
+.vz-cols__labels { display: flex; gap: 0.6em; padding-top: 0.55em; border-top: 2px solid var(--line-strong); }
+.vz-col__label { flex: 1; min-width: 0; text-align: center; font-size: 0.82em; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.vz-col__label small { display: block; margin-top: 0.15em; font-size: 0.88em; font-weight: 500; color: var(--ink-3); }
+.vz-col__label.is-accent { color: var(--accent-ink); }
+.vz-cols__bars--stack { height: auto; min-height: 9em; }
+.vz-cols__bars--stack .vz-col__body { padding: 0.35em; }
+.vz-cols__bars--stack .vz-chip { display: block; padding: 0.4em 0.3em; text-align: center; overflow-wrap: anywhere; }
+.vz-chip { display: inline-block; padding: 0.28em 0.6em; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 0.8em; font-weight: 650; line-height: 1.2; }
+.vz-chip.is-hit { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-chip.is-new { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+
+/* Lanes */
+.vz-lanes { --lane: 2.9em; display: grid; grid-template-columns: minmax(5.2em, auto) minmax(0, 1fr); column-gap: 0.9em; }
+.vz-lanes__labels, .vz-lanes__area { display: grid; grid-template-rows: var(--rows); row-gap: 0.45em; }
+.vz-lanes__area { position: relative; }
+.vz-lane__label { align-self: center; font-size: 0.9em; font-weight: 720; line-height: 1.15; color: var(--ink); }
+.vz-lane__label small { display: block; margin-top: 0.1em; font-size: 0.78em; font-weight: 500; color: var(--ink-3); }
+.vz-lane__track { position: relative; border-radius: 9px; background: color-mix(in oklab, var(--paper-sunk) 60%, transparent); }
+.vz-lanes__ticks, .vz-lanes__spans { position: relative; }
+.vz-lanes__ticks span { position: absolute; bottom: 0; translate: -50% 0; font: 600 0.68em var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.vz-seg { position: absolute; top: 0.28em; bottom: 0.28em; display: flex; align-items: center; padding: 0 0.6em; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 0.78em; font-weight: 650; line-height: 1.1; white-space: nowrap; overflow: hidden; transform-origin: left; animation: grow-x 0.55s var(--ease-settle) 0.1s backwards; }
+.vz-dot:empty { padding: 0.3em 0.34em; border-color: var(--ink-3); background: var(--ink-3); }
+.vz-dot { position: absolute; top: 50%; translate: -50% -50%; padding: 0.28em 0.65em; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 0.74em; font-weight: 700; white-space: nowrap; animation: pop 0.4s var(--ease-pop) 0.25s backwards; }
+.vz-seg.is-accent, .vz-dot.is-accent { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-seg.is-soft, .vz-dot.is-soft { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+.vz-seg.is-dim, .vz-dot.is-dim { border-color: var(--line); background: var(--paper-sunk); color: var(--ink-3); }
+.vz-seg.is-ghost, .vz-dot.is-ghost { border-style: dashed; background: none; color: var(--ink-3); }
+.vz-seg.is-bad, .vz-dot.is-bad { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz-seg.is-ticks { border-color: var(--line-strong); background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, var(--paper) 2px 0.55em); color: var(--ink); }
+.vz-seg.is-ticks.is-on { border-color: var(--accent); background: repeating-linear-gradient(90deg, var(--accent) 0 2px, var(--accent-100) 2px 0.55em); }
+.vz-mark { font-style: normal; position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; animation: fade 0.4s 0.35s backwards; }
+.vz-mark b { position: absolute; top: 0; left: -1px; translate: -50% 0; padding: 0.18em 0.55em; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 0.72em; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.vz-mark[data-align="left"] b { translate: 0 0; border-radius: 0 6px 6px 0; }
+.vz-mark[data-align="right"] b { translate: -100% 0; border-radius: 6px 0 0 6px; }
+.vz-span { position: absolute; top: 0.2em; height: 0.75em; border: 2px solid var(--ink-3); border-top: 0; border-radius: 0 0 7px 7px; }
+.vz-span b { position: absolute; top: 100%; left: 50%; translate: -50% 0.2em; font-size: 0.76em; font-weight: 720; color: var(--ink); white-space: nowrap; }
+.vz-span--left b { left: 100%; translate: -100% 0.2em; }
+.vz-span--right b { left: 0; translate: 0 0.2em; }
+
+/* Cells */
+.vz__body--cells { padding: 0.75em 0.8em; }
+.vz-grid { width: 100%; border-collapse: separate; border-spacing: 0.32em; }
+.vz-grid th { padding: 0.15em 0.5em 0.25em; text-align: left; vertical-align: bottom; font-size: 0.68em; font-weight: 720; letter-spacing: 0.08em; line-height: 1.2; text-transform: uppercase; color: var(--ink-3); }
+.vz-grid th.is-hit { color: var(--accent-ink); }
+.vz-grid th code { padding: 0; background: none; font-size: 1.2em; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.vz-grid tbody th { padding: 0.2em 0.7em 0.2em 0.1em; vertical-align: middle; font-size: 0.86em; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
+.vz-grid td { padding: 0.42em 0.62em; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font: 560 0.86em var(--font-mono); line-height: 1.25; transition: background-color 0.3s, opacity 0.3s; }
+.vz-grid--text td { font: 600 0.9em var(--font-sans); }
+.vz-grid td small { display: block; font: 500 0.84em var(--font-sans); color: var(--ink-3); }
+.vz-grid td.is-hit { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-grid td.is-hit small { color: inherit; opacity: 0.85; }
+.vz-grid td.is-soft { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+.vz-grid td.is-out { opacity: 0.5; }
+.vz-grid td.is-gone { border-style: dashed; background: none; color: var(--ink-4); text-decoration: line-through; }
+.vz-grid td.is-empty { border-style: dashed; background: none; color: var(--ink-3); }
+.vz-grid td.is-bad { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz-grid td.has-chips { display: table-cell; }
+.vz-grid td.has-chips .vz-chip { margin: 0.12em 0.3em 0.12em 0; font-family: var(--font-sans); }
+.vz-grid td.has-chips.is-out { opacity: 0.5; }
+
+/* Plot */
+.vz-plot { display: block; width: 100%; height: auto; overflow: visible; }
+.vz-plot__pt circle { fill: var(--ink-3); transition: fill 0.3s; }
+.vz-plot__pt text { font: 600 2.35px var(--font-sans); fill: var(--ink-2); }
+.vz-plot__pt.is-far { opacity: 0.5; }
+.vz-plot__pt.is-near circle { fill: var(--accent); }
+.vz-plot__pt.is-near text { font-weight: 760; fill: var(--ink); }
+.vz-plot__reach { fill: color-mix(in oklab, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 0.3; stroke-dasharray: 1.1 0.9; animation: fade 0.5s 0.2s backwards; }
+.vz-plot__q path { fill: var(--accent); stroke: var(--paper-raised); stroke-width: 0.5; }
+.vz-plot__key { display: flex; flex-wrap: wrap; gap: 0.3em 1.4em; margin: 0.5em 0 0; font-size: 0.76em; font-weight: 600; color: var(--ink-3); }
+.vz-plot__key span { display: inline-flex; align-items: center; gap: 0.45em; }
+.vz-plot__key i { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--ink-3); }
+.vz-plot__key i.is-near { background: var(--accent); }
+.vz-plot__key i.is-q { border-radius: 2px; rotate: 45deg; background: var(--accent); }
+
+/* Card */
+.vz-card h3 { margin: 0; font-size: 1.5em; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
+.vz-card > p { margin: 0.35em 0 0; font: 600 0.82em var(--font-mono); color: var(--accent-ink); }
+.vz-card dl { display: grid; gap: 0.75em; margin: 0.95em 0 0; }
+.vz-card dt { margin-bottom: 0.15em; font-size: 0.66em; font-weight: 720; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.vz-card dd { margin: 0; font-size: 0.96em; line-height: 1.32; color: var(--ink-2); }
+
+/* Sides */
+.vz__body--sides { padding: 0; border: 0; background: none; box-shadow: none; }
+.vz-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5em; }
+.vz-side { display: grid; gap: 0.5em; min-width: 0; }
+.vz-side .codefig--compact { margin-top: 0; transition: opacity 0.3s; }
+.vz-side .codefig--compact .codeblock { font-size: 0.74em; }
+.vz-side__role { justify-self: start; padding: 0.22em 0.75em; border: 1px solid transparent; border-radius: 99px; font-size: 0.7em; font-weight: 720; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-side.is-truth .vz-side__role { background: var(--accent); color: var(--on-accent); }
+.vz-side.is-truth .codefig { box-shadow: 0 0 0 3px var(--accent); }
+.vz-side.is-made .vz-side__role { border: 1px dashed var(--line-strong); color: var(--ink-3); }
+.vz-side.is-made .codefig { opacity: 0.7; }
+.vz-sides__way { font-style: normal; font-size: 2.6em; font-weight: 300; line-height: 1; color: var(--accent); }
+
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes pop { from { opacity: 0; scale: 0.6; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes swap { from { opacity: 0.4; } }
+@media (max-width: 859px), (max-aspect-ratio: 1/1) {
+  .vz--side { grid-template-columns: minmax(0, 1fr); }
+  .vz-sides { grid-template-columns: minmax(0, 1fr); }
+  .vz-sides__way { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }
+
 /* ---------- Keyframes ---------- */
 @keyframes rise { from { opacity: 0; transform: translateX(var(--slide, 26px)); } }
 @keyframes sheet-in { from { opacity: 0; translate: -50% 14px; } }
@@ -2922,75 +3075,202 @@ return { ch4 };
 })();
 __m["js/deck/ch5.js"] = (() => {
 // Chapter 5. From code to database: EF Core and migrations (22 minutes, 10M rows).
+//
+// One change is followed through the whole chapter: the index that Act 1 found
+// missing. The pictures are a timeline of its release, a grid of which database
+// has run which migration, and bars for what a query sends to the app.
 
-const { CASE, diagram } = __m["js/deck/case.js"];
+const { CASE } = __m["js/deck/case.js"];
 
-// ---------- Picture 1: EF Core as a translator ----------
-// The path bends round a square: C# code at the top, EF Core to its lower
-// left, the SQL it writes at the bottom, SQL Server on the right. The SQL box
-// stands straight under the code box, so it never carries a tag.
-const code = (o = {}) => ({ x: 0, y: 0, title: 'C# code', sub: 'LINQ, objects', tone: 'a', ...o });
-const ef = (o = {}) => ({ x: 0, y: 2.5, title: 'EF Core', sub: 'DbContext', tone: 'b', ...o });
-const sql = (o = {}) => ({ x: 2.5, y: 2.5, title: 'SQL', sub: 'generated', tone: 'c', ...o });
-const server = (o = {}) => ({ x: 2.5, y: 0, title: 'SQL Server', sub: 'Orders tables', tone: 'd', ...o });
-const translated = { ask: { from: 'code', to: 'ef', flow: true }, write: { from: 'ef', to: 'sql', flow: true }, run: { from: 'sql', to: 'server', flow: true } };
+const c = (s) => `<code>${s}</code>`;
 
-// ---------- Picture 2: the release pipeline ----------
-// The build at the top makes two things: the migration script (left) and the
-// new app (right). Both arrive at the database below them; the old app holds
-// on to the same database from the lower right.
-// The database stands straight under the build, and the old app straight under
-// the new one, so neither carries a tag while the box above it is on screen.
-const build = (o = {}) => ({ x: -2.5, y: -2.5, title: 'Build', sub: 'pipeline', tone: 'f', ...o });
-const script = (o = {}) => ({ x: -2.5, y: 0, title: 'Migration', sub: 'SQL script', tone: 'c', ...o });
-const database = (o = {}) => ({ x: 0, y: 0, title: 'Database', sub: 'production', tone: 'd', ...o });
-const appNew = (o = {}) => ({ x: 0, y: -2.5, title: 'New app', sub: 'version 2', tone: 'a', ...o });
-const appOld = (o = {}) => ({ x: 2.5, y: 0, title: 'Old app', sub: 'version 1', tone: 'a', ...o });
-const oldServes = { oldUse: { from: 'appOld', to: 'database', flow: true } };
+// ---------- The release, as a timeline ----------
+// Three lanes: the database, the app version that is running, and the new one.
+// Time runs left to right. The same axis serves the release and its failures.
+const TICKS = [{ at: 10, text: 'Build' }, { at: 34, text: 'Migrate' }, { at: 58, text: 'Deploy' }, { at: 84, text: 'Version 1 stopped' }];
+const lane = (label, segs) => ({ label, segs });
+const seg = (from, to, text, tone) => ({ from, to, text, tone });
+const SERVING = lane('App version 1', [seg(0, 100, 'serving customers')]);
+
+const release = (at) => ({
+  kind: 'lanes', at, ticks: TICKS,
+  label: 'A release over time. The database changes first, version 2 of the app arrives after it, and for a while both versions use the same database.',
+  views: [
+    {
+      label: '1. Migrate',
+      lanes: [
+        lane('Database', [seg(0, 34, 'no index', 'dim'), seg(34, 100, 'index on CustomerId', 'accent')]),
+        SERVING,
+        lane('App version 2', [seg(58, 100, 'not deployed yet', 'ghost')]),
+      ],
+      marks: [{ at: 34, text: 'runs once, as its own account' }],
+      say: 'The migration account may change tables. The login the app runs under may only read and write rows.',
+    },
+    {
+      label: '2. Deploy',
+      lanes: [
+        lane('Database', [seg(0, 34, 'no index', 'dim'), seg(34, 100, 'index on CustomerId')]),
+        SERVING,
+        lane('App version 2', [seg(58, 100, 'version 2', 'accent')]),
+      ],
+      marks: [{ at: 58, text: 'deployed after the schema' }],
+      say: 'If the script fails, the release stops there and version 1 carries on.',
+    },
+    {
+      label: '3. Overlap',
+      lanes: [
+        lane('Database', [seg(0, 34, 'no index', 'dim'), seg(34, 100, 'one schema, used by both versions', 'accent')]),
+        lane('App version 1', [seg(0, 84, 'serving customers')]),
+        lane('App version 2', [seg(58, 100, 'version 2')]),
+      ],
+      spans: [{ from: 58, to: 84, text: 'both versions live' }],
+      say: 'Every schema change has to leave version 1 working.',
+    },
+  ],
+});
+
+const FAILURES = {
+  kind: 'lanes', ticks: TICKS,
+  label: 'The same release timeline with four different failures, and what is done about each.',
+  views: [
+    {
+      label: 'Migration failed',
+      lanes: [lane('Database', [seg(0, 100, 'old schema, unchanged')]), SERVING, lane('App version 2', [seg(58, 100, 'not deployed', 'ghost')])],
+      marks: [{ at: 34, text: 'migration fails half way' }],
+      say: 'It rolls back by itself. Fix the script and run it again.',
+    },
+    {
+      label: 'New app is faulty',
+      lanes: [
+        lane('Database', [seg(0, 34, 'old', 'dim'), seg(34, 100, 'new schema')]),
+        lane('App version 1', [seg(0, 100, 'keeps serving, now on the new schema', 'accent')]),
+        lane('App version 2', [seg(58, 74, 'faulty', 'bad')]),
+      ],
+      marks: [{ at: 74, text: 'app rolled back' }],
+      say: 'Roll back the app only. Version 1 has to run on the new schema.',
+    },
+    {
+      label: 'Migration was wrong',
+      lanes: [
+        lane('Database', [seg(0, 34, 'old', 'dim'), seg(34, 74, 'wrong change', 'bad'), seg(74, 100, 'fixed by 004', 'accent')]),
+        SERVING,
+        lane('App version 2', [seg(58, 100, 'version 2')]),
+      ],
+      marks: [{ at: 74, text: 'roll forward' }],
+      say: 'Ship a new migration that corrects the first one.',
+    },
+    {
+      label: 'Data was destroyed',
+      lanes: [
+        lane('Database', [seg(0, 60, 'orders'), seg(60, 74, 'deleted', 'bad'), seg(74, 100, 'restored to 14:32', 'accent')]),
+        SERVING,
+        lane('App version 2', [seg(58, 100, 'version 2')]),
+      ],
+      marks: [{ at: 74, text: 'restore' }],
+      say: 'Restore to a point in time. Everything written after that minute is lost.',
+    },
+  ],
+};
+
+// ---------- Which database has run which migration ----------
+const done = { t: 'applied', tone: 'soft' };
+const MIGRATIONS = {
+  kind: 'cells', text: true, title: 'The history table of each database',
+  label: 'Three migration files and three databases. The laptop and the test database have run all three; production has run two.',
+  head: [c('001_InitialCreate'), c('002_AddOrderStatus'), c('003_AddOrdersCustomerIndex')],
+  side: ['Developer laptop', 'Test', 'Production'],
+  views: [
+    {
+      label: 'Before the release',
+      rows: [[done, done, done], [done, done, done], [done, done, { t: 'not yet', tone: 'empty' }]],
+      say: 'Each database records which files it has run. Production is one file behind.',
+    },
+    {
+      label: 'After the release',
+      rows: [[done, done, done], [done, done, done], [done, done, { t: 'just applied', tone: 'hit' }]],
+      say: 'The release runs only what is missing: file 003, the index from Act 1.',
+    },
+  ],
+};
+
+// ---------- Replacing a column without breaking the running version ----------
+const ok = 'works';
+const RENAME = {
+  kind: 'cells', text: true,
+  label: 'Replacing the column Phone with Mobile. In one release the running version breaks. In three releases nothing breaks.',
+  head: ['Release', `Columns in ${c('Customers')}`, 'Version still running', 'New version'],
+  views: [
+    {
+      label: 'In one release',
+      rows: [['Rename', `${c('Mobile')}`, { t: 'breaks', sub: 'it still asks for Phone', tone: 'bad' }, ok]],
+      say: 'A rollback would also bring back code that asks for a column that is gone.',
+    },
+    {
+      label: 'In three releases',
+      rows: [
+        ['1. Add', `${c('Phone')} and ${c('Mobile')}, still empty`, ok, ok],
+        ['2. Move', `${c('Phone')} and ${c('Mobile')}, now filled`, ok, { t: ok, sub: 'reads Mobile', tone: 'soft' }],
+        ['3. Remove', `${c('Mobile')}`, { t: 'no longer running', tone: 'out' }, ok],
+      ],
+      say: 'Each release can be rolled back by itself. Release 3 can wait for weeks.',
+    },
+  ],
+};
 
 const ch5 = [
   {
     chapter: 5, title: 'ORM: EF Core',
-    createScene: diagram('C# code handing LINQ to EF Core, which writes SQL and sends it to SQL Server'),
     slides: [
       {
-        title: 'The fix is a schema change',
-        text: 'Adding the missing index changes the database itself, not the code. Somebody has to carry that change to production.',
-        state: { nodes: { code: code(), server: server({ cls: 'is-active', tag: 'needs a new index', tagTone: 'accent' }) }, links: { direct: { from: 'code', to: 'server', dashed: true } } },
-        notes: 'Welcome back. Act 1 found the culprit and the fix: one index on Orders.CustomerId. That fix is not a code change. It is a change to a production database, and somebody has to carry it there safely. Act 2 starts with that. First, what sits between the C# code and SQL Server. The row counter stays at 10M.',
+        title: 'The fix is a change to the database',
+        term: 'Schema change',
+        define: 'The schema is the structure of a database: its tables, columns, keys and indexes. A schema change alters that structure while the data stays where it is.',
+        text: 'Act 1 ended with one missing index. Adding it changes the production database, and a database cannot be redeployed the way code is.',
+        table: {
+          head: ['', 'New code', 'New schema'],
+          rows: [
+            ['Deploy', 'Start a new copy beside the old one', 'Change the one database in place'],
+            ['Meanwhile', 'Old and new copies both run', 'Every running copy uses the same tables'],
+            ['Undo', 'Start the old copy again', 'The data written since then must survive'],
+          ],
+          hl: 2,
+        },
+        notes: 'Welcome back. Act 1 found the culprit and the fix: one index on Orders.CustomerId. That fix changes a production database, and the table shows why that is harder than shipping code. Read the last row slowly: code can be thrown away and replaced, data cannot. This chapter follows that one index from a developer’s laptop to production, and then asks how to undo it. The row counter stays at 10M.',
       },
       {
-        title: 'EF Core is a translator',
+        title: 'EF Core turns C# into SQL',
         term: 'ORM: EF Core',
         define: 'An object-relational mapper (ORM) is a library that maps classes to tables and turns code into SQL. EF Core in .NET, Prisma in Node.js, SQLAlchemy in Python, Hibernate in Java.',
-        text: 'LINQ and objects go in, SQL comes out, and rows come back as objects. It lives in <code>Orders.Infrastructure</code>.',
+        text: `The team writes C#. EF Core writes the SQL, sends it, and hands the rows back as objects. It lives in ${c('Orders.Infrastructure')}.`,
         refs: ['BW-04'],
-        state: { nodes: { code: code(), ef: ef({ cls: 'is-active', tag: 'LINQ in, SQL out', tagTone: 'accent' }), sql: sql(), server: server() }, links: translated },
-        notes: 'An object-relational mapper, or ORM. You met it twice already: the row version check in chapter 3 and the N+1 queries in chapter 4. BW-04: of the four projects in the sample solution, only Orders.Infrastructure knows that a database exists. Mechanics stay short from here. The time goes to four decisions: who owns the schema, where changes live, how they reach production, and how to undo them.',
+        code: [
+          {
+            title: 'What the team writes', lang: 'cs',
+            text: `
+var orders = await db.Orders
+    .Where(o => o.CustomerId == 42)
+    .OrderByDescending(o => o.OrderDate)
+    .Take(20)
+    .ToListAsync();                  // the query is sent here`,
+          },
+          {
+            title: 'What the database receives (expected output)', lang: 'sql',
+            text: `
+SELECT TOP(@__p_0) [o].[OrderId], [o].[CustomerId],
+       [o].[OrderDate], [o].[TotalAmount]
+FROM [Orders] AS [o]
+WHERE [o].[CustomerId] = 42
+ORDER BY [o].[OrderDate] DESC`,
+          },
+        ],
+        notes: 'An object-relational mapper, or ORM. You met it twice already: the row version check in chapter 3 and the N+1 queries in chapter 4. The upper block is the newest 20 orders of customer 42, written in C#. The lower block is the one statement EF Core sends for it: the filter, the sort and the TOP are all done by the database, and @__p_0 is the 20. Lines one to four only describe the query. Nothing is sent until something asks for the results, here ToListAsync. BW-04: of the four projects in the sample solution, only Orders.Infrastructure knows a database exists. The SQL is the expected output until the real log has been captured from the console project.',
       },
       {
-        title: 'One SaveChanges, one transaction',
-        term: 'Unit of Work: DbContext',
-        define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
-        text: 'The <code>DbContext</code> is BW-04’s Unit of Work: one per request. It remembers every change, then writes them all, or none.',
-        refs: ['BW-04'],
-        code: { lang: 'cs', text: `
-db.Orders.Add(order);          // remembered
-stock.Qty -= 1;                // remembered
-await db.SaveChangesAsync();   // one transaction` },
-        state: { nodes: { code: code(), ef: ef({ tag: 'Unit of Work' }), sql: sql(), server: server({ cls: 'is-active', tag: 'one transaction', tagTone: 'accent' }) }, links: translated },
-        notes: 'Chapter 3 wrote BEGIN TRANSACTION and COMMIT by hand around three writes. This is the same thing: SaveChanges sends every pending INSERT and UPDATE inside one transaction, and if one fails, all are rolled back. One context per request is the usual lifetime in ASP.NET Core, which is why BW-04 called it the Unit of Work.',
-      },
-    ],
-  },
-  {
-    chapter: 5, title: 'Entities and LINQ',
-    slides: [
-      {
-        title: 'A class is a table, a property a column',
+        title: 'A class is a table, a property is a column',
         term: 'Entity and DbSet',
         define: 'An entity is a class mapped to a table. A DbSet stands for that table in code. Names are matched by convention unless configured otherwise.',
-        text: 'A <code>DbSet</code> is one table as C# sees it. The names do the matching: no SQL, no mapping file.',
+        text: 'The names do the matching. No SQL and no mapping file are written by hand.',
+        codeFirst: true,
         code: {
           title: 'C#', lang: 'cs',
           text: `
@@ -3000,77 +3280,71 @@ public class Order
     public int CustomerId { get; set; }
     public DateTime OrderDate { get; set; }
     public decimal TotalAmount { get; set; }
-    public List<OrderLine> Lines { get; set; } = [];
-}
-
-public class OrdersDbContext(DbContextOptions<OrdersDbContext> opts)
-    : DbContext(opts)
-{
-    public DbSet<Order> Orders => Set<Order>();
 }`,
         },
-        notes: 'Class to table, property to column, OrderId to the primary key, the Lines list to the foreign key on OrderLines. All by naming convention: do not explain the conventions. The second class is the context from the previous slide, the Unit of Work. Whether the classes or the tables come first is a decision, and it is a few slides away.',
+        viz: {
+          kind: 'cells', title: 'Table Orders',
+          label: 'The Orders table with the same four names as its columns, and two sample rows.',
+          head: [c('OrderId'), c('CustomerId'), c('OrderDate'), c('TotalAmount')],
+          rows: [['1001', '42', '2026-12-01', '1,250.00'], ['1002', '42', '2026-12-09', '480.00']],
+        },
+        notes: 'Class to table, property to column, OrderId to the primary key. All by naming convention, so do not explain the conventions. One object of this class is one row of the grid below it. Whether the class or the table comes first is a decision, and it is three slides away.',
       },
       {
-        title: 'The LINQ you write, the SQL that runs',
-        term: 'LINQ and deferred execution',
-        define: 'LINQ is the query syntax of C#. EF Core translates it to SQL and sends it only when the results are asked for.',
-        text: 'Newest 20 orders for customer 42. Nothing is sent until the results are asked for: here, at <code>ToListAsync()</code>.',
-        code: [
-          {
-            title: 'LINQ', lang: 'cs',
-            text: `
-var orders = await db.Orders
-    .Where(o => o.CustomerId == 42)
-    .OrderByDescending(o => o.OrderDate)
-    .Take(20)
-    .ToListAsync();                  // the query runs here`,
-          },
-          {
-            title: 'Expected output', lang: 'sql',
-            text: `
-SELECT TOP(@__p_0) [o].[OrderId], [o].[CustomerId],
-       [o].[OrderDate], [o].[TotalAmount]
-FROM [Orders] AS [o]
-WHERE [o].[CustomerId] = 42
-ORDER BY [o].[OrderDate] DESC`,
-          },
-        ],
-        notes: 'The lower block is what EF Core logs for this query: one statement, and the filter, the sort and the TOP are all done by the database. @__p_0 is the 20. Lines one to four only describe the query. It is sent when something asks for results: ToListAsync, a foreach, a Count. The same log line shows CommandTimeout 30: the 30 seconds of the case file. Expected output until the real log has been captured from the console project.',
+        title: 'One SaveChanges, one transaction',
+        term: 'Unit of Work: DbContext',
+        define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
+        text: `The ${c('DbContext')} remembers every change made during a request. ${c('SaveChanges')} then writes them all, or none.`,
+        refs: ['BW-04'],
+        codeFirst: true,
+        code: { lang: 'cs', text: `
+db.Orders.Add(order);          // remembered
+stock.Qty -= 1;                // remembered
+await db.SaveChangesAsync();   // one transaction` },
+        viz: {
+          kind: 'lanes',
+          label: 'Two changes are remembered in the app. Nothing reaches the database until SaveChanges, which sends both in one transaction.',
+          ticks: [{ at: 20, text: 'Add order' }, { at: 46, text: 'Reduce stock' }, { at: 76, text: 'SaveChanges' }],
+          lanes: [
+            { label: 'In the app', dots: [{ at: 20, text: 'order', tone: 'soft' }, { at: 46, text: 'stock − 1', tone: 'soft' }] },
+            { label: 'In the database', segs: [seg(0, 68, 'nothing sent yet', 'ghost'), seg(68, 98, 'one transaction', 'accent')] },
+          ],
+        },
+        notes: 'Chapter 3 wrote BEGIN TRANSACTION and COMMIT by hand around three writes. SaveChanges does the same: every pending INSERT and UPDATE goes inside one transaction, and if one fails, all are rolled back. The picture shows the part people miss: until that last line, the database has heard nothing. One context per request is the usual lifetime in ASP.NET Core, which is why BW-04 called it the Unit of Work.',
       },
       {
         title: 'ToList() too early loads every row',
         term: 'Client-side evaluation',
         define: 'Everything after ToList runs in the application, not in the database, so the whole table is loaded first.',
-        text: 'Everything after <code>ToList()</code> runs in the app’s memory. Ten million rows cross the network so the app can keep 20.',
-        code: [
-          {
-            title: 'The trap', lang: 'cs', hl: [2],
-            text: `
+        text: `Everything after ${c('ToList()')} runs in the app’s memory. The database sends all ten million orders so that the app can keep 20.`,
+        codeFirst: true,
+        code: {
+          title: 'The trap', lang: 'cs', hl: [2],
+          text: `
 var orders = db.Orders
-    .ToList()                          // the query runs HERE
+    .ToList()                          // the query is sent HERE
     .Where(o => o.CustomerId == 42)    // too late: in memory
     .OrderByDescending(o => o.OrderDate)
     .Take(20);`,
-          },
-          {
-            title: 'Expected output', lang: 'sql', hl: [3],
-            text: `
-SELECT [o].[OrderId], [o].[CustomerId],
-       [o].[OrderDate], [o].[TotalAmount]
-FROM [Orders] AS [o]               -- no WHERE, no TOP`,
-          },
-        ],
-        notes: 'The same lines with one moved up. ToList is where the query runs, so the database is asked for every row, and the filter, the sort and the Take happen in C#. It compiles, it returns the right answer, and on a small test database nobody notices. Look at the SQL: no WHERE, no TOP. Frontend: in a backend pull request, a ToList in the middle of a query is worth a comment.',
+        },
+        viz: {
+          kind: 'bars', title: 'Rows sent from the database to the app',
+          label: 'Twenty rows when the filter runs in the database. Ten million rows when ToList comes first.',
+          rows: [
+            { label: 'Filter in the database', value: 20 },
+            { label: `${c('ToList()')} first`, value: 10000000, tone: 'accent' },
+          ],
+        },
+        notes: 'The same five lines as two slides ago, with one moved up. ToList is where the query is sent, so the database is asked for every row, and the filter, the sort and the Take happen in C#. It compiles, it returns the right answer, and on a small test database nobody notices. The upper bar is there: it is 20 rows wide, which is too thin to see beside ten million. Frontend: in a backend pull request, a ToList in the middle of a query is worth a comment.',
       },
       {
         title: 'Fetch less, and say it is read-only',
         term: 'Eager loading and projection',
         define: 'Include loads related rows in the same query (eager loading). Select fetches only the columns named (projection). AsNoTracking skips change tracking for read-only queries.',
         points: [
-          '<code>Include</code>: related rows in the same query, the N+1 fix',
-          '<code>AsNoTracking</code>: a read-only page keeps no copy of each row',
-          '<code>Select</code>: only the columns the screen shows',
+          `${c('Include')}: related rows in the same query, the N+1 fix`,
+          `${c('AsNoTracking')}: a read-only page keeps no copy of each row`,
+          `${c('Select')}: only the columns the screen shows`,
         ],
         code: [
           {
@@ -3091,7 +3365,7 @@ var rows = await db.Orders
     .ToListAsync();`,
           },
         ],
-        notes: `Include is the fix for the ${CASE.statements} statements of chapter 4: orders and their lines arrive in one statement. Tracking: by default the context keeps a copy of every row it loads, so that SaveChanges can spot changes; a page that only displays never needs it. The second query is what the case-file page needs: the order and its number of lines, counted by the database, with no lines loaded at all. Paging is left out to keep the slide short.`,
+        notes: `Include is the fix for the ${CASE.statements} statements of chapter 4: orders and their lines arrive in one statement. Tracking: by default the context keeps a copy of every row it loads, so that SaveChanges can spot changes. A page that only displays never needs that copy. The second query is what the case-file page needs: the order and its number of lines, counted by the database, with no lines loaded at all. Paging is left out to keep the slide short.`,
       },
     ],
   },
@@ -3102,22 +3376,34 @@ var rows = await db.Orders
         title: 'Code or database: one is the truth',
         term: 'Code-first and database-first',
         define: 'Code-first: the classes are the source of truth and the schema is generated from them. Database-first: the database is the source of truth and the classes are generated from it, which EF Core calls scaffolding.',
-        text: 'Two ways to start a project. Either works, as long as everyone knows which side is the truth.',
-        table: {
-          head: ['', 'Code-first', 'Database-first'],
-          rows: [
-            ['Source of truth', 'The C# classes', 'The database'],
-            ['Schema changes', 'Generated from the classes, as migrations', 'Made in the database; classes regenerated from it'],
-            ['Fits when', 'A new service, and one team owns code and schema', 'The database already exists, is shared, or belongs to a DBA team'],
-            ['Watch out for', 'Generated changes nobody read before they ran', 'Classes drifting from the real schema'],
+        text: 'Two ways to work. Either is fine, as long as everyone knows which side is edited by hand.',
+        viz: {
+          kind: 'sides',
+          label: 'A C# class and a CREATE TABLE statement that describe the same table. In code-first the class is edited and the table generated; in database-first it is the other way round.',
+          left: { title: 'C# class', lang: 'cs', text: `
+public class Order
+{
+  public long OrderId { get; set; }
+  public int CustomerId { get; set; }
+  public decimal Total { get; set; }
+}` },
+          right: { title: 'Table', lang: 'sql', text: `
+CREATE TABLE Orders (
+  OrderId    bigint PRIMARY KEY,
+  CustomerId int NOT NULL,
+  Total      decimal(12,2) NOT NULL
+);` },
+          views: [
+            { label: 'Code-first', truth: 0, say: 'Fits a new service where one team owns both the code and the schema.', note: 'Watch for generated changes that nobody read before they ran.' },
+            { label: 'Database-first', truth: 1, say: 'Fits a database that already exists, is shared, or belongs to a DBA team.', note: 'Watch for classes that drift away from the real schema.' },
           ],
         },
-        notes: 'Read down each column once. Code-first: the classes are the truth and EF Core writes the schema changes. Database-first: the tables are the truth and the classes are regenerated from them. Neither is better; they fit different situations. Chat prompt, optional: which one is your main system, C or D? Many people do not know, and that is the next slide.',
+        notes: 'The same table written twice: once as a class, once as SQL. Only one of them is edited by hand, and the other is generated from it. Press 1 and 2 to switch. Code-first: the classes are the truth and EF Core writes the schema changes. Database-first: the tables are the truth and the classes are regenerated from them. Neither is better. They fit different situations. Chat prompt, optional: which one is your main system? Many people do not know, and that is the next slide.',
       },
       {
         kind: 'statement', title: 'No owner: no index, for years',
-        text: 'The case-file schema was written by hand, database-first, and nobody owned it. Whichever way you choose, one team must own the schema.',
-        notes: 'This closes the last line of the case-file facts from chapter 0: schema written by hand years ago, nobody owns it. Be exact here. When EF Core creates a schema, it puts an index on every foreign key by itself, so a code-first Orders table would have had this index. These tables were written by hand, so nothing created it, and with no owner nobody noticed for years. Not an argument against database-first: an argument against no owner.',
+        text: 'The case-file schema was written by hand, and nobody owned it. Whichever side is the truth, one team has to own the schema.',
+        notes: 'This closes the last line of the case-file facts from chapter 0: schema written by hand years ago, nobody owns it. Be exact here. When EF Core creates a schema, it puts an index on every foreign key by itself, so a code-first Orders table would have had this index. These tables were written by hand, so nothing created it, and with no owner nobody noticed for years. Database-first works well when somebody owns the database.',
       },
     ],
   },
@@ -3128,65 +3414,55 @@ var rows = await db.Orders
         title: 'A schema change is a file in the repo',
         term: 'Migration',
         define: 'A small versioned file that changes the schema one step (Up) and can reverse it (Down). A history table in each database records which migrations have run.',
-        text: 'Small, versioned and reviewed like code. A history table in each database records which ones have run.',
-        code: [
-          {
-            title: 'Shell', lang: 'sh', hl: [2, 5],
-            text: `
-# Write the change as a versioned file, next to the code
+        text: 'Each change is a small numbered file, reviewed like code. Every database keeps a list of the files it has run.',
+        viz: MIGRATIONS,
+        code: {
+          title: 'Shell', lang: 'sh', hl: [2, 5],
+          text: `
+# Write the change as a numbered file, next to the code
 dotnet ef migrations add AddOrdersCustomerIndex
 
-# Apply every migration this database has not run yet
+# Apply every file this database has not run yet
 dotnet ef database update`,
-          },
-          {
-            title: 'Expected output', lang: 'sql',
-            text: `
-SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
-
--- MigrationId                              ProductVersion
--- 20260310091500_InitialCreate             8.0.11
--- 20261221140000_AddOrdersCustomerIndex    8.0.11`,
-          },
-        ],
-        notes: 'The migration name is the chapter 4 fix, on purpose: this is how that index travels in a code-first project. The first command writes a small file with the change and its reverse. It goes through a pull request like any other code. The second compares the files with the history table and runs what is missing. That table is how development, test and production each know where they stand. Database-first teams do the same with plain SQL files and another tool: every change is a reviewed, numbered file. Expected output until captured.',
+        },
+        notes: 'The third file is the chapter 4 fix, on purpose: this is how that index travels in a code-first project. Each row of the grid is one database, and each cell says whether that database has run that file. EF Core keeps this list in a table called __EFMigrationsHistory. Press 2 for the state after the release: only the missing file is run. The first shell command writes the file with the change and its reverse. It goes through a pull request like any other code. The second compares the files with the history table and runs what is missing. Database-first teams do the same with plain SQL files and another tool.',
       },
       {
         title: 'Migrations live with the schema’s owner',
-        text: 'One database, one owner.',
+        text: 'One database, one owner. The files sit wherever that owner works.',
         refs: ['BW-06'],
         table: {
           head: ['Place', 'Fits when', 'Cost'],
           rows: [
-            ['Inside the app’s own project', 'One service owns its database. One pull request carries code and schema.', 'App release and schema release are tied.'],
-            ['A separate project, same repository', 'Same owner, but a dedicated job applies the changes.', 'A little more structure.'],
-            ['A separate repository or database project', 'The database is shared by several apps, or owned by another team.', 'App and schema versions are coordinated by hand.'],
+            ['Inside the app’s own project', 'One service owns its database', 'App release and schema release are tied together'],
+            ['A separate project, same repository', 'Same owner, but a dedicated job applies the changes', 'A little more structure'],
+            ['A separate repository', 'Several apps share the database, or another team owns it', 'Someone coordinates app and schema versions by hand'],
           ],
         },
-        notes: 'Three places, each one step further from the app. The first is the default when a service owns its database. The third is where a shared or DBA-owned database ends up, and the price is coordination: someone must know which app version needs which schema version. The headline is the rule to keep: migrations live with whoever owns the schema. BW-06 returns to it with microservices: each service owns its own database.',
+        notes: 'Three places, each one step further from the app. The first is the default when a service owns its database: one pull request carries code and schema. The third is where a shared or DBA-owned database ends up, and the price is coordination: someone must know which app version needs which schema version. BW-06 returns to this with microservices, where each service owns its own database.',
       },
       {
         title: 'Three reasons for a second DbContext',
         term: 'Multiple DbContexts',
         define: 'A DbContext is one model of one database. A second one is justified by a second database, by separate modules (bounded contexts), or by a read-only model pointed at a replica.',
-        text: 'The default is one. Real solutions often have two or three, and each extra one has a price.',
+        text: 'The default is one. Each extra one has a price.',
         table: {
           head: ['Reason', 'Example', 'What it costs'],
           rows: [
             ['A second database', 'Orders in one database, logins in another', 'Two connection strings, two sets of migrations'],
-            ['Separate modules in one app', 'Orders and Catalogue, each owning its own tables', 'No joins across them in one query; each module migrates on its own'],
-            ['Reads apart from writes', 'A read-only context, tracking off, pointed at a replica', 'Readers may see slightly old data'],
+            ['Separate modules in one app', 'Orders and Catalogue, each owning its tables', 'No joins across them in one query'],
+            ['Reads apart from writes', 'A read-only context pointed at a replica', 'Readers may see slightly old data'],
           ],
           note: 'For DevOps: each context has its own migrations, so the pipeline runs one migration step per context.',
         },
-        notes: 'Open a real solution and there are often two or three contexts; these are the usual reasons. Row three comes back in chapter 6: a read-only context pointed at a replica, with the write context on the primary, is how reads are scaled. The line under the table is the DevOps takeaway: count the contexts and you have counted the migration steps.',
+        notes: 'Open a real solution and there are often two or three contexts. These are the usual reasons. Row three comes back in chapter 6: a read-only context pointed at a replica, with the write context on the primary, is how reads are scaled. The line under the table is the DevOps takeaway: count the contexts and you have counted the migration steps.',
       },
       {
         title: 'Two contexts, two transactions',
         term: 'No shared transaction',
         define: 'Each SaveChanges is its own transaction. Two contexts do not commit together by default, so one can succeed while the other fails.',
         skip: true,
-        text: 'Save through both and one can succeed while the other fails. All-or-nothing holds inside one context only.',
+        text: 'Save through both, and one can succeed while the other fails. All-or-nothing holds inside one context only.',
         refs: ['BW-06'],
         code: {
           title: 'C#', lang: 'cs', hl: [2],
@@ -3196,73 +3472,74 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
 
 // The order exists. The stock was never reduced.`,
         },
-        notes: 'By default each SaveChanges is its own transaction on its own connection. If the second one fails, the first is already committed and nothing undoes it. Here the order is saved and the stock is never reduced: chapter 3 again, by another route. The cheap answer is to keep changes that must succeed together in one context. When that is not possible, BW-06 shows how messaging deals with it.',
-      },
-      {
-        title: 'Startup on a laptop, pipeline elsewhere',
-        term: 'Applying migrations',
-        define: 'Migrations can be applied by the app at startup, by a pipeline step, or by a one-off job. In production: once, before the new app version, by an account that may change the schema.',
-        text: 'In production the pipeline applies them: once, before the app, under its own account.',
-        refs: ['BW-02'],
-        table: {
-          head: ['Way', 'Good for', 'Risk'],
-          rows: [
-            ['The app applies them at startup', 'Local development, test environments', 'Instances race, the app needs schema rights, a failure becomes a restart loop'],
-            ['A pipeline step before the app is deployed', 'Production', 'Needs an approval gate for risky changes'],
-            ['A dedicated one-off job', 'Production with many services or long-running changes', 'One more thing to run'],
-          ],
-          hl: 1,
-        },
-        notes: 'Startup is fine with one instance and nothing to lose. In production, several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The one-off job is the same idea for long-running changes or many services. The next picture walks through the highlighted row.',
+        notes: 'By default each SaveChanges is its own transaction on its own connection. If the second one fails, the first is already committed and nothing undoes it. Here the order is saved and the stock is never reduced: the chapter 3 problem by another route. The cheap answer is to keep changes that must succeed together in one context. When that is not possible, BW-06 shows how messaging deals with it.',
       },
     ],
   },
   {
-    chapter: 5, title: 'The release pipeline',
-    createScene: diagram('A build producing a migration script and a new app version, both arriving at one production database that the old app version still uses'),
+    chapter: 5, title: 'The release',
     slides: [
       {
-        title: 'The build writes a SQL script',
+        title: 'Startup on a laptop, pipeline in production',
+        term: 'Applying migrations',
+        define: 'Migrations can be applied by the app at startup, by a pipeline step, or by a one-off job. In production: once, before the new app version, by an account that may change the schema.',
+        text: 'Three ways to run the files. In production the pipeline runs them, once, before the app.',
+        refs: ['BW-02'],
+        table: {
+          head: ['Way', 'Good for', 'Risk'],
+          rows: [
+            ['The app applies them at startup', 'A laptop, a test environment', 'Several instances race, and a failure becomes a restart loop'],
+            ['A pipeline step before the app is deployed', 'Production', 'Risky changes need an approval gate'],
+            ['A dedicated one-off job', 'Many services, or changes that run for a long time', 'One more thing to run'],
+          ],
+          hl: 1,
+        },
+        notes: 'Startup is fine with one instance and nothing to lose. In production several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The next four slides walk through it on a timeline.',
+      },
+      {
+        title: 'The build writes one SQL script',
         term: 'Idempotent script',
         define: 'A script that checks the history table before each migration, so running it twice has the same effect as running it once.',
-        text: 'Every migration the database might be missing, in one file that can be reviewed, and is safe to run twice.',
-        code: { lang: 'sh', text: `
-dotnet ef migrations script --idempotent \\
-    --output migrate.sql` },
-        state: { nodes: { build: build(), script: script({ cls: 'is-active', tag: 'safe to run twice', tagTone: 'accent' }) }, links: { make: { from: 'build', to: 'script', flow: true } } },
-        notes: 'Idempotent: running it twice does the same as running it once. Before each migration the script checks the history table and skips what is already there, so one file works for test, staging and production, and a rerun after a failure is safe. It is plain SQL, so a person can read it before it runs.',
+        text: 'One file holds every migration a database might be missing. Each block checks the history table first, so a second run changes nothing.',
+        code: [
+          { title: 'Build step', lang: 'sh', text: `
+dotnet ef migrations script --idempotent --output migrate.sql` },
+          {
+            title: 'migrate.sql, shortened', lang: 'sql', hl: [1, 2, 3, 4],
+            text: `
+IF NOT EXISTS (
+    SELECT * FROM [__EFMigrationsHistory]
+    WHERE [MigrationId] = N'20261221140000_AddOrdersCustomerIndex'
+)
+BEGIN
+    CREATE INDEX [IX_Orders_CustomerId] ON [Orders] ([CustomerId]);
+END;`,
+          },
+        ],
+        notes: 'Idempotent: running it twice does the same as running it once. The highlighted lines are the check. Before each migration the script looks in the history table and skips what is already there, so one file works for test, staging and production, and a rerun after a failure is safe. It is plain SQL, so a person can read it before it runs. The real file has one such block per migration, and a second block that adds the row to the history table.',
       },
       {
-        title: 'It runs once, under its own account',
+        title: 'The schema changes first, under its own account',
         term: 'Least privilege',
         define: 'Each account gets only the rights it needs. The migration account may change the schema. The account the app runs under may only read and write rows.',
-        text: 'One pipeline step changes the schema, while version 1 keeps serving. The app’s own login has no right to alter tables.',
-        state: {
-          nodes: { build: build(), script: script({ cls: 'is-active', tag: 'its own account', tagTone: 'accent' }), database: database(), appOld: appOld() },
-          links: { make: { from: 'build', to: 'script' }, apply: { from: 'script', to: 'database', flow: true }, ...oldServes },
-        },
-        notes: 'Once: one step, in one place, not every app instance at startup. Its own account: the migration login may change the schema; the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Point at the box on the right: version 1 is serving traffic while the schema changes under it.',
+        text: 'One pipeline step runs the script while version 1 keeps serving customers.',
+        viz: release(0),
+        notes: 'Read the picture left to right: time. The top lane is the database, the middle lane is the app version that is live. At the dashed line the script runs: once, in one place, and never from every app instance at startup. Its own account: the migration login may change tables, and the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Version 1 is serving traffic the whole time, while the schema changes under it.',
       },
       {
-        title: 'Only then is the new app deployed',
-        text: 'Schema first, app second. If the script fails, the release stops there and version 1 carries on.',
-        state: {
-          nodes: { build: build(), script: script({ tag: 'ran first' }), database: database(), appOld: appOld(), appNew: appNew({ cls: 'is-active', tag: 'deployed last', tagTone: 'accent' }) },
-          links: { make: { from: 'build', to: 'script' }, apply: { from: 'script', to: 'database' }, ...oldServes, ship: { from: 'build', to: 'appNew', flow: true }, newUse: { from: 'appNew', to: 'database', dashed: true } },
-        },
-        notes: 'The order is the point. New code may need the new column, so the column must exist before that code starts. And a failed script should stop the release while only the old version is running. An approval gate for risky changes sits just before the script.',
+        title: 'Then the new app is deployed',
+        text: 'Schema first, app second. New code may need the new index or column, so it must exist before that code starts.',
+        viz: release(1),
+        notes: 'The order is the point. Version 2 appears on the bottom lane only after the database lane has changed. A failed script stops the release while only the old version is running, which is the safest moment to fail. An approval gate for risky changes sits just before the script.',
       },
       {
-        title: 'Old and new share one database',
+        title: 'For a while, old and new share one database',
         term: 'Backward-compatible schema',
         define: 'During a blue-green or canary release two app versions share one database, so every schema change must keep the previous version working.',
-        text: 'Blue-green and canary keep version 1 serving while version 2 takes over. Both read and write the same tables.',
+        text: 'Blue-green and canary releases keep version 1 serving while version 2 takes over. Both read and write the same tables.',
         refs: ['BW-02'],
-        state: {
-          nodes: { script: script(), database: database({ cls: 'is-active', tag: 'serves old and new', tagTone: 'accent' }), appOld: appOld(), appNew: appNew() },
-          links: { apply: { from: 'script', to: 'database' }, ...oldServes, newUse: { from: 'appNew', to: 'database', flow: true } },
-        },
-        notes: 'BW-02 showed blue-green and canary releases: for minutes or hours two versions are live, and both use this one database on the new schema. If version 2 turns out to be faulty, rolling back means version 1 alone again, still on the new schema. So every migration must leave the previous version working. That rule gets a name in two slides: add first, remove later.',
+        viz: release(2),
+        notes: 'BW-02 showed blue-green and canary releases. The bracket under the lanes is that period: for minutes or hours two versions are live, and both use this one database on the new schema. If version 2 turns out to be faulty, rolling back means version 1 alone again, still on the new schema. So every migration must leave the previous version working. That rule gets a name in two slides: add first, remove later.',
       },
     ],
   },
@@ -3274,32 +3551,17 @@ dotnet ef migrations script --idempotent \\
         term: 'Roll back or roll forward',
         define: 'Rolling back the app is safe. Rolling back a schema is risky: a column that is brought back comes back empty. A bad migration is usually corrected by a new one, which is rolling forward.',
         text: 'Roll back the app. Roll the database forward.',
-        table: {
-          head: ['What happened', 'What to do'],
-          rows: [
-            ['The migration failed half way', 'It rolls back by itself. Fix it and run it again.'],
-            ['The migration worked, the new app is faulty', 'Roll back the app only. The old version must still run on the new schema.'],
-            ['The migration itself was wrong', 'Roll forward: ship a new migration that corrects it.'],
-            ['Data was destroyed', 'Restore to a point in time. Last resort: everything written since is lost.'],
-          ],
-        },
-        notes: 'Top to bottom, they get worse. One: on SQL Server each migration runs inside a transaction, so a failure leaves the schema as it was, and the idempotent script makes the rerun safe. Two is the common case and the reason for the next slide. Three: every migration has a reverse, called Down. Running it is possible but dangerous, because a column it brings back comes back empty. Four: point-in-time restore is in chapter 8. Everything written since that moment is lost, so it is the last resort. DevOps: ask which of the four your rollback plan covers.',
+        viz: FAILURES,
+        notes: 'The same timeline, four failures. Press 1 to 4, or click the buttons. They get worse from left to right. One: on SQL Server each migration runs inside a transaction, so a failure leaves the schema as it was, and the idempotent script makes the rerun safe. Two is the common case and the reason for the next slide: version 1 has to keep working on the new schema. Three: every migration has a reverse, called Down. Running it is possible but dangerous, because a column it brings back comes back empty. So the fix is a new migration, number 004. Four: point-in-time restore is in chapter 8. Everything written since that moment is lost, so it is the last resort. DevOps: ask which of the four your rollback plan covers.',
       },
       {
         title: 'Add first, remove later',
         term: 'Expand and contract',
         define: 'Also called parallel change. Add the new shape first (expand), move code and data across, and remove the old shape only when no running version uses it (contract).',
-        text: 'A migration must never break the version already running. So replacing a column takes three releases, not one.',
+        text: 'A migration must never break the version already running. Replacing a column therefore takes three releases.',
         refs: ['BW-02'],
-        table: {
-          head: ['Release', 'What changes', 'Why nothing breaks'],
-          rows: [
-            ['1. Add', 'The new column is added as optional', 'Old code never mentions it'],
-            ['2. Move', 'Data is copied across; the code switches to the new column', 'The old column is still there for a rollback'],
-            ['3. Remove', 'The old column is dropped', 'No running version reads it any more'],
-          ],
-        },
-        notes: 'Also called expand and contract. The last picture is the reason: old and new code share the database, and a rollback brings the old code back. Each release on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases.',
+        viz: RENAME,
+        notes: 'The example replaces the column Phone with Mobile. The first view is the tempting one: rename it in one release. The version still running asks for Phone and breaks, and so does a rollback. Press 2 for the three releases. Each one on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases.',
       },
       {
         title: 'Dangerous when done in one step',
@@ -3347,13 +3609,13 @@ orders = session.scalars(
     .order_by(Order.order_date.desc()).limit(20)).all()`,
           },
         ],
-        notes: 'The same question three times: newest 20 orders for customer 42. Do not read the code aloud. Prisma keeps its schema in one file and has its own migrate command; SQLAlchemy uses a companion tool, Alembic. The decisions of this chapter are the same in every stack, so the questions you ask a .NET team work for a Node.js or Python team too. If the next slide is skipped, say its one rule here: hand-written SQL always takes its values as parameters.',
+        notes: 'The same question three times: newest 20 orders for customer 42. Do not read the code aloud. Prisma keeps its schema in one file and has its own migrate command. SQLAlchemy uses a companion tool, Alembic. The decisions of this chapter are the same in every stack, so the questions you ask a .NET team work for a Node.js or Python team too. If the next slide is skipped, say its one rule here: hand-written SQL always takes its values as parameters.',
       },
       {
         title: 'When EF Core is the wrong tool',
         term: 'Raw SQL and SQL injection',
         define: 'Hand-written SQL must pass values as parameters. Building SQL by joining strings lets user input become part of the command: that is SQL injection.',
-        text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Always parameters, never string concatenation.',
+        text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Values always travel as parameters.',
         refs: ['BW-03', 'BW-04'],
         skip: true,
         code: {
@@ -3370,11 +3632,11 @@ const string sql = """
 var orders = await connection.QueryAsync<OrderRow>(
     sql, new { customerId });    // a parameter, never "..." + id`,
         },
-        notes: 'Skip if late. BW-04’s simple CQRS: commands go through EF Core, and reads that need hand-written SQL go through Dapper, a thin library that runs SQL and fills objects. One rule, on the highlighted lines: values travel as parameters. Never build SQL by joining strings with user input; that is SQL injection, from the security part of BW-03. EF Core does this for you. With raw SQL it is your job.',
+        notes: 'Skip if late. BW-04’s simple CQRS: commands go through EF Core, and reads that need hand-written SQL go through Dapper, a thin library that runs SQL and fills objects. One rule, on the highlighted lines: values travel as parameters. Building SQL by joining strings with user input is SQL injection, from the security part of BW-03. EF Core does this for you. With raw SQL it is your job.',
       },
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
-        know: 'How code maps to tables, who owns the schema, how a change is released and rolled back.',
+        know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
         notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:46.',
       },
     ],
@@ -3384,57 +3646,149 @@ return { ch5 };
 })();
 __m["js/deck/ch6.js"] = (() => {
 // Chapter 6. When data outgrows one server (10 minutes, 1B rows).
+//
+// Four pictures: a staircase of the five steps, the Orders table as one drawer
+// per month, a timeline of a primary and its replica, and three shards drawn
+// as columns that fill with rows.
 
-const { CASE, fmt, diagram } = __m["js/deck/case.js"];
+const { CASE, fmt } = __m["js/deck/case.js"];
 
-// One arrow. 'off' draws it dashed (a path not in use), false leaves it still,
-// anything else is its flow.
-const wire = (from, to, flow = true) => ({ from, to, flow: flow === 'off' ? false : flow, dashed: flow === 'off' });
+const c = (s) => `<code>${s}</code>`;
+const seg = (from, to, text, tone) => ({ from, to, text, tone });
 
-// ---------- Picture 1: one database growing ----------
-// The app stands at the top, the primary below it on the left, the first
-// replica on the right, and the log runs between those two. The second replica
-// arrives last, at the bottom. It never carries a tag: the app stands directly
-// up-screen of it.
-const app = (o = {}) => ({ x: -1.25, y: -1.25, title: 'App', sub: 'Orders API', tone: 'a', ...o });
-const primary = (o = {}) => ({ x: -1.25, y: 1.25, title: 'Primary', sub: 'SQL Server', tone: 'd', ...o });
-const replica1 = (o = {}) => ({ x: 1.25, y: -1.25, title: 'Replica 1', sub: 'read-only copy', tone: 'b', ...o });
-const replica2 = (o = {}) => ({ x: 1.25, y: 1.25, title: 'Replica 2', sub: 'read-only copy', tone: 'b', ...o });
-const writes = (flow) => ({ writes: wire('app', 'primary', flow) });
-const reads = (flow) => ({ reads: wire('app', 'replica1', flow) });
-const log1 = (flow) => ({ log1: wire('primary', 'replica1', flow) });
-const log2 = { log2: wire('primary', 'replica2') };
+// ---------- The five steps, as a staircase ----------
+// Each column is as tall as what the step adds to run and pay for.
+const STEPS = [
+  { label: '1. Fix queries', sub: 'and indexes', h: 14, say: 'No new hardware. Act 1 did this, and it is always the first step.' },
+  { label: '2. Bigger server', h: 32, say: 'More memory and CPU. It buys time, and it has a ceiling.' },
+  { label: '3. Partition', sub: 'and archive', h: 50, say: 'Less data in the way of each query. Still one server.' },
+  { label: '4. Read replicas', h: 74, say: 'Copies that take the reads. More machines to run.' },
+  { label: '5. Shard', h: 100, say: 'Several databases, each with part of the rows. It adds write capacity and is the hardest step to undo.' },
+];
+const STAIRS = {
+  kind: 'columns', title: 'What each step adds to run and pay for', note: 'The heights show the order of cost only.',
+  label: 'Five steps drawn as a staircase. Each is taller than the one before because it adds more to run and pay for.',
+  views: STEPS.map((step, i) => ({
+    label: `Step ${i + 1}`,
+    cols: STEPS.map((s, j) => ({ label: s.label, sub: s.sub, h: s.h, tone: j === i ? 'accent' : j > i ? 'dim' : '' })),
+    say: step.say,
+  })),
+};
 
-// ---------- Picture 2: sharding ----------
-// App, router and shard B stand on one line, shards A and C on either side.
-// Only the router and shard A carry tags: B and C each have a box up-screen.
-const client = (o = {}) => ({ x: -2.5, y: 0, title: 'App', sub: 'Orders API', tone: 'a', ...o });
-const router = (o = {}) => ({ x: 0, y: 0, title: 'Router', sub: 'picks a shard', tone: 'c', ...o });
-const shardA = (o = {}) => ({ x: 0, y: -2.5, title: 'Shard A', sub: 'customers A to H', tone: 'd', ...o });
-const shardB = (o = {}) => ({ x: 2.5, y: 0, title: 'Shard B', sub: 'customers I to P', tone: 'd', ...o });
-const shardC = (o = {}) => ({ x: 0, y: 2.5, title: 'Shard C', sub: 'customers Q to Z', tone: 'd', ...o });
-const routes = (a, b, c) => ({ ask: wire('client', 'router'), toA: wire('router', 'shardA', a), toB: wire('router', 'shardB', b), toC: wire('router', 'shardC', c) });
+// ---------- One table, one drawer per month ----------
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const drawers = (toneOf) => [0, 6].map((from) => MONTHS.slice(from, from + 6).map((m) => ({ t: m, sub: '2026', tone: toneOf(m) })));
+const DRAWERS = {
+  kind: 'cells', text: true, title: 'Orders, one piece per month (twelve of them shown)',
+  label: 'The Orders table as twelve drawers, one per month. Without a date filter all are read; with one, only March; and January can be removed whole.',
+  views: [
+    { label: 'No date filter', rows: drawers(() => 'soft'), say: 'Without a date in the WHERE clause, every month is read.' },
+    {
+      label: 'March only', rows: drawers((m) => (m === 'Mar' ? 'hit' : 'out')),
+      say: 'A filter on the order date opens one drawer. The other eleven stay shut.',
+      note: `${c("WHERE OrderDate >= '2026-03-01' AND OrderDate < '2026-04-01'")}`,
+    },
+    {
+      label: 'Remove January', rows: drawers((m) => (m === 'Jan' ? 'gone' : '')),
+      say: 'A whole month is archived or dropped as one piece, in an instant.',
+      note: 'Deleting the same rows one by one is a long job that holds locks.',
+    },
+  ],
+};
+
+// ---------- A primary and its replica, over time ----------
+const EARLIER_LATER = [{ at: 6, text: 'earlier' }, { at: 94, text: 'later' }];
+const replica = (at) => ({
+  kind: 'lanes', at, ticks: EARLIER_LATER,
+  label: 'A primary database and its replica over time. The replica shows each change a moment later, which is the lag, and it can take over when the primary fails.',
+  views: [
+    {
+      label: '1. Copy',
+      lanes: [
+        { label: 'Primary', sub: 'takes every write', dots: [14, 38, 62, 86].map((x, i) => ({ at: x, text: `order ${i + 1}` })) },
+        { label: 'Replica', sub: 'read-only copy', dots: [21, 45, 69, 93].map((x, i) => ({ at: x, text: `order ${i + 1}`, tone: 'soft' })) },
+      ],
+      say: 'The replica replays the primary’s transaction log a moment later. Lists and reports read from it.',
+    },
+    {
+      label: '2. Lag',
+      lanes: [
+        { label: 'Primary', segs: [seg(0, 38, 'old address', 'dim'), seg(38, 100, 'new address', 'accent')] },
+        { label: 'Replica', segs: [seg(0, 60, 'old address', 'dim'), seg(60, 100, 'new address')] },
+        { label: 'The next page', sub: 'reads the replica', dots: [{ at: 49, text: 'shows the old address', tone: 'bad' }] },
+      ],
+      marks: [{ at: 38, text: 'user saves' }],
+      spans: [{ from: 38, to: 60, text: 'lag' }],
+      say: 'A page that loads straight after a save can show the old value.',
+      note: 'The gap is drawn wide so that it can be seen.',
+    },
+    {
+      label: '3. Failover',
+      lanes: [
+        { label: 'Primary', segs: [seg(0, 60, 'taking writes'), seg(60, 100, 'down', 'dim')] },
+        { label: 'Replica', segs: [seg(0, 66, 'copying, slightly behind'), seg(66, 100, 'promoted: takes the writes', 'accent')] },
+      ],
+      marks: [{ at: 60, text: 'primary fails' }],
+      spans: [{ from: 52, to: 60, text: 'not copied yet: lost', side: 'left' }],
+      say: 'A replica is promoted and the app follows it. Writes it had not copied yet are lost.',
+      note: 'Copying that waits for the replica loses nothing, and slows every write.',
+    },
+  ],
+});
+
+const CAPACITY = {
+  kind: 'bars', max: 5,
+  label: 'With one, two or four replicas, the number of servers that can answer a read grows. The number that can accept a write stays at one.',
+  say: 'Each replica adds read capacity. Every write still goes through the one primary.',
+  views: [1, 2, 4].map((n) => ({
+    label: n === 1 ? '1 replica' : `${n} replicas`,
+    rows: [
+      { label: 'Servers that answer reads', value: n + 1 },
+      { label: 'Servers that accept writes', value: 1, tone: 'accent' },
+    ],
+  })),
+};
+
+// ---------- Three shards, as columns that fill with rows ----------
+const shardCols = (a, b, cc) => [
+  { label: 'Shard A', sub: 'customers A to H', ...a },
+  { label: 'Shard B', sub: 'customers I to P', ...b },
+  { label: 'Shard C', sub: 'customers Q to Z', ...cc },
+];
+const shards = (at) => ({
+  kind: 'columns', at, title: 'Rows held by each shard',
+  label: 'Three shard databases as columns. One customer lives on one shard; a question about all customers asks every shard; one very large customer fills one shard far more than the others.',
+  views: [
+    {
+      label: '1. One customer',
+      cols: shardCols({ h: 56 }, { h: 52, tone: 'accent', top: 'Nadia’s orders are here' }, { h: 54 }),
+      say: 'One customer’s request goes to one shard, and each shard takes its own writes.',
+    },
+    {
+      label: '2. All customers',
+      cols: shardCols({ h: 56, tone: 'accent', top: 'asked' }, { h: 52, tone: 'accent', top: 'asked' }, { h: 54, tone: 'accent', top: 'asked' }),
+      say: 'Revenue per category, across all customers: every shard is asked and the answers are merged.',
+      note: 'No joins and no transactions across shards.',
+    },
+    {
+      label: '3. One big customer',
+      cols: shardCols({ h: 100, tone: 'accent', top: `${fmt(CASE.bigCustomer)} orders from one customer` }, { h: 40 }, { h: 44 }),
+      say: 'Splitting by customer spreads the rows unevenly. One shard takes most of the load.',
+    },
+  ],
+});
 
 const ch6 = [
   {
     chapter: 6, title: 'Scaling',
     slides: [
       {
-        title: 'Scale by climbing one rung at a time',
+        title: 'Five steps, cheapest first',
         term: 'Scaling up and scaling out',
         define: 'Vertical scaling (up): a bigger server. Horizontal scaling (out): more servers, as replicas or shards.',
-        text: 'Climb only when the rung below is exhausted. Each rung adds running cost.',
-        table: {
-          rows: [
-            ['1. Fix queries and indexes', 'No new hardware. Always the first rung.'],
-            ['2. Bigger server', 'More memory and CPU. Buys time, has a ceiling.'],
-            ['3. Archive and partition', 'Less data in the way. Still one server.'],
-            ['4. Read replicas', 'Copies that take the reads.'],
-            ['5. Shard', 'Several databases, each with part of the rows.'],
-          ],
-          hl: 0,
-        },
-        notes: 'The counter now reads one billion rows. Rung one was Act 1: it is done, and it was the cheapest. Rung two, a bigger server, is a real answer and often the right one: say so, then move on. Every rung above it adds machines, and each machine is one more thing to run and pay for. Optional chat prompt: which rung is your current system on? Database side only today: BW-06 covers caching, stateless services and scaling services.',
+        text: 'Take the next step only when the one below is used up. Each step adds something to run and pay for.',
+        viz: STAIRS,
+        notes: 'The counter now reads one billion rows. Press 1 to 5 to walk up the stairs, or click the buttons. Step one was Act 1: it is done, and it was the cheapest. Step two, a bigger server, is a real answer and often the right one: say so, then move on. Every step above it adds machines, and each machine is one more thing to run and pay for. The heights are drawn to show the order; they are not measured. Optional chat prompt: which step is your current system on? Database side only today: BW-06 covers caching, stateless services and scaling services.',
       },
     ],
   },
@@ -3445,12 +3799,9 @@ const ch6 = [
         title: 'Partition: one table, many drawers',
         term: 'Table partitioning',
         define: 'One table stored as several pieces, split by a key such as the month. A query that filters on the key touches only the matching pieces (partition elimination), and a whole piece can be archived or dropped at once.',
-        text: 'Split <code>Orders</code> by month. A query with a date filter opens one drawer.',
-        points: [
-          'An old drawer is archived or dropped in an instant.',
-          'Compare that with deleting a hundred million rows.',
-        ],
-        notes: 'To the application it is still one table. The date filter is what lets the database leave the other drawers shut, so the queries must carry one. Removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
+        text: `${c('Orders')} is split by month. To the application it is still one table.`,
+        viz: DRAWERS,
+        notes: 'Three views: press 1, 2, 3. First, a query with no date in it: the database has to open every drawer. Second, the same query with a date range: one drawer. The date filter is what lets the database leave the others shut, so the queries must carry one, written as a range the way chapter 4 showed. Third, removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
       },
       {
         title: 'Sixth suspect: nothing was archived',
@@ -3458,89 +3809,79 @@ const ch6 = [
         define: 'A retention rule says how long data stays in the live table. Archiving moves older rows elsewhere, so the live table stops growing.',
         text: 'Every order ever placed is still in the live table. The table can only grow.',
         board: { turned: 6, fresh: 1 },
-        notes: 'Motive, not culprit. Growth alone does not slow a well-indexed query, but it is what made every other suspect visible: the scan, the 51 statements, the deep pages. If someone asks about the archive job from chapter 3: it only marks old orders, it never moves them out. All six cards are now turned. The case is closed in chapter 8.',
+        notes: `The verdict is motive. Growth alone does not slow a well-indexed query, but it is what made every other suspect visible: the scan, the ${CASE.statements} statements, the deep pages. If someone asks about the archive job from chapter 3: it only marks old orders, it never moves them out. All six cards are now turned. The case is closed in chapter 8.`,
       },
     ],
   },
   {
     chapter: 6, title: 'Replication',
-    createScene: diagram('An app writing to one primary database and reading from replicas that copy it'),
     slides: [
       {
-        title: 'Partitioned, and still one server',
-        text: 'Every read and every write still lands on one machine: the primary. The next rung adds machines.',
-        state: { nodes: { app: app(), primary: primary({ cls: 'is-active', tag: 'split by month', tagTone: 'accent' }) }, links: { ...writes() } },
-        notes: 'Partitioning made the table manageable. It added no capacity. Every write goes to one database, and that database is called the primary. Rungs four and five are about adding machines beside it.',
-      },
-      {
-        title: 'Job one: a replica takes the reads',
+        title: 'A replica is a copy that takes the reads',
         term: 'Read replica',
         define: 'A copy of the database kept up to date by replaying the transaction log of the primary. It serves reads only.',
-        text: 'A replica is a copy that replays the primary’s transaction log. Lists and reports read from it.',
+        text: 'Partitioned or not, every read and write still lands on one machine: the primary. A replica is a second machine holding a copy.',
         refs: ['BW-04'],
-        state: { nodes: { app: app(), primary: primary({ tag: 'writes' }), replica1: replica1({ cls: 'is-active', tag: 'reads', tagTone: 'accent' }) }, links: { ...writes(), ...reads(), ...log1() } },
-        notes: 'The log is the one from the ACID slide in chapter 3: the primary writes every change there first, and the replica replays it. The app gets a second, read-only connection string, often through the read-only DbContext from chapter 5. This is the BW-04 split again: commands to the primary, queries to a replica.',
-      },
-      {
-        title: 'Job two: a replica takes over',
-        term: 'Failover: high availability',
-        define: 'Failover: when the primary fails, a replica is promoted to take its place. Keeping a database available this way is called high availability.',
-        text: 'If the primary dies, a replica is promoted. Azure SQL does this for us. On SQL Server it is an availability group.',
-        state: { nodes: { app: app(), primary: primary({ cls: 'is-out', tag: 'down' }), replica1: replica1({ cls: 'is-active', tag: 'promoted', tagTone: 'accent' }) }, links: { ...writes('off'), ...reads(), ...log1('off') } },
-        notes: 'The second job has nothing to do with speed. A replica that is already running and nearly up to date takes over, and the app’s traffic follows it. On Azure SQL the platform does the promotion. On SQL Server we set it up ourselves as an availability group. Chapter 8 comes back to this: a replica is not a backup.',
+        viz: replica(0),
+        notes: 'Partitioning made the table manageable and added no capacity. The database that takes the writes is called the primary. Read the picture left to right: each order appears on the primary, and a moment later on the replica. The log is the one from the ACID slide in chapter 3: the primary writes every change there first, and the replica replays it. The app gets a second, read-only connection string, often through the read-only DbContext from chapter 5. This is the BW-04 split again: commands to the primary, queries to a replica.',
       },
       {
         title: 'The catch is lag',
         term: 'Lag: eventual consistency',
         define: 'A replica runs slightly behind the primary: replication lag. Asynchronous replication is fast but can lose the last seconds in a failover. Synchronous replication loses nothing and slows every write. Reads that may be slightly old are called eventually consistent.',
-        text: 'A user saves, the next page reads the replica, and the old value appears.',
+        text: 'A user saves a new address. The next page reads the replica, and the old address appears.',
         points: [
           'Read your own writes from the primary.',
-          'Update the UI from the response, not a re-fetch.',
-          'A failover can lose the same few seconds.',
+          'Update the screen from the save response, without fetching again.',
         ],
-        caveat: 'The 2 seconds is an illustration, not a measurement.',
-        state: { nodes: { app: app(), primary: primary({ tag: 'new value' }), replica1: replica1({ cls: 'is-active', tag: '2 s behind', tagTone: 'accent' }) }, links: { ...writes(), ...reads('back'), ...log1() } },
-        notes: 'The picture is back to normal running. That bug report arrives at the frontend team, so the two remedies on screen are for them. The same lag decides what a failover loses. A replica that confirms each write before the user sees "saved" loses nothing, but slows every write. One that catches up afterwards is fast, but can lose the last few seconds. The 2 seconds on screen is an illustration, not a measurement.',
+        viz: replica(1),
+        notes: 'That bug report arrives at the frontend team, so the two remedies on screen are for them. Follow the dashed line: the user saves, the primary has the new address at once, the replica gets it a moment later. A page that loads in between reads the replica and shows the old one. Nothing is broken. It is the price of reading from a copy, and it has a name: eventual consistency.',
+      },
+      {
+        title: 'A replica can take over',
+        term: 'Failover: high availability',
+        define: 'Failover: when the primary fails, a replica is promoted to take its place. Keeping a database available this way is called high availability.',
+        text: 'If the primary dies, a replica is promoted. Azure SQL does this for us. On SQL Server it is set up as an availability group.',
+        viz: replica(2),
+        notes: 'The second job has nothing to do with speed. A replica that is already running and nearly up to date takes over, and the app’s traffic follows it. The bracket shows what the lag costs here: writes the replica had not copied yet are gone. A replica that confirms each write before the user sees "saved" loses nothing, but slows every write. One that catches up afterwards is fast, and can lose the last few seconds. On Azure SQL the platform does the promotion. On SQL Server we set it up ourselves as an availability group. Chapter 8 comes back to this: a replica is not a backup.',
       },
       {
         title: 'There is no write replica',
         term: 'Single primary',
         define: 'In primary-replica replication only the primary accepts writes. Replicas add read capacity and availability, never write capacity.',
-        text: 'More replicas add read capacity, never write capacity. Every write still goes through the one primary.',
-        state: { nodes: { app: app(), primary: primary({ cls: 'is-active', tag: 'every write', tagTone: 'accent' }), replica1: replica1({ tag: 'reads only' }), replica2: replica2() }, links: { ...writes('rush'), ...reads(), ...log1(), ...log2 } },
-        notes: 'A second replica arrives. It is one more copy and one more place to read from. The writes still queue at one door. When writes are the limit, replicas do not help: that needs the last rung.',
+        text: 'More replicas, more places to read from. The writes still queue at one door.',
+        viz: CAPACITY,
+        notes: 'Press 1, 2, 3: one, two, four replicas. The top bar grows, the bottom bar never moves. When writes are the limit, replicas do not help, and that needs the last step.',
       },
     ],
   },
   {
     chapter: 6, title: 'Sharding',
-    createScene: diagram('An app asking a router, which sends each request to one of three shard databases'),
     slides: [
       {
         title: 'Shard: split the rows by a key',
         term: 'Sharding',
         define: 'Also called horizontal partitioning across servers. The rows are split over several independent databases by a shard key. This is the step that adds write capacity.',
-        text: 'Several databases, each holding some customers’ rows. One customer’s request goes to one shard.',
-        state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'key: customer', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(false, true, false) },
-        notes: 'Each database is smaller, and writes spread out: this is the rung that adds write capacity, which replicas could not. The key is, for example, the customer or the tenant. Two public examples: Notion split PostgreSQL by workspace (its 2021 engineering post, checked), and Instagram split it by user (its 2012 post; the page did not load when checked, so say it as "as they described it").',
+        text: 'Several databases, each holding some customers’ rows. A router in front sends each request to the right one.',
+        viz: shards(0),
+        notes: 'Each column is a separate database, and its height is the rows it holds. Each one is smaller, and writes spread out: this is the step that adds write capacity, which replicas could not. The key here is the customer; a tenant is another common choice. A public example: Notion split PostgreSQL by workspace, as described in its 2021 engineering post.',
       },
       {
         title: 'Some questions must ask every shard',
         term: 'Cross-shard query',
         define: 'A query that is not limited to one shard key goes to every shard and the results are merged (scatter and gather). There are no joins and no transactions across shards.',
-        text: 'A question across all customers goes to each shard and is merged. No joins and no transactions across shards.',
-        state: { nodes: { client: client(), router: router({ cls: 'is-active', tag: 'asks every shard', tagTone: 'accent' }), shardA: shardA(), shardB: shardB(), shardC: shardC() }, links: routes(true, true, true) },
-        notes: 'A question about one customer is as fast as before. A question across customers, such as revenue per category, waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
+        text: 'A question about one customer is as fast as before. A question across all customers goes to each shard.',
+        viz: shards(1),
+        notes: 'Revenue per category waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
       },
       {
         title: 'One big customer makes a shard hot',
         term: 'Shard key and hot shard',
         define: 'The shard key decides where each row lives. Uneven values put most of the load on one shard: a hot shard. Changing the key later means moving the data.',
-        text: `The customer with ${fmt(CASE.bigCustomer)} orders lands on one shard. Moving data between shards later is painful, so the key is the least reversible decision.`,
+        text: 'Moving data between shards later is painful, so the key is the least reversible decision in this chapter.',
         aside: 'A shard key is like a house’s foundation: easy to choose, very hard to change once people live upstairs.',
-        state: { nodes: { client: client(), router: router({ tag: 'by customer' }), shardA: shardA({ cls: 'is-active', tag: `${fmt(CASE.bigCustomer)} orders`, tagTone: 'accent' }), shardB: shardB(), shardC: shardC() }, links: routes('rush', true, true) },
-        notes: 'The clue from chapter 1 comes back: one customer holds 180,000 orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the top rung. The joke is optional.',
+        viz: shards(2),
+        notes: `The clue from chapter 1 comes back: one customer holds ${fmt(CASE.bigCustomer)} orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the last step. The joke is optional.`,
       },
     ],
   },
@@ -3554,18 +3895,18 @@ const ch6 = [
         skip: true,
         text: 'MongoDB and Cassandra spread data across machines by a key, as a built-in feature.',
         points: [
-          'Cassandra: every node accepts writes. No single primary to lose.',
+          'Cassandra: every node accepts writes, so there is no single primary to lose.',
           'The price: two nodes can briefly disagree.',
           'Caching, queues and scaling services: BW-06.',
         ],
         refs: ['BW-06'],
-        notes: 'These are main reasons to choose them, and that leads into chapter 7. Cassandra has no primary at all: any node takes a write and passes it on, so for a moment two nodes can give different answers. Today was the database side of scaling. BW-06 picks up the rest: caching, queues and scaling the services.',
+        notes: 'This is one of the main reasons to choose them, and it leads into chapter 7. Cassandra has no primary at all: any node takes a write and passes it on, so for a moment two nodes can give different answers. Today was the database side of scaling. BW-06 picks up the rest: caching, queues and scaling the services.',
       },
       {
-        kind: 'checkpoint', title: 'Every rung has a price',
-        know: 'The ladder: partition, replicate, shard, and what each rung costs.',
+        kind: 'checkpoint', title: 'Every step has a price',
+        know: 'The steps: partition, replicate, shard, and what each one costs.',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which rung each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:56.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:56.',
       },
     ],
   },
@@ -3574,86 +3915,212 @@ return { ch6 };
 })();
 __m["js/deck/ch7.js"] = (() => {
 // Chapter 7. How search works, and choosing the right database (18 minutes).
+//
+// Search is shown on the data itself: a sorted list, a list of words, a map of
+// meanings. The choice of a database starts from seven things the Orders shop
+// has to do, and each of the six stores is shown with a sample of its data.
 
-const { diagram } = __m["js/deck/case.js"];
+const c = (s) => `<code>${s}</code>`;
 
-// One arrow. 'off' draws it dashed (a path not in use), false leaves it still,
-// anything else is its flow.
-const wire = (from, to, flow = true) => ({ from, to, flow: flow === 'off' ? false : flow, dashed: flow === 'off' });
+// ---------- The sorted index on product names ----------
+const NAMES = [
+  ['Bluetooth speaker', 3], ['Insulated flask', 9], ['Keyboard, wireless', 4], ['Thermal mug', 7],
+  ['Travel kettle', 8], ['USB-C cable', 6], ['Wireless charger', 5], ['Wireless mouse', 2],
+];
+const names = (toneOf) => NAMES.map(([name, id]) => [{ t: name, tone: toneOf(name) }, { t: id, tone: toneOf(name) }]);
+const SORTED = {
+  kind: 'cells', text: true, head: ['Name, in sorted order', 'Product row'],
+  label: 'An index on product names, in alphabetical order. Equals finds one entry, starts-with finds neighbours, and contains has to read every entry.',
+  views: [
+    {
+      label: `= 'Thermal mug'`,
+      rows: names((n) => (n === 'Thermal mug' ? 'hit' : 'out')),
+      say: 'Equals: one walk down the tree to one entry. A seek.',
+    },
+    {
+      label: `LIKE 'Wireless%'`,
+      rows: names((n) => (n.startsWith('Wireless') ? 'hit' : 'out')),
+      say: 'Starts with: the matches are neighbours. One seek, then read along.',
+    },
+    {
+      label: `LIKE '%wireless%'`,
+      rows: names((n) => (/wireless/i.test(n) ? 'hit' : 'soft')),
+      say: 'Contains: the word can be anywhere, so the order is no help. Every entry is read.',
+    },
+  ],
+};
 
-// ---------- Picture 1: four rungs of search ----------
-// The query stands on the left. Each store that answers it arrives one step
-// further up the screen: sorted index at the bottom, full-text on the right,
-// vector index at the top. A store that cannot answer is greyed out. The
-// sorted index loses its tag from rung three on: by then other boxes and the
-// second arrow stand up-screen of it.
-const query = (o = {}) => ({ x: -1.25, y: 1.25, title: 'Query', sub: 'the question', tone: 'a', ...o });
-const sorted = (o = {}) => ({ x: 1.25, y: 1.25, title: 'Sorted index', sub: 'values in order', tone: 'd', ...o });
-const fulltext = (o = {}) => ({ x: 1.25, y: -1.25, title: 'Full-text', sub: 'index of words', tone: 'b', ...o });
-const vector = (o = {}) => ({ x: -1.25, y: -1.25, title: 'Vector index', sub: 'lists of numbers', tone: 'c', ...o });
-const ask1 = (flow) => ({ ask1: wire('query', 'sorted', flow) });
-const ask2 = (flow) => ({ ask2: wire('query', 'fulltext', flow) });
-const ask3 = { ask3: wire('query', 'vector') };
+// ---------- The index of words ----------
+const WORDS = [
+  ['charger', ['Wireless charger']], ['keyboard', ['Keyboard, wireless']], ['mouse', ['Wireless mouse']],
+  ['mug', ['Thermal mug']], ['thermal', ['Thermal mug']],
+  ['wireless', ['Keyboard, wireless', 'Wireless charger', 'Wireless mouse']],
+];
+const words = (asked, hit) => WORDS.map(([w, list]) => (asked.includes(w)
+  ? [{ t: w, tone: 'soft' }, { chips: list.map((p) => ({ t: p, hit: hit(p) })) }]
+  : [{ t: w, tone: 'out' }, { chips: list.map((p) => ({ t: p })), tone: 'out' }]));
+const WORD_INDEX = {
+  kind: 'cells', text: true, head: ['Word', 'Products that contain it'],
+  label: 'An index from each word to the products that contain it. One word is one lookup; two words are two lookups and what both lists share.',
+  views: [
+    { label: 'wireless', rows: words(['wireless'], () => true), say: 'Look up the word and its products are there. No product row is read to find them.' },
+    { label: 'wireless mouse', rows: words(['wireless', 'mouse'], (p) => p === 'Wireless mouse'), say: 'Two words: fetch both lists and keep what is in both.' },
+  ],
+};
 
-// ---------- Picture 2: several stores, one source of truth ----------
-// The orders database in the middle feeds Redis and the search index below
-// it. The two optional stores arrive last, behind it, on dashed arrows. Once
-// they are there, only they and the orders database carry tags.
-const ordersDb = (o = {}) => ({ x: 0, y: 0, title: 'Orders DB', sub: 'SQL Server', tone: 'd', ...o });
-const redis = (o = {}) => ({ x: 2.5, y: 0, title: 'Redis', sub: 'cache, sessions', tone: 'a', ...o });
-const search = (o = {}) => ({ x: 0, y: 2.5, title: 'Search index', sub: 'product search', tone: 'b', ...o });
-const warehouse = (o = {}) => ({ x: -2.5, y: 0, title: 'Warehouse', sub: 'reports', tone: 'f', ...o });
-const vectors = (o = {}) => ({ x: 0, y: -2.5, title: 'Vector index', sub: 'nearest meanings', tone: 'c', ...o });
-const feeds = (flow) => ({ feedRedis: wire('ordersDb', 'redis', flow), feedSearch: wire('ordersDb', 'search', flow) });
-const optional = { feedWarehouse: wire('ordersDb', 'warehouse', 'off'), feedVectors: wire('ordersDb', 'vectors', 'off') };
+// ---------- A map of meanings ----------
+const PRODUCTS = [
+  { x: 22, y: 10, text: 'Thermal mug' }, { x: 33, y: 16, text: 'Insulated flask' }, { x: 14, y: 21, text: 'Travel kettle' },
+  { x: 74, y: 14, text: 'Bluetooth speaker', left: true }, { x: 82, y: 21, text: 'Wired headphones', left: true }, { x: 90, y: 9, text: 'Earbuds', left: true },
+  { x: 58, y: 39, text: 'Wireless charger' }, { x: 70, y: 45, text: 'Wireless mouse' }, { x: 80, y: 51, text: 'Keyboard, wireless', left: true }, { x: 60, y: 57, text: 'USB-C cable' },
+  { x: 24, y: 43, text: 'Rain jacket' }, { x: 33, y: 50, text: 'Hiking socks' }, { x: 13, y: 53, text: 'Umbrella' },
+];
+const MEANING = {
+  kind: 'plot', points: PRODUCTS, k: 3,
+  label: 'Products placed on a map so that similar meanings are close together. A question is placed on the same map and its three nearest products are the answer.',
+  note: 'Two numbers per product are drawn here. A real embedding has hundreds or thousands.',
+  views: [
+    { label: '“keep my coffee hot”', query: { x: 23, y: 15 }, say: 'Nearest: the mug, the flask and the kettle. None of them contains a word of the question.' },
+    { label: '“music at the beach”', query: { x: 80, y: 15 }, say: 'Nearest: the speaker, the headphones and the earbuds.' },
+    { label: '“stay dry on a hike”', query: { x: 23, y: 48 }, say: 'Nearest: the jacket, the socks and the umbrella.' },
+  ],
+};
 
-// One store, one slide: where it fits, why, where it is the wrong pick, one tip.
-const store = (fits, why, wrong, tip, note) => ({
-  rows: [['Fits', fits], ['Why', why], ['Wrong pick', wrong], ['Expert tip', tip]],
-  ...(note ? { note } : {}),
+// ---------- Seven things the shop must do, and the store for each ----------
+const need = (label, head, sub, why, first) => ({ label, head, sub, rows: [['Why this one', why], ['Try first', first]] });
+const NEEDS = {
+  kind: 'card', list: true,
+  label: 'Seven things the Orders shop has to do. Each one names the kind of database that fits, why, and what to try first in the database already there.',
+  views: [
+    need('Take an order and its payment', 'Relational database', 'SQL Server, Azure SQL, PostgreSQL',
+      'The order, the payment and the stock change together or not at all. That is a transaction.',
+      'Nothing. This is the database the system starts with.'),
+    need('Serve the same product page again and again', 'In-memory cache', 'Redis',
+      'The answer is kept in memory and fetched by one key, in under a millisecond.',
+      'An index and a lighter query. A cache only hides a slow query.'),
+    need('Search products, typos included, best match first', 'Search engine', 'Elasticsearch, OpenSearch',
+      'An index from each word to its products, with ranking, typo tolerance and word stems.',
+      'The full-text index built into SQL Server or PostgreSQL.'),
+    need('Store a mug and a jacket, each with its own fields', 'Document database', 'MongoDB',
+      'One document holds the whole product, whatever fields it has.',
+      'A JSON column in the relational database.'),
+    need('Record every position of every delivery van', 'Wide-column database', 'Cassandra',
+      'Writes never stop and are spread over many machines. Reads go by one key, in time order.',
+      'A partitioned table, for as long as one server can take the writes.'),
+    need('Find “something to keep my coffee hot”', 'Vector search', 'pgvector, Azure SQL, Pinecone',
+      'It finds the products nearest in meaning to the question.',
+      'Vectors in the database already there, up to a few million of them.'),
+    need('Revenue by category by month, three years back', 'Column store', 'Columnstore index, data warehouse',
+      'It reads only the columns the report needs, across millions of rows.',
+      'A read replica, then a columnstore index inside the same SQL Server.'),
+  ],
+};
+
+// ---------- How many stores a system really runs ----------
+const GROWTH = {
+  kind: 'columns', title: 'What a system runs as it grows',
+  label: 'Five stages of a system, each a stack of the databases it runs. The first stage is one relational database; each later stage adds one more store.',
+  cols: [
+    { label: 'Most business systems', top: 'the large majority', stack: ['Relational'], tone: 'accent' },
+    { label: 'Busy web app', top: 'very common', stack: ['Relational', 'Redis'] },
+    { label: 'Search matters to the product', top: 'shops, content sites', stack: ['Relational', 'Redis', 'Search engine'] },
+    { label: 'Reports slow the live system', top: 'once data is large', stack: ['Relational', 'Redis', 'Search engine', 'Replica or warehouse'] },
+    { label: 'One special workload', top: 'only if it exists', stack: ['Relational', 'Redis', 'Search engine', 'Replica or warehouse', 'Document, wide-column or vector'] },
+  ],
+  say: 'Each stage adds one store, for one reason.',
+  note: 'Stack Overflow, one of the busiest developer sites, has served from three: SQL Server, Redis and Elasticsearch.',
+};
+
+// ---------- Six stores: a sample of the data, then three facts ----------
+const tab = (label) => ({ group: 'stores', label });
+const facts = (fits, wrong, tip, note) => ({ rows: [['Fits', fits], ['Wrong pick', wrong], ['Tip', tip]], ...(note ? { note } : {}) });
+
+// ---------- The same table, read by row and by column ----------
+const ORDERS_GRID = {
+  kind: 'cells',
+  label: 'The Orders table. Running the business reads one whole row. Analysis reads one column across every row.',
+  head: [c('OrderId'), c('CustomerId'), c('OrderDate'), c('Category'), c('Total')],
+  rows: [
+    ['1001', '42', '2026-12-01', 'Kitchen', '1,250.00'],
+    ['1002', '42', '2026-12-09', 'Audio', '480.00'],
+    ['1003', '7', '2026-12-09', 'Kitchen', '95.50'],
+    ['1004', '318', '2026-12-10', 'Outdoor', '640.00'],
+    ['1005', '77', '2026-12-11', 'Audio', '2,100.00'],
+  ],
+  views: [
+    { label: 'One order', hlRow: 1, say: 'Running the business: fetch or change one whole row. A row store keeps each row together.' },
+    { label: 'Total of all orders', hlCol: 4, say: 'Analysis: one column, every row. A column store keeps each column together and reads only that one.' },
+  ],
+};
+
+// ---------- One source of truth, and its copies ----------
+const dots = (shift, tone) => [14, 40, 66].map((x, i) => ({ at: x + shift, text: ['order 1001', 'price change', 'order 1002'][i], tone }));
+const truth = (at) => ({
+  kind: 'lanes', at, ticks: [{ at: 6, text: 'earlier' }, { at: 94, text: 'later' }],
+  label: 'The orders database and two copies over time. Every change is written to the orders database first and reaches the cache and the search index a moment later.',
+  views: [
+    {
+      label: '1. Written once',
+      lanes: [
+        { label: 'Orders database', sub: 'source of truth', dots: dots(0, 'accent') },
+        { label: 'Redis', sub: 'cache' },
+        { label: 'Search index', sub: 'product search' },
+      ],
+      say: 'Every change is written in one place first. If two stores disagree, this one is right.',
+    },
+    {
+      label: '2. Copied one way',
+      lanes: [
+        { label: 'Orders database', sub: 'source of truth', dots: dots(0) },
+        { label: 'Redis', sub: 'cache', dots: dots(7, 'soft') },
+        { label: 'Search index', sub: 'product search', dots: dots(13, 'soft') },
+      ],
+      say: 'The copies follow a moment later and never write back.',
+    },
+    {
+      label: '3. A copy is lost',
+      lanes: [
+        { label: 'Orders database', sub: 'source of truth', dots: dots(0) },
+        { label: 'Redis', sub: 'cache', segs: [{ from: 0, to: 44, text: 'serving' }, { from: 44, to: 62, text: 'empty', tone: 'ghost' }, { from: 62, to: 100, text: 'filled again from the source', tone: 'accent' }] },
+        { label: 'Search index', sub: 'product search', dots: dots(13, 'soft') },
+      ],
+      marks: [{ at: 44, text: 'Redis restarts' }],
+      say: 'A lost copy is rebuilt from the source. A lost source cannot be rebuilt from a copy.',
+    },
+  ],
 });
 
 const ch7 = [
   {
     chapter: 7, title: 'Search',
-    createScene: diagram('A query answered by three kinds of index in turn: sorted, full-text and vector'),
     slides: [
       {
-        title: 'Rung one: an exact match is a seek',
-        term: 'Exact match: index seek',
-        define: 'An equality filter on an indexed column is answered by walking the B-tree to one entry.',
-        text: 'Find order <code>ORD-1001</code>. A sorted index walks straight to it.',
-        state: { nodes: { query: query({ tag: 'equals ORD-1001' }), sorted: sorted({ cls: 'is-active', tag: 'seek: one entry', tagTone: 'accent' }) }, links: { ...ask1() } },
-        notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Four rungs, about 40 seconds each, each a different question. Rung one is the lookup from chapter 4: three or four levels of a tree, whatever the table size.',
+        title: 'A sorted index: equals, starts with, and no further',
+        term: 'Index seek and range scan',
+        define: 'An equality filter on an indexed column walks the B-tree to one entry: a seek. Values with the same beginning sit together, so "starts with" is one seek and a read along the index: a range scan.',
+        text: `The index from chapter 4, now on product names. Try three questions on it.`,
+        viz: SORTED,
+        notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Press 1, 2, 3. Equals is the lookup from chapter 4: three or four levels of a tree, whatever the table size. Starts-with uses the same index: this is the phone book, which finds every name that starts with "Sm" and cannot find every name that ends in "son". Contains is where it stops: the word can sit anywhere in the name, so the sorting does not help and every entry is read.',
       },
       {
-        title: 'Rung two: “starts with” is a range',
-        term: 'Prefix search: range scan',
-        define: 'Values with the same beginning sit together in a sorted index. One seek finds the first, then the database reads along the index.',
-        text: 'Everything that starts with <code>ORD-10</code> sits side by side in the same index. One seek, then read along.',
-        state: { nodes: { query: query({ tag: 'starts ORD-10' }), sorted: sorted({ cls: 'is-active', tag: 'range: neighbours', tagTone: 'accent' }) }, links: { ...ask1() } },
-        notes: 'The same index, a different question. This is the phone book from chapter 4: it finds every name that starts with "Sm", and cannot find every name that ends in "son".',
-      },
-      {
-        title: 'Rung three: a word needs its own index',
+        title: 'A word needs its own index',
         term: 'Full-text: inverted index',
         define: 'Full-text search uses an inverted index: a list of every word together with the rows that contain it. It answers which rows contain a word without reading the rows.',
-        text: `<code>LIKE '%wireless%'</code> scans every row. A full-text index stores each word with the rows that contain it.`,
+        text: 'A full-text index is a list of words, each with the products that contain it.',
         points: [
           'Built into SQL Server and PostgreSQL.',
           'Elasticsearch adds ranking, typo tolerance and word stems.',
         ],
-        state: { nodes: { query: query({ tag: 'contains wireless' }), sorted: sorted({ cls: 'is-out' }), fulltext: fulltext({ cls: 'is-active', tag: 'word to rows', tagTone: 'accent' }) }, links: { ...ask1('off'), ...ask2() } },
-        notes: 'The sorted index is greyed out: a word in the middle of a text is not where the sorting helps. A full-text index is another layout: a list of words, each with the rows that contain it. SQL Server and PostgreSQL both have one built in, so this rung does not yet need a second store. A search engine earns its place when ranking, typing mistakes and word stems matter to the product.',
+        viz: WORD_INDEX,
+        notes: 'The same products, stored another way: sorted by word. A word in the middle of a name is now one lookup. Press 2 for two words: two lookups, and the answer is what the two lists share. SQL Server and PostgreSQL both have this built in, so it does not yet need a second store. A search engine earns its place when ranking, typing mistakes and word stems matter to the product.',
       },
       {
-        title: 'Rung four: same meaning, no shared word',
+        title: 'Same meaning, no shared word',
         term: 'Vector search: embeddings',
         define: 'An embedding is a list of numbers that a model produces for a text, placed so that similar meanings are close together. A vector index finds the nearest neighbours of a query.',
-        text: '“Something to keep my coffee hot” should find the thermal mug. An embedding turns text into a list of numbers; similar meanings land close together.',
-        points: ['A vector index finds the nearest ones.'],
-        state: { nodes: { query: query({ tag: 'keep my coffee hot' }), sorted: sorted({ cls: 'is-out' }), fulltext: fulltext({ cls: 'is-out', tag: 'no shared word' }), vector: vector({ cls: 'is-active', tag: 'nearest meaning', tagTone: 'accent' }) }, links: { ...ask1('off'), ...ask2('off'), ...ask3 } },
-        notes: 'No word of the question appears in "thermal mug", so the word index is greyed out as well. A model turns each text into a list of numbers, the embedding, so that texts with similar meanings get lists that are close together. The vector index is a layout for finding the closest lists. Picture level only: no index algorithms today. By this rung the relational index has run out.',
+        text: 'A model turns each text into a list of numbers, so that similar meanings land close together. The question gets numbers too, and the nearest products are the answer.',
+        viz: MEANING,
+        notes: 'No word of "something to keep my coffee hot" appears in "thermal mug", so the word index finds nothing. Here every product is a point, and products that mean similar things sit near each other. The diamond is the question, placed by the same model. The ring holds its three nearest neighbours. Press 2 and 3 for two more questions. Picture level only: no index algorithms today. The list of numbers is called an embedding, and a vector index is a layout for finding the closest ones quickly.',
       },
     ],
   },
@@ -3662,124 +4129,171 @@ const ch7 = [
     slides: [
       {
         kind: 'statement', title: 'Storage layout follows the question',
-        text: 'The relational database answers “give me this one order and let me change it safely”. The four rungs showed two questions it answers poorly.',
-        notes: 'The one idea that ties Act 2 together. An index is a sorted copy built for one question. A search index is a layout for "which rows contain this word". A vector index is a layout for "what is similar to this". A columnar store is a layout for "sum over millions of rows". So choosing a database is the index chapter continued, and not a new subject. There are a few more such questions; the rest of the chapter goes through them.',
+        text: 'A relational database is laid out for “give me this one order and let me change it safely”. Words and meanings are two questions it answers poorly.',
+        notes: 'The one idea that ties Act 2 together. An index is a sorted copy built for one question. A search index is a layout for "which rows contain this word". A vector index is a layout for "what is similar to this". A column store is a layout for "sum over millions of rows". So choosing a database continues the index chapter. There are a few more such questions, and the next slide goes through them.',
       },
     ],
   },
   {
-    chapter: 7, title: 'Polyglot persistence',
+    chapter: 7, title: 'Choosing a database',
     slides: [
+      {
+        title: 'Pick the store by what the system must do',
+        term: 'Database types',
+        define: 'Relational, key-value, document, wide-column, search, vector and column stores. Each is laid out for one kind of question.',
+        text: 'Seven things the Orders shop has to do. Each names the store that fits, and what to try first in the database already there.',
+        viz: NEEDS,
+        notes: 'Click a need on the left, or press 1 to 7. Each card answers two things: which kind of database is laid out for this, and what the database we already run can do before a new one is added. Go through the ones the audience reacts to; three or four are enough. The second line of each card is the restraint: a JSON column, a full-text index, a partitioned table, a columnstore index and pgvector all live inside the database a team already has. The next slide shows how many stores a system ends up with in practice.',
+      },
       {
         title: 'Most systems run one database',
         term: 'Polyglot persistence',
         define: 'Using more than one kind of database in one system, each for the question it answers best. Every extra one is one more to run.',
-        text: 'A realistic growth path, not an architecture poster.',
-        table: {
-          head: ['Stage', 'What it runs', 'How common'],
-          rows: [
-            ['Most business systems', 'One relational database, with a JSON column and built-in full-text search', 'The large majority of what we build'],
-            ['Busy web application', 'Relational plus Redis', 'Very common'],
-            ['Search matters to the product', 'Plus a search engine', 'Common in e-commerce and content sites'],
-            ['Reports slow down the live system', 'Plus a read replica or a columnar warehouse', 'Common once data is large'],
-            ['One specific workload', 'A document, wide-column or vector store (MongoDB, Cassandra, Pinecone), for that workload only', 'Only when that workload exists'],
-          ],
-          hl: 0,
-        },
-        notes: 'Read the first row slowly. Attributes that vary go in a JSON column, search uses the built-in full-text index, and that covers the large majority of what we build. Each later row adds one store for one reason. Columnar means stored column by column, which suits sums over millions of rows; it comes back in a few slides. Optional chat prompt: how many different databases does your current project use?',
-      },
-      {
-        title: 'A very busy site, three stores',
-        text: 'Stack Overflow has served from SQL Server, Redis and Elasticsearch. Six kinds in one product is over-engineering outside the largest platforms.',
-        figure: { value: 3, label: 'stores' },
+        text: 'A realistic growth path. Six kinds of database in one product is over-engineering outside the largest platforms.',
         refs: ['BW-04'],
-        notes: 'Stack Overflow is one of the busiest developer sites; the three stores are from its 2016 architecture write-up (checked), which is why the slide says "has served". One product running six kinds of database is real only at the scale of the largest platforms. Anywhere else it is over-engineering, which was the subject of the BW-04 pre-watch. We run six kinds as a company, across different systems. That is a different thing.',
+        viz: GROWTH,
+        notes: 'Read the first column slowly. Attributes that vary go in a JSON column, search uses the built-in full-text index, and that covers the large majority of what we build. Each later column adds one store for one reason. Stack Overflow’s three stores are from its 2016 architecture write-up, which is why the line says "has served". One product running six kinds of database is real only at the scale of the largest platforms. Anywhere else it is over-engineering, which was the subject of the BW-04 pre-watch. We run six kinds as a company, across different systems. That is a different thing. Optional chat prompt: how many different databases does your current project use?',
       },
     ],
   },
   {
-    chapter: 7, title: 'Database types',
+    chapter: 7, title: 'Six stores',
     slides: [
       {
         title: 'SQL Server, Azure SQL: start here',
         term: 'Relational database',
         define: 'Tables, keys, SQL and ACID transactions. Also written RDBMS. The default choice for business data.',
-        text: 'Six stores we run, each in a system where it fits. This is the first: most systems need only this one.',
-        table: store(
+        text: 'Six stores we run, each in a system where it fits. Most systems need only this first one.',
+        tab: tab('Relational'),
+        code: {
+          title: 'What the data looks like: related tables, changed together', lang: 'sql',
+          text: `
+BEGIN TRANSACTION;
+  INSERT INTO Orders (OrderId, CustomerId, Total)
+  VALUES (1001, 42, 1250.00);
+  UPDATE Stock SET Qty = Qty - 1
+  WHERE ProductId = 7 AND Qty > 0;
+COMMIT;`,
+        },
+        table: facts(
           'Orders, billing, bookings, HR or ERP: anything with money and related records.',
-          'Transactions, relationships, and rules enforced by the database.',
           'Keeping logs or click events for ever in the same database.',
           'Measure page reads, not seconds. Keep Query Store on.',
         ),
-        notes: 'Six slides, about 45 seconds each: the fit, the wrong pick, one tip. They are six different systems, not one product running six stores. Where a project of our own uses a store, name it in place of the generic example. This first one is Act 1 on one slide. The longer list of tips for every store is in the field guide handout, part B.',
+        notes: 'Six slides, about 45 seconds each: a sample of the data, where it fits, the wrong pick, one tip. The tabs above the sample jump between them. They are six different systems; no single product here runs all six. Where a project of our own uses a store, name it in place of the generic example. This first one is Act 1 on one slide. The longer list of tips for every store is in the field guide handout, part B.',
       },
       {
         title: 'Redis: fast, and allowed to forget',
         term: 'In-memory key-value store',
         define: 'Data is kept in memory and fetched by one key. Extremely fast, with expiry built in. Used as a cache, for sessions and for counters.',
-        text: 'The question: what needs an answer in under a millisecond, and can be lost without harm?',
-        table: store(
-          'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
-          'In memory: answers in under a millisecond, with expiry built in.',
-          'The only copy of anything that matters: a restart can empty it.',
-          'Give every key an expiry. Never run <code>KEYS *</code> in production: one slow command blocks everyone.',
-        ),
+        text: 'What needs an answer in under a millisecond, and can be lost without harm?',
         refs: ['BW-03'],
-        notes: 'Rate limiting was in BW-03. The headline is the whole design: it is fast because the data is in memory, and what is in memory can vanish on a restart. Redis runs one command at a time, which is why one slow command blocks everyone. Caching strategies belong to BW-06. Handout: SCAN, not KEYS; a memory limit and an eviction policy chosen on purpose.',
+        tab: tab('Redis'),
+        code: {
+          title: 'What the data looks like: a key, a value, an expiry', lang: 'sh',
+          text: `
+SET login-code:42 "918273" EX 300    # gone after 300 seconds
+GET login-code:42                    # "918273"
+INCR calls:42:14:32                  # 17 calls this minute`,
+        },
+        table: facts(
+          'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
+          'The only copy of anything that matters: a restart can empty it.',
+          `Give every key an expiry. Never run ${c('KEYS *')} in production: one slow command blocks everyone.`,
+        ),
+        notes: 'Rate limiting was in BW-03. The headline is the whole design: it is fast because the data is in memory, and what is in memory can vanish on a restart. Redis runs one command at a time, which is why one slow command blocks everyone. Caching strategies belong to BW-06. Handout: SCAN in place of KEYS; a memory limit and an eviction policy chosen on purpose.',
       },
       {
         title: 'MongoDB: one document, any shape',
         term: 'Document database',
         define: 'Stores each record as one JSON-like document, and documents in one collection may have different fields. One of the NoSQL families.',
-        text: 'The question: what if each record has its own shape, and is read whole?',
-        table: store(
-          'A catalogue where a phone and a shirt have different fields. Forms that all differ. Content management.',
-          'One document holds the whole thing, whatever its shape.',
+        text: 'What if each record has its own shape, and is read whole?',
+        tab: tab('MongoDB'),
+        code: {
+          title: 'What the data looks like: two products, different fields', lang: 'js',
+          text: `
+{ _id: 7,  name: "Thermal mug", price: 18.5,
+  capacityMl: 450, lid: "screw" }
+
+{ _id: 12, name: "Rain jacket", price: 64.0,
+  sizes: ["S", "M", "L"], waterproof: true }`,
+        },
+        table: facts(
+          'A catalogue where a mug and a jacket have different fields. Forms that all differ. Content management.',
           'Heavily related data that needs reports across many collections.',
-          'Store together what is read together. Use <code>explain()</code> and look for a collection scan.',
+          `Store together what is read together. Use ${c('explain()')} and look for a collection scan.`,
         ),
-        notes: 'A phone has a screen size and a shirt has a sleeve length. In tables that is many empty columns or many small tables; a document simply holds the fields it has. The wrong pick is the mirror image: data that is mostly relationships. explain() is the execution plan from chapter 4 under another name, and a collection scan is the table scan. From chapter 6: it can spread data across machines by a shard key.',
+        notes: 'A mug has a capacity and a jacket has sizes. In tables that is many empty columns or many small tables; a document simply holds the fields it has. The wrong pick is the mirror image: data that is mostly relationships. explain() is the execution plan from chapter 4 under another name, and a collection scan is the table scan. From chapter 6: it can spread data across machines by a shard key.',
       },
       {
         title: 'Cassandra: built for endless writes',
         term: 'Wide-column database',
         define: 'Rows are grouped by a partition key and spread over many machines. Built for very high write volume, read back by key.',
-        text: 'The question: what if writes never stop, and every read goes by one key?',
-        table: store(
+        text: 'What if writes never stop, and every read goes by one key?',
+        tab: tab('Cassandra'),
+        code: {
+          title: 'What the data looks like: one table for one question', lang: 'sql', hl: [5],
+          text: `
+CREATE TABLE van_positions (
+  van_id int,
+  at     timestamp,
+  lat    double,  lon double,
+  PRIMARY KEY (van_id, at)     -- one van together, sorted by time
+) WITH CLUSTERING ORDER BY (at DESC);
+
+SELECT * FROM van_positions WHERE van_id = 12 LIMIT 100;`,
+        },
+        table: facts(
           'Chat history, delivery tracking pings, sensor readings, audit trails.',
-          'Enormous write volume, read back by one key in time order, over many machines and regions.',
           'Small data, ad hoc reports, anything that needs joins.',
-          'One table per query. Keep partitions bounded. Needing <code>ALLOW FILTERING</code> means the table is wrong.',
-          'Discord kept billions of messages in it. Netflix keeps viewing history in it.',
+          `One table per query. Keep partitions bounded. Needing ${c('ALLOW FILTERING')} means the table is wrong.`,
+          'Discord kept billions of messages in it.',
         ),
-        notes: 'Discord: its 2017 engineering post (checked); it has since moved to another store of the same family, so "kept" is deliberate. Netflix: from its engineering blog; the page did not load when checked, so drop it if challenged. From chapter 6: every node accepts writes and there is no single primary. A table is designed backwards from the one query it serves, and the partition key decides where a row lives. ALLOW FILTERING is Cassandra warning that it must read across partitions: the full scan of chapter 4.',
+        notes: 'The highlighted line is the design: all positions of one van are stored together, newest first, so "the last 100 positions of van 12" is one read from one place. Discord: its 2017 engineering post; it has since moved to another store of the same family, so "kept" is deliberate. From chapter 6: every node accepts writes and there is no single primary. A table is designed backwards from the one query it serves, and the partition key decides where a row lives. ALLOW FILTERING is Cassandra warning that it must read across partitions: the full scan of chapter 4.',
       },
       {
-        title: 'Vector search: not only Pinecone',
+        title: 'Vector search: Pinecone is one of several',
         term: 'Vector database',
         define: 'Stores embeddings and finds the nearest ones to a query. It can be a dedicated service or an extension of a relational database.',
-        text: 'PostgreSQL (with pgvector) and Azure SQL hold vectors too. The question: what is nearest in meaning?',
-        table: store(
+        text: 'What is nearest in meaning? PostgreSQL (with pgvector) and Azure SQL hold vectors too.',
+        tab: tab('Vector'),
+        code: {
+          title: 'What a query looks like: pgvector inside PostgreSQL', lang: 'sql', hl: [2],
+          text: `
+SELECT name
+FROM products
+ORDER BY embedding <=> $1    -- $1: the question, as numbers
+LIMIT 3;`,
+        },
+        table: facts(
           '“Ask our documents” assistants for support or HR policy. Duplicate tickets. Search by meaning.',
-          'Finds the nearest neighbours among embeddings.',
           'Exact lookups and filters. Being the home of the documents themselves.',
           'Already on PostgreSQL with up to a few million vectors? pgvector keeps data and vectors in one database.',
           'A dedicated service such as Pinecone earns its place at larger scale, or when nobody should have to run it.',
         ),
-        notes: 'Rung four from the start of this chapter. pgvector is an extension to PostgreSQL, not a built-in feature. The tip is in two parts: the last row says when the database we already run is enough, and the line under the table says when a dedicated service earns its place. The documents themselves live elsewhere; the vector store holds the numbers and a pointer back. Handout: use the same embedding model for writing and for querying.',
+        notes: 'The map of meanings from the start of this chapter, as a query. The highlighted line sorts products by distance from the question and keeps the nearest three. pgvector is an extension to PostgreSQL; it has to be installed. The tip is in two parts: the last row says when the database we already run is enough, and the line under the table says when a dedicated service earns its place. The documents themselves live elsewhere; the vector store holds the numbers and a pointer back. Handout: use the same embedding model for writing and for querying.',
       },
       {
         title: 'Search engine: a copy that ranks',
         term: 'Search engine',
         define: 'A store built on inverted indexes that returns the best matches first, with typo tolerance and word stems.',
-        text: 'Elasticsearch, OpenSearch. The question: which rows contain this word, best match first?',
-        table: store(
+        text: 'Which products contain these words, best match first, typos forgiven? Elasticsearch and OpenSearch.',
+        tab: tab('Search engine'),
+        code: {
+          title: 'What a query looks like: a search with a typo in it', lang: 'js', hl: [3],
+          text: `
+GET /products/_search
+{ "query": { "match": { "name": {
+    "query": "wireles mouse",
+    "fuzziness": "AUTO"
+} } } }`,
+        },
+        table: facts(
           'Product or site search with typos and ranking. Log search.',
-          'An index from each word to the rows that contain it, with ranking.',
           'The source of truth: it is fed from the main database and runs slightly behind.',
-          'Deep paging is slow there too, for the same reason as <code>OFFSET</code>.',
+          `Deep paging is slow there too, for the same reason as ${c('OFFSET')}.`,
         ),
-        notes: 'Rung three, grown into a product. It is always fed from the main database, so it runs slightly behind and can be rebuilt from it. Deep paging has the OFFSET problem from chapter 4: everything before the page is read and thrown away. Handout: field mappings are decided up front, and changing them means re-indexing. That was the last of the six.',
+        notes: 'The index of words from the start of this chapter, grown into a product. The highlighted line has a typo, and the search still finds the wireless mouse. It is always fed from the main database, so it runs slightly behind and can be rebuilt from it. Deep paging has the OFFSET problem from chapter 4: everything before the page is read and thrown away. Handout: field mappings are decided up front, and changing them means re-indexing. That was the last of the six.',
       },
     ],
   },
@@ -3787,10 +4301,18 @@ const ch7 = [
     chapter: 7, title: 'OLTP and OLAP',
     slides: [
       {
-        title: 'Analysis asks the opposite question',
+        title: 'Analysis reads the table the other way',
         term: 'OLTP and OLAP',
-        define: 'OLTP (online transaction processing): many small reads and writes that run the business. OLAP (online analytical processing): a few very large read-only questions over history. A data warehouse holds cleaned, structured data for OLAP. A data lake holds raw files. A lakehouse, the model behind Databricks, adds tables and SQL on top of a lake.',
-        text: 'Many small reads and writes run the business. Analysis asks a few huge questions across years. Climb only as far as needed.',
+        define: 'OLTP (online transaction processing): many small reads and writes that run the business. OLAP (online analytical processing): a few very large read-only questions over history.',
+        text: 'Running the business is many small reads and writes: OLTP. Analysis is a few huge questions across years: OLAP.',
+        viz: ORDERS_GRID,
+        notes: 'The same five orders, read two ways. Press 1: the order page wants one whole row, and a row store keeps each row together on a page, which is everything Act 1 was about. Press 2: revenue wants one column from every row. A row store has to read every whole row to get it. A column store keeps each column together, so it reads one fifth of this table, and far less of a wide one. A huge question such as revenue by category by month for three years, run on the live orders database, slows customers down.',
+      },
+      {
+        title: 'Climb only as far as the reports need',
+        term: 'Warehouse, lake, lakehouse',
+        define: 'A data warehouse holds cleaned, structured data for OLAP. A data lake holds raw files. A lakehouse, the model behind Databricks, adds tables and SQL on top of a lake.',
+        text: 'Five steps again, cheapest first.',
         table: {
           head: ['Step', 'What it is', 'Use it when'],
           rows: [
@@ -3800,14 +4322,10 @@ const ch7 = [
             ['Data lake', 'Cheap file storage for raw data of any shape', 'Too varied or too large for a warehouse, or questions not known yet'],
             ['Lakehouse', 'A lake with tables and query engines on top, such as Databricks', 'Machine learning and SQL analysis on the same data'],
           ],
+          hl: 1,
+          note: '20 GB of orders and five reports need one of the first two steps. A lake nobody looks after becomes a swamp.',
         },
-        notes: 'A huge question: revenue by category by month for three years. Running it on the live orders database slows customers down. The read replica is the one from chapter 6. A columnstore index reads only the columns a report needs; it is built into SQL Server and Azure SQL, and PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages.',
-      },
-      {
-        title: 'A replica, not a data platform',
-        text: 'That needs a replica or a columnstore index, not a platform. A lake nobody looks after becomes a swamp.',
-        figure: { value: 20, unit: 'GB', label: 'of orders, and five reports' },
-        notes: 'When not to. The size of the data and the number of questions decide, not the fashion. Handout, part B: never point dashboards at the live orders database, and give every dataset an owner and a description.',
+        notes: 'The read replica is the one from chapter 6. The highlighted row is the column store from the previous slide, built into SQL Server and Azure SQL; PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages. The line under the table is the when-not-to: the size of the data and the number of questions decide. Handout, part B: never point dashboards at the live orders database, and give every dataset an owner and a description.',
       },
     ],
   },
@@ -3826,7 +4344,7 @@ const ch7 = [
             ['Who is connected to whom', 'A graph database.'],
           ],
         },
-        notes: 'One line each, under a minute in total. Skip if late: the last row, the graph database. A time series store keeps numbers over time. Loki indexes the labels, not the log text; Elasticsearch, in the ELK stack, indexes the text. WhatsApp keeps your messages in a SQLite file on your phone: widely documented, not checked against a source for this session. Two edits to one record is the chapter 3 problem again.',
+        notes: 'One line each, under a minute in total. Skip if late. A time series store keeps numbers over time. Loki indexes the labels and leaves the log text alone; Elasticsearch, in the ELK stack, indexes the text. Two edits to one record is the chapter 3 problem again.',
       },
     ],
   },
@@ -3835,7 +4353,7 @@ const ch7 = [
     slides: [
       {
         title: 'Five questions before adding a database',
-        text: 'Each extra store must earn its place.',
+        text: 'Each extra store is one more thing to secure, back up and monitor.',
         table: {
           rows: [
             ['1. Shape', 'Related records, documents, key and value, events in time order, text, or meaning?'],
@@ -3852,15 +4370,14 @@ const ch7 = [
   },
   {
     chapter: 7, title: 'Source of truth',
-    createScene: diagram('The orders database feeding Redis and a search index, with a warehouse and a vector index added only if needed'),
     slides: [
       {
         title: 'One source of truth',
         term: 'Source of truth',
         define: 'The one store where a fact is written, and which wins any disagreement. Every other store holds a copy derived from it.',
-        text: 'Orders are written in one place. Every other store holds a copy made from it.',
-        state: { nodes: { ordersDb: ordersDb({ cls: 'is-active', tag: 'source of truth', tagTone: 'accent' }), redis: redis(), search: search() }, links: feeds(false) },
-        notes: 'This is the realistic final state of the picture that has grown all session: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example.',
+        text: 'With several stores, an order still has one home. Every other store holds a copy made from it.',
+        viz: truth(0),
+        notes: 'The realistic end state for the Orders shop: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example. Each lane is one store, and time runs left to right. In this first view only the orders database has anything: every change starts there.',
       },
       {
         title: 'Copies are fed one way',
@@ -3868,14 +4385,8 @@ const ch7 = [
         define: 'Copies are fed from the source of truth, either by change data capture, which reads the transaction log, or by events on a queue. The copies are eventually consistent and can be rebuilt.',
         text: 'Redis and the search index never write back. They run slightly behind, and can be rebuilt from the source.',
         refs: ['BW-06'],
-        state: { nodes: { ordersDb: ordersDb({ tag: 'all writes' }), redis: redis({ tag: 'can be rebuilt' }), search: search({ cls: 'is-active', tag: 'slightly behind', tagTone: 'accent' }) }, links: feeds(true) },
-        notes: 'One direction only. If a copy and the source disagree, the source is right and the copy is rebuilt. Slightly behind is the replica lag of chapter 6 again, so the same frontend advice applies. BW-06 shows how the feeding is done with queues.',
-      },
-      {
-        title: 'Each extra store is one more to run',
-        text: 'One more thing to secure, back up and monitor. A warehouse or a vector index joins only if needed.',
-        state: { nodes: { ordersDb: ordersDb({ cls: 'is-found', tag: 'source of truth', tagTone: 'accent' }), redis: redis(), search: search(), warehouse: warehouse({ tag: 'only if needed' }), vectors: vectors({ tag: 'only if needed' }) }, links: { ...feeds(true), ...optional } },
-        notes: 'The two boxes on dashed arrows are the honest part of the picture: they exist in some systems and not in most. Every box is one more thing to secure, back up and monitor, and chapter 8 asks for a backup answer for each of them.',
+        viz: truth(1),
+        notes: 'One direction only. Each change shows up in the copies a moment later: that is the replica lag of chapter 6 again, so the same frontend advice applies. Press 3: Redis restarts and comes back empty. Nothing is lost, because it is filled again from the orders database. The reverse does not work, and chapter 8 asks for a backup answer for every store that is a source of truth. BW-06 shows how the feeding is done with queues.',
       },
     ],
   },
@@ -3894,6 +4405,77 @@ return { ch7 };
 })();
 __m["js/deck/ch8.js"] = (() => {
 // Chapter 8. How this shows up in your job (10 minutes).
+//
+// Backup and restore are drawn on timelines: what is kept, how a restore is put
+// together, and what the two recovery numbers measure.
+
+const seg = (from, to, text, tone) => ({ from, to, text, tone });
+
+// ---------- A week of backups, and a restore put together from them ----------
+const DAYS = [{ at: 6, text: 'Sunday' }, { at: 30, text: 'Monday' }, { at: 54, text: 'Tuesday' }, { at: 78, text: 'Wednesday' }];
+const RESTORE = {
+  kind: 'lanes', ticks: DAYS,
+  label: 'A week on a timeline: one full backup on Sunday, a differential each night, log backups all day, and a bad DELETE on Wednesday at 14:33. The restore uses the full backup, the last differential and the log up to 14:32.',
+  views: [
+    {
+      label: '1. What is kept',
+      lanes: [
+        { label: 'Full backup', sub: 'everything', dots: [{ at: 6, text: 'full' }] },
+        { label: 'Differential', sub: 'changes since the full', dots: [30, 54, 78].map((x) => ({ at: x, text: 'diff' })) },
+        { label: 'Log backups', sub: 'every change, in order', segs: [seg(6, 100, '', 'ticks')] },
+        { label: 'Orders', segs: [seg(0, 88, 'orders, growing'), seg(88, 100, 'deleted', 'bad')] },
+      ],
+      marks: [{ at: 88, text: 'bad DELETE, 14:33', align: 'right' }],
+      say: 'Three kinds of backup, taken on a schedule, long before anything goes wrong.',
+    },
+    {
+      label: '2. The restore',
+      lanes: [
+        { label: 'Full backup', sub: 'everything', dots: [{ at: 6, text: '1. full', tone: 'accent' }] },
+        { label: 'Differential', sub: 'changes since the full', dots: [{ at: 30, text: 'diff', tone: 'dim' }, { at: 54, text: 'diff', tone: 'dim' }, { at: 78, text: '2. last diff', tone: 'accent' }] },
+        { label: 'Log backups', sub: 'every change, in order', segs: [seg(6, 78, '', 'ticks'), seg(78, 86, '', 'ticks is-on')] },
+        { label: 'Orders', segs: [seg(0, 86, 'restored up to here', 'soft'), seg(88, 100, 'deleted', 'bad')] },
+      ],
+      marks: [{ at: 86, text: '3. log replayed to 14:32', align: 'right' }],
+      say: 'The last full backup, then the last differential, then the log replayed to one minute before the DELETE.',
+    },
+  ],
+};
+
+// ---------- The two recovery numbers ----------
+const recovery = (earlier, last, text) => ({
+  lanes: [
+    { label: 'Backups', dots: [...earlier.map((x) => ({ at: x, text: earlier.length > 1 ? '' : 'backup', tone: 'dim' })), { at: last, text: earlier.length > 1 ? 'last' : 'last backup', tone: 'soft' }] },
+    { label: 'Database', segs: [seg(0, 54, 'running'), seg(54, 80, 'down', 'bad'), seg(80, 100, 'running again')] },
+  ],
+  marks: [{ at: 54, text: 'failure' }],
+  spans: [{ from: last, to: 54, text: 'RPO: data lost', side: 'left' }, { from: 54, to: 80, text: 'RTO: time down' }],
+  say: text,
+});
+const RPO_RTO = {
+  kind: 'lanes',
+  label: 'A failure on a timeline. The time from the last backup to the failure is the data lost, the RPO. The time from the failure until the database runs again is the RTO.',
+  note: 'Each system gets its own two numbers. If nobody can state them, that is the finding.',
+  views: [
+    { label: 'A backup every night', ...recovery([6], 30, 'RPO: how much recent data may be lost. RTO: how long until the system is back.') },
+    { label: 'A log backup every 15 minutes', ...recovery([9, 16, 23, 30, 37, 44], 51, 'More frequent backups shrink the RPO. The RTO shrinks only when the restore has been practised.') },
+  ],
+};
+
+// ---------- A replica copies the mistake, a backup does not ----------
+const lost = { t: 'deleted', tone: 'bad' };
+const REPLICA_OR_BACKUP = {
+  kind: 'cells', text: true,
+  label: 'After a bad DELETE at 14:33 the primary and the replica have both lost the rows. The backup still holds them as they were at 14:32.',
+  head: ['14:32', '14:33, bad DELETE', '14:34'],
+  side: ['Primary', 'Replica', 'Backup'],
+  rows: [
+    ['orders', lost, lost],
+    ['orders', { t: 'deleted', sub: 'a second later', tone: 'bad' }, lost],
+    [{ t: 'orders', sub: 'as of 14:32' }, { t: 'orders', sub: 'as of 14:32' }, { t: 'orders', sub: 'as of 14:32', tone: 'hit' }],
+  ],
+  say: 'The replica copies the mistake within seconds. The backup still holds the minute before it.',
+};
 
 const ch8 = [
   {
@@ -3928,37 +4510,35 @@ const ch8 = [
         title: 'Restore to a chosen minute',
         term: 'Point-in-time restore',
         define: 'Bringing a database back to its state at a chosen moment: the last full backup, then the last differential, then log backups replayed up to that minute.',
-        text: 'Full, differential and transaction log backups together make it possible.',
-        figure: { value: '14:32', label: 'one minute before the bad DELETE' },
-        notes: 'The transaction log again: the same log that made a commit durable in chapter 3. This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
+        text: 'Someone runs a bad DELETE on Wednesday at 14:33. The database can be brought back as it was at 14:32.',
+        viz: RESTORE,
+        notes: 'First view: what is taken, all week, before anything goes wrong. A full backup is everything. A differential is what changed since the full one. The striped lane is the transaction log again, the same log that made a commit durable in chapter 3, backed up every few minutes. Press 2 for the restore: three pieces, in order, stopping one minute before the DELETE. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back. The weekly schedule on screen is an example.',
       },
       {
         title: 'Two numbers to know for every system',
         term: 'RPO and RTO',
         define: 'Recovery point objective: how much recent data may be lost. Recovery time objective: how long recovery may take.',
         text: 'Every database and every extra store needs its own answers.',
-        table: {
-          rows: [
-            ['RPO', 'How much data may be lost? “The last five minutes.”'],
-            ['RTO', 'How long until it is back? “Within one hour.”'],
-            ['Azure SQL', 'Backups are automatic, kept for days to weeks'],
-            ['SQL Server', 'We schedule them, and we watch that they ran'],
-          ],
-        },
-        notes: 'RPO is recovery point objective, RTO is recovery time objective. If nobody can state them for a system, that is the finding. Redis, MongoDB, Cassandra and the search index each have a different answer.',
+        points: [
+          'Azure SQL: backups are automatic, kept for days to weeks.',
+          'SQL Server: we schedule them, and we watch that they ran.',
+        ],
+        viz: RPO_RTO,
+        notes: 'RPO is recovery point objective: "we may lose the last five minutes". RTO is recovery time objective: "we are back within one hour". The left bracket is the RPO, the right one the RTO. Press 2: with a log backup every 15 minutes the left bracket almost disappears, and the right one has not moved, because restoring takes as long as it takes. Redis, MongoDB, Cassandra and the search index each have a different answer.',
       },
       {
-        kind: 'statement', title: 'A replica is not a backup',
+        title: 'A replica is not a backup',
         term: 'Replica versus backup',
         define: 'A replica copies every change within seconds, mistakes included. A backup keeps an older state to return to.',
-        text: 'A replica protects against losing a server. A backup protects against a bad DELETE, which a replica copies within seconds. Both are needed.',
-        notes: 'This is the most common confusion in the whole subject. Say it twice.',
+        text: 'A replica protects against losing a server. A backup protects against a bad DELETE. Both are needed.',
+        viz: REPLICA_OR_BACKUP,
+        notes: 'This is the most common confusion in the whole subject. Say it twice. Read the grid by column: at 14:32 all three hold the orders. At 14:33 the DELETE runs on the primary, and the replica faithfully copies it a second later. Only the bottom row still has the rows.',
       },
       {
         kind: 'statement', title: 'A backup never restored is a hope',
         text: 'Schedule restore drills, and time them: that is your real RTO.',
         aside: 'There are two kinds of teams: those who test their restores, and those who have not lost data yet.',
-        notes: 'The joke is optional. The point is not: a restore that has never been tried usually fails on something small, such as a missing permission or a full disk.',
+        notes: 'The joke is optional. The advice stands either way: a restore that has never been tried usually fails on something small, such as a missing permission or a full disk.',
       },
     ],
   },
@@ -4024,6 +4604,10 @@ __m["js/deck/slides.js"] = (() => {
 // A slide (besides title, text, points, figure, state, kind, eyebrow, byline, notes):
 //   code     { text, title?, lang?, hl? } or a list of them: beside the words; under them when there is a picture
 //   table    { head?, rows, hl?, note? }
+//   viz      { kind, …data, views?, at?, say?, note? }  a picture made from data:
+//            bars, columns, lanes (a timeline), cells (a grid), plot, card, sides.
+//            See viz.js. `codeFirst: true` puts the slide's code above it.
+//   tab      { group, label }  slides of one group list each other above the panel
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)
 //   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
@@ -4130,10 +4714,146 @@ function switchTheme(btn, { onApply } = {}) {
 }
 return { THEME_MOTION, paintFavicon, currentTheme, paintToggle, switchTheme };
 })();
+__m["js/deck/viz.js"] = (() => {
+// Pictures made from a slide's data that are not boxes and arrows: bars,
+// columns, a timeline, a grid, a plot of points, a card, two sources side by
+// side. Each function returns markup; panels.js puts it beside the words.
+//
+//   slide.viz = { kind, …data, title?, say?, note?, label? }
+//     title   small caption above the picture
+//     say     the one sentence the picture shows, set under it
+//     note    a quieter line under that (a caveat, a source)
+//     label   what the picture shows, in one sentence, for screen readers and print
+//
+// A picture can have several views to compare. Buttons above it switch between
+// them (with `list: true` they form a list beside it), and so do the number keys:
+//   viz.views = [{ label, …data that replaces the base data }]
+//   viz.at    = the view shown when the slide opens (0 by default)
+
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : n);
+const tone = (t, base) => `${base}${t ? ` is-${t}` : ''}`;
+
+// ---------- Bars: a few numbers to compare ----------
+/** rows: [{ label, sub?, value, show?, tone? }], max? */
+function bars(v) {
+  const max = v.max ?? Math.max(...v.rows.map((r) => r.value));
+  return `<div class="vz-bars">${v.rows.map((r) => `
+    <div class="${tone(r.tone, 'vz-bar')}">
+      <span class="vz-bar__label">${r.label}${r.sub ? `<small>${r.sub}</small>` : ''}</span>
+      <span class="vz-bar__track"><i style="width:${Math.max(0.5, (r.value / max) * 100)}%"></i></span>
+      <b class="vz-bar__value">${r.show ?? fmt(r.value)}</b>
+    </div>`).join('')}</div>`;
+}
+
+// ---------- Columns: steps that rise, tanks that fill, or stacks that grow ----------
+/** cols: [{ label, sub?, top?, h?: 0 to 100, stack?: [names], tone? }] */
+function columns(v) {
+  const tops = v.cols.some((c) => c.top); // then every column keeps room for one, so heights compare
+  return `<div class="vz-cols">
+    <div class="vz-cols__bars${v.cols.some((c) => c.stack) ? ' vz-cols__bars--stack' : ''}">${v.cols.map((c) => `
+      <div class="${tone(c.tone, 'vz-col')}">${tops ? `<b class="vz-col__top">${c.top ?? ''}</b>` : ''}
+        <div class="vz-col__well"><div class="vz-col__body"${c.stack ? '' : ` style="height:${c.h}%"`}>${(c.stack || []).map((s, i) => `<span class="vz-chip${i === c.stack.length - 1 && c.fresh !== false && c.stack.length > 1 ? ' is-new' : ''}">${s}</span>`).join('')}</div></div>
+      </div>`).join('')}</div>
+    <div class="vz-cols__labels">${v.cols.map((c) => `<span class="${tone(c.tone, 'vz-col__label')}">${c.label}${c.sub ? `<small>${c.sub}</small>` : ''}</span>`).join('')}</div>
+  </div>`;
+}
+
+// ---------- Lanes: what each party holds or does as time passes ----------
+/** span?: [from, to]   ticks?: [{ at, text }]   marks?: [{ at, text, align? }]
+ *  lanes: [{ label, sub?, segs?: [{ from, to, text, tone? }], dots?: [{ at, text, tone? }] }]
+ *  spans?: [{ from, to, text, side? }]   brackets under the lanes */
+function lanes(v) {
+  const [a, b] = v.span ?? [0, 100];
+  const x = (t) => ((t - a) / (b - a)) * 100;
+  const rows = [v.marks && '1.7em', v.ticks && '1.4em', `repeat(${v.lanes.length}, var(--lane))`, v.spans && '2.1em'].filter(Boolean).join(' ');
+  const blank = '<span></span>';
+  return `<div class="vz-lanes" style="--rows:${rows}">
+    <div class="vz-lanes__labels">${v.marks ? blank : ''}${v.ticks ? blank : ''}${v.lanes.map((l) => `<span class="vz-lane__label">${l.label}${l.sub ? `<small>${l.sub}</small>` : ''}</span>`).join('')}${v.spans ? blank : ''}</div>
+    <div class="vz-lanes__area">
+      ${v.marks ? blank : ''}
+      ${v.ticks ? `<div class="vz-lanes__ticks">${v.ticks.map((t) => `<span style="left:${x(t.at)}%">${t.text}</span>`).join('')}</div>` : ''}
+      ${v.lanes.map((l) => `<div class="vz-lane__track">
+        ${(l.segs || []).map((s) => `<span class="${tone(s.tone, 'vz-seg')}" style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%">${s.text ?? ''}</span>`).join('')}
+        ${(l.dots || []).map((d) => `<span class="${tone(d.tone, 'vz-dot')}" style="left:${x(d.at)}%">${d.text}</span>`).join('')}
+      </div>`).join('')}
+      ${v.spans ? `<div class="vz-lanes__spans">${v.spans.map((s) => `<span class="vz-span${s.side ? ` vz-span--${s.side}` : ''}" style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%"><b>${s.text}</b></span>`).join('')}</div>` : ''}
+      ${(v.marks || []).map((m) => `<i class="vz-mark"${m.align ? ` data-align="${m.align}"` : ''} style="left:${x(m.at)}%"><b>${m.text}</b></i>`).join('')}
+    </div>
+  </div>`;
+}
+
+// ---------- Cells: a grid whose cells light up ----------
+/** head?: [...]   side?: [row labels]   rows: [[cell]]   text?: true for sentences
+ *  cell: 'text' | { t, sub?, tone?, chips?: [{ t, hit? }] }
+ *  tones: hit (the answer), soft (read or applied), out (not touched), gone, empty, bad
+ *  hlRow / hlCol light one row or column and fade the rest. */
+function cells(v) {
+  const cell = (c, i, j) => {
+    const o = typeof c === 'object' && c !== null ? c : { t: c };
+    const lit = v.hlRow != null ? (i === v.hlRow ? 'hit' : 'out') : v.hlCol != null ? (j === v.hlCol ? 'hit' : 'out') : '';
+    const inner = o.chips ? o.chips.map((k) => `<span class="vz-chip${k.hit ? ' is-hit' : ''}">${k.t}</span>`).join('') : `${o.t ?? ''}${o.sub ? `<small>${o.sub}</small>` : ''}`;
+    return `<td class="${tone(o.tone ?? lit, o.chips ? 'has-chips' : '')}">${inner}</td>`;
+  };
+  const head = v.head ? `<thead><tr>${v.side ? '<th></th>' : ''}${v.head.map((h, j) => `<th${v.hlCol === j ? ' class="is-hit"' : ''}>${h}</th>`).join('')}</tr></thead>` : '';
+  return `<table class="vz-grid${v.text ? ' vz-grid--text' : ''}">${head}<tbody>${v.rows.map((r, i) => `<tr>${v.side ? `<th scope="row">${v.side[i]}</th>` : ''}${r.map((c, j) => cell(c, i, j)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+// ---------- Plot: points on a map, a question, and its nearest neighbours ----------
+/** points: [{ x, y, text, left? }]  (x 0 to 100, y 0 to 60)   query: { x, y }   k: how many neighbours */
+function plot(v) {
+  const q = v.query;
+  const far = (p) => Math.hypot(p.x - q.x, p.y - q.y);
+  const near = q ? [...v.points].sort((m, n) => far(m) - far(n)).slice(0, v.k ?? 3) : [];
+  const reach = near.length ? far(near.at(-1)) + 2.2 : 0;
+  return `<svg class="vz-plot" viewBox="0 0 100 62" aria-hidden="true">
+    ${q ? `<circle class="vz-plot__reach" cx="${q.x}" cy="${q.y}" r="${reach.toFixed(1)}"/>` : ''}
+    ${v.points.map((p) => `<g class="vz-plot__pt${near.includes(p) ? ' is-near' : q ? ' is-far' : ''}"><circle cx="${p.x}" cy="${p.y}" r="1.15"/><text x="${p.x + (p.left ? -2 : 2)}" y="${p.y + 0.9}"${p.left ? ' text-anchor="end"' : ''}>${esc(p.text)}</text></g>`).join('')}
+    ${q ? `<g class="vz-plot__q"><path d="M${q.x} ${q.y - 2.2}l2 2.2-2 2.2-2-2.2z"/></g>` : ''}
+  </svg>${q ? `<p class="vz-plot__key"><span><i class="is-q"></i>the question</span><span><i class="is-near"></i>its ${v.k ?? 3} nearest products</span><span><i></i>other products</span></p>` : ''}`;
+}
+
+// ---------- Card: one answer, with its reasons ----------
+/** head, sub?, rows: [[label, text]] */
+function card(v) {
+  return `<div class="vz-card"><h3>${v.head}</h3>${v.sub ? `<p>${v.sub}</p>` : ''}
+    <dl>${v.rows.map(([k, t]) => `<div><dt>${k}</dt><dd>${t}</dd></div>`).join('')}</dl></div>`;
+}
+
+// ---------- Sides: two sources, one of which is edited by hand ----------
+/** left, right: { title, text, lang }   truth: 0 | 1   roles?: [edited, generated] */
+function sides(v, ctx) {
+  const roles = v.roles ?? ['Edited by hand', 'Generated from it'];
+  const one = (s, i) => `<div class="vz-side ${i === v.truth ? 'is-truth' : 'is-made'}"><b class="vz-side__role">${roles[i === v.truth ? 0 : 1]}</b>${ctx.code({ title: s.title, text: s.text, lang: s.lang }, true)}</div>`;
+  return `<div class="vz-sides">${one(v.left, 0)}<i class="vz-sides__way" aria-hidden="true">${v.truth === 0 ? '›' : '‹'}</i>${one(v.right, 1)}</div>`;
+}
+
+const KIND = { bars, columns, lanes, cells, plot, card, sides };
+
+/** One picture as markup. `at` is the view on show; `ctx.code` draws a code block. */
+function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
+  const v = viz.views ? { ...viz, ...viz.views[at] } : viz;
+  const buttons = viz.views ? `<div class="vz__switch${viz.list ? ' vz__switch--list' : ''}" role="group" aria-label="Compare">${viz.views.map((w, i) => `<button type="button" data-view="${i}" aria-pressed="${i === at}">${w.label}</button>`).join('')}</div>` : '';
+  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}
+    <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
+    ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
+  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
+}
+
+/** The picture in words, for the printed handout. */
+function vizText(viz) {
+  const says = viz.views ? viz.views.map((w) => `${String(w.label).replace(/<[^>]+>/g, '')}: ${String(w.say ?? w.head ?? '').replace(/<[^>]+>/g, '')}`) : [String(viz.say ?? '').replace(/<[^>]+>/g, '')];
+  return [viz.label, ...says].filter(Boolean);
+}
+return { vizBlock, vizText };
+})();
 __m["js/deck/panels.js"] = (() => {
 // What a slide can show beside its words when there is no moving picture:
-// code, a table, the session map, the suspect board. Each function returns
+// code, a table, a picture made from data (viz.js), the session map, the
+// suspect board. Each function returns
 // markup; main.js decides where it goes.
+
+const { vizBlock } = __m["js/deck/viz.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -4200,17 +4920,30 @@ function boardBlock(board, suspects) {
   }).join('')}</div>`;
 }
 
-const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board);
+// ---------- Tabs ----------
+/** Slides that share `tab.group` list each other above the panel: [{ label, index, current }]. */
+function tabsBlock(tabs) {
+  return `<nav class="vz__switch vz__tabs" aria-label="Slides in this group">${tabs.map((t) => `<button type="button" data-go="${t.index}" aria-pressed="${t.current}">${esc(t.label)}</button>`).join('')}</nav>`;
+}
 
-function panelHTML(slide, deck) {
+const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board || slide.viz);
+
+/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide. */
+const vizHTML = (slide, at, swapped) => vizBlock(slide.viz, at, { code: codeBlock }, swapped);
+
+function panelHTML(slide, deck, { view = 0, tabs } = {}) {
+  const code = slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join('');
+  const viz = slide.viz && vizHTML(slide, view);
   return [
-    slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join(''),
+    tabs && tabsBlock(tabs),
+    // The picture leads unless the slide says its code comes first.
+    ...(slide.codeFirst ? [code, viz] : [viz, code]),
     slide.table && tableBlock(slide.table),
     slide.map && mapBlock(slide.map, deck.chapters),
     slide.board && boardBlock(slide.board, deck.suspects),
   ].filter(Boolean).join('');
 }
-return { paint, codeBlock, tableBlock, mapBlock, boardBlock, hasPanel, panelHTML };
+return { paint, codeBlock, tableBlock, mapBlock, boardBlock, tabsBlock, hasPanel, vizHTML, panelHTML };
 })();
 __m["js/deck/main.js"] = (() => {
 // Presentation frame: one slide at a time, the picture kept on screen for a
@@ -4223,7 +4956,8 @@ __m["js/deck/main.js"] = (() => {
 
 const { DECK } = __m["js/deck/slides.js"];
 const { switchTheme, paintToggle, paintFavicon } = __m["js/theme.js"];
-const { codeBlock, panelHTML, hasPanel } = __m["js/deck/panels.js"];
+const { codeBlock, panelHTML, hasPanel, vizHTML } = __m["js/deck/panels.js"];
+const { vizText } = __m["js/deck/viz.js"];
 
 const STORAGE = document.documentElement.dataset.storage || 'deck';
 const store = {
@@ -4240,6 +4974,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // the chapter and shows the session map without being asked.
 const CHAPTERS = DECK.chapters || [];
 const chapterStart = {};
+const tabGroups = {}; // slides that list each other as tabs: `tab: { group, label }`
 const slides = [];
 for (const section of DECK.sections) {
   let last = null;
@@ -4255,6 +4990,7 @@ for (const section of DECK.sections) {
       if (!slide.state) throw new Error(`Section "${section.title}": the first slide needs a state for the picture.`);
       last = slide.state;
     }
+    if (slide.tab) (tabGroups[slide.tab.group] ??= []).push({ label: slide.tab.label, index: slides.length });
     slides.push({ slide, section });
   }
 }
@@ -4301,7 +5037,7 @@ root.innerHTML = `
 const $ = (sel) => root.querySelector(sel);
 const textEl = $('.deck__text'), stageEl = $('.deck__stage'), hostEl = $('.stage__host'), panelEl = $('.deck__panel');
 const overviewEl = $('.overview'), notesEl = $('.notes');
-const cur = { index: -1, section: null, scene: null, figure: null };
+const cur = { index: -1, section: null, scene: null, figure: null, view: 0 };
 
 // ---------- One slide's words ----------
 // What a chapter-end slide announces: the next chapter's question, in the same
@@ -4390,7 +5126,9 @@ function go(i) {
   root.dataset.layout = layout;
   root.dataset.kind = slide.kind || '';
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK) : '';
+  cur.view = slide.viz?.at ?? 0;
+  const tabs = slide.tab && tabGroups[slide.tab.group].map((t) => ({ ...t, current: t.index === i }));
+  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs }) : '';
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -4432,6 +5170,14 @@ function paintTrail(chapter, closed) {
   $('.rows').hidden = !c.rows;
   $('[data-rows]').textContent = c.rows || '';
   $('[data-ends]').innerHTML = c.ends ? `Chapter ends at <b>${esc(c.ends)}</b>` : '';
+}
+// A picture with several views: show another one without leaving the slide.
+function setView(v) {
+  const { slide } = slides[cur.index];
+  const fig = panelEl.querySelector('[data-viz]');
+  if (!fig || !slide.viz?.views?.[v] || v === cur.view) return;
+  cur.view = v;
+  fig.outerHTML = vizHTML(slide, v, true);
 }
 const next = () => go(cur.index + 1);
 const prev = () => go(cur.index - 1);
@@ -4478,6 +5224,8 @@ const toggleTheme = () => store.set('theme', switchTheme($('[data-act="theme"]')
 // ---------- Input ----------
 const ACT = { prev, next, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
 root.addEventListener('click', (e) => {
+  const view = e.target.closest('[data-view]');
+  if (view) return setView(+view.dataset.view);
   const card = e.target.closest('[data-go]');
   if (card) { closeOverview(); return go(+card.dataset.go); }
   if (e.target === overviewEl) return closeOverview();
@@ -4495,6 +5243,7 @@ addEventListener('keydown', (e) => {
   // PageDown / PageUp are what a presentation clicker sends.
   if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
   else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+  else if (k.length === 1 && k >= '1' && k <= '9') setView(+k - 1); // the buttons above a picture
   else if (k === 'Home') go(0);
   else if (k === 'End') go(slides.length - 1);
   else if (k === 'o' || k === 'O') openOverview();
@@ -4526,6 +5275,7 @@ $('.handout').innerHTML = slides.map(({ slide, section }) => `
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
     ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p>${slide.goal ? `<p><b>You leave able to:</b> ${slide.goal}</p>` : ''}<p><b>${esc(upNext(slide, section).label)}:</b> ${upNext(slide, section).text}</p>` : ''}
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
+    ${slide.viz ? vizText(slide.viz).map((line) => `<p>${esc(line)}</p>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
     ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');
 
@@ -4535,7 +5285,7 @@ go(fromHash());
 
 // Handle for checking a build from the console or a test script:
 //   __deck.cur.index   __deck.go(3)   __deck.next()   __deck.slides.length
-window.__deck = { cur, slides, go, next, prev };
+window.__deck = { cur, slides, go, next, prev, setView };
 return {  };
 })();
 </script>

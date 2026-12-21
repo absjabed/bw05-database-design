@@ -1,6 +1,9 @@
 // What a slide can show beside its words when there is no moving picture:
-// code, a table, the session map, the suspect board. Each function returns
+// code, a table, a picture made from data (viz.js), the session map, the
+// suspect board. Each function returns
 // markup; main.js decides where it goes.
+
+import { vizBlock } from './viz.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -67,11 +70,24 @@ export function boardBlock(board, suspects) {
   }).join('')}</div>`;
 }
 
-export const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board);
+// ---------- Tabs ----------
+/** Slides that share `tab.group` list each other above the panel: [{ label, index, current }]. */
+export function tabsBlock(tabs) {
+  return `<nav class="vz__switch vz__tabs" aria-label="Slides in this group">${tabs.map((t) => `<button type="button" data-go="${t.index}" aria-pressed="${t.current}">${esc(t.label)}</button>`).join('')}</nav>`;
+}
 
-export function panelHTML(slide, deck) {
+export const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board || slide.viz);
+
+/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide. */
+export const vizHTML = (slide, at, swapped) => vizBlock(slide.viz, at, { code: codeBlock }, swapped);
+
+export function panelHTML(slide, deck, { view = 0, tabs } = {}) {
+  const code = slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join('');
+  const viz = slide.viz && vizHTML(slide, view);
   return [
-    slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join(''),
+    tabs && tabsBlock(tabs),
+    // The picture leads unless the slide says its code comes first.
+    ...(slide.codeFirst ? [code, viz] : [viz, code]),
     slide.table && tableBlock(slide.table),
     slide.map && mapBlock(slide.map, deck.chapters),
     slide.board && boardBlock(slide.board, deck.suspects),

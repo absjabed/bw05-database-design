@@ -198,6 +198,159 @@
 .cp .cp__next dt { color: var(--accent-ink); }
 .cp .cp__next dd { color: var(--ink); font-weight: 650; }
 
+/* ---------- Pictures made from data (viz.js): bars, columns, timelines, grids, a plot ---------- */
+/* Every size inside a picture is in em, so one font-size scales the whole picture with the window. */
+.vz { margin: 0; min-width: 0; font-size: clamp(12px, 1.14vw, 20px); line-height: 1.3; color: var(--ink-2); }
+.vz__title { margin: 0 0 0.5em 0.2em; font-size: 0.68em; font-weight: 720; letter-spacing: 0.11em; text-transform: uppercase; color: var(--ink-3); }
+.vz__body { padding: 1.05em 1.15em; border: 1px solid var(--line); border-radius: 16px; background: var(--paper-raised); box-shadow: var(--shadow-card); }
+.vz__say { margin: 0.8em 0 0; padding-left: 0.85em; border-left: 3px solid var(--accent); font-size: 1.04em; font-weight: 650; line-height: 1.3; color: var(--ink); text-wrap: pretty; }
+.vz__note { margin: 0.65em 0.2em 0; font-size: 0.84em; color: var(--ink-3); }
+.vz code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.9em var(--font-mono); }
+.deck__panel > .vz.is-swap { animation: swap 0.22s ease-out; }
+
+/* Buttons that switch the view, and tabs that lead to sibling slides. */
+.vz__switch { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 0.75em; font-size: clamp(12px, 1.14vw, 20px); }
+.vz__switch button { padding: 0.4em 0.95em; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper-raised); color: var(--ink-2); font: 650 0.8em var(--font-sans); line-height: 1.25; cursor: pointer; transition: background-color 0.2s, border-color 0.2s, color 0.2s; }
+.vz__switch button:hover { border-color: var(--accent); }
+.vz__switch button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz__tabs { margin: 0; }
+.vz__tabs button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz--side { display: grid; grid-template-columns: minmax(0, 9fr) minmax(0, 10fr); align-items: start; gap: 0.9em; }
+.vz__switch--list { flex-direction: column; flex-wrap: nowrap; gap: 0.36em; margin: 0; font-size: inherit; }
+.vz__switch--list button { padding: 0.55em 0.9em; border-radius: 11px; text-align: left; font-size: 0.92em; font-weight: 600; }
+.vz__main { min-width: 0; }
+
+/* Bars */
+.vz-bars { display: grid; gap: 0.8em; }
+.vz-bar { display: grid; grid-template-columns: minmax(6em, 32%) minmax(0, 1fr) minmax(4.2em, auto); align-items: center; gap: 0.8em; }
+.vz-bar__label { font-weight: 650; color: var(--ink); }
+.vz-bar__label small { display: block; font-size: 0.78em; font-weight: 500; color: var(--ink-3); }
+.vz-bar__track { height: 1.55em; border-radius: 7px; background: var(--paper-sunk); overflow: hidden; }
+.vz-bar__track i { display: block; height: 100%; min-width: 5px; border-radius: 7px; background: var(--ink-3); transform-origin: left; animation: grow-x 0.7s var(--ease-settle) 0.15s backwards; }
+.vz-bar.is-accent .vz-bar__track i { background: var(--accent); }
+.vz-bar__value { text-align: right; font: 700 0.95em var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+.vz-bar.is-accent .vz-bar__value { color: var(--accent-ink); }
+
+/* Columns */
+.vz-cols__bars { display: flex; align-items: flex-end; gap: 0.6em; height: 12.5em; }
+.vz-col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; text-align: center; }
+.vz-col__well { flex: 1; min-height: 0; display: flex; align-items: flex-end; }
+.vz-col__top { flex: none; display: flex; align-items: flex-end; justify-content: center; min-height: 2.5em; margin-bottom: 0.4em; font-size: 0.74em; font-weight: 650; line-height: 1.2; color: var(--ink-3); }
+.vz-col__body { width: 100%; display: flex; flex-direction: column-reverse; gap: 0.3em; padding: 0.4em; border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 10px 10px 0 0; background: var(--paper-sunk); transform-origin: bottom; animation: grow-y 0.6s var(--ease-settle) 0.1s backwards; }
+.vz-col:nth-child(2) .vz-col__body { animation-delay: 0.18s; }
+.vz-col:nth-child(3) .vz-col__body { animation-delay: 0.26s; }
+.vz-col:nth-child(4) .vz-col__body { animation-delay: 0.34s; }
+.vz-col:nth-child(5) .vz-col__body { animation-delay: 0.42s; }
+.vz-col.is-accent .vz-col__body { border-color: var(--accent); background: var(--accent); }
+.vz-col.is-accent .vz-col__top { color: var(--accent-ink); font-weight: 750; }
+.vz-col.is-dim .vz-col__body { opacity: 0.45; }
+.vz-cols__labels { display: flex; gap: 0.6em; padding-top: 0.55em; border-top: 2px solid var(--line-strong); }
+.vz-col__label { flex: 1; min-width: 0; text-align: center; font-size: 0.82em; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.vz-col__label small { display: block; margin-top: 0.15em; font-size: 0.88em; font-weight: 500; color: var(--ink-3); }
+.vz-col__label.is-accent { color: var(--accent-ink); }
+.vz-cols__bars--stack { height: auto; min-height: 9em; }
+.vz-cols__bars--stack .vz-col__body { padding: 0.35em; }
+.vz-cols__bars--stack .vz-chip { display: block; padding: 0.4em 0.3em; text-align: center; overflow-wrap: anywhere; }
+.vz-chip { display: inline-block; padding: 0.28em 0.6em; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 0.8em; font-weight: 650; line-height: 1.2; }
+.vz-chip.is-hit { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-chip.is-new { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+
+/* Lanes */
+.vz-lanes { --lane: 2.9em; display: grid; grid-template-columns: minmax(5.2em, auto) minmax(0, 1fr); column-gap: 0.9em; }
+.vz-lanes__labels, .vz-lanes__area { display: grid; grid-template-rows: var(--rows); row-gap: 0.45em; }
+.vz-lanes__area { position: relative; }
+.vz-lane__label { align-self: center; font-size: 0.9em; font-weight: 720; line-height: 1.15; color: var(--ink); }
+.vz-lane__label small { display: block; margin-top: 0.1em; font-size: 0.78em; font-weight: 500; color: var(--ink-3); }
+.vz-lane__track { position: relative; border-radius: 9px; background: color-mix(in oklab, var(--paper-sunk) 60%, transparent); }
+.vz-lanes__ticks, .vz-lanes__spans { position: relative; }
+.vz-lanes__ticks span { position: absolute; bottom: 0; translate: -50% 0; font: 600 0.68em var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+.vz-seg { position: absolute; top: 0.28em; bottom: 0.28em; display: flex; align-items: center; padding: 0 0.6em; border: 1px solid var(--line-strong); border-radius: 7px; background: var(--paper); color: var(--ink); font-size: 0.78em; font-weight: 650; line-height: 1.1; white-space: nowrap; overflow: hidden; transform-origin: left; animation: grow-x 0.55s var(--ease-settle) 0.1s backwards; }
+.vz-dot:empty { padding: 0.3em 0.34em; border-color: var(--ink-3); background: var(--ink-3); }
+.vz-dot { position: absolute; top: 50%; translate: -50% -50%; padding: 0.28em 0.65em; border: 1px solid var(--line-strong); border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 0.74em; font-weight: 700; white-space: nowrap; animation: pop 0.4s var(--ease-pop) 0.25s backwards; }
+.vz-seg.is-accent, .vz-dot.is-accent { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-seg.is-soft, .vz-dot.is-soft { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+.vz-seg.is-dim, .vz-dot.is-dim { border-color: var(--line); background: var(--paper-sunk); color: var(--ink-3); }
+.vz-seg.is-ghost, .vz-dot.is-ghost { border-style: dashed; background: none; color: var(--ink-3); }
+.vz-seg.is-bad, .vz-dot.is-bad { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz-seg.is-ticks { border-color: var(--line-strong); background: repeating-linear-gradient(90deg, var(--line-strong) 0 2px, var(--paper) 2px 0.55em); color: var(--ink); }
+.vz-seg.is-ticks.is-on { border-color: var(--accent); background: repeating-linear-gradient(90deg, var(--accent) 0 2px, var(--accent-100) 2px 0.55em); }
+.vz-mark { font-style: normal; position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed var(--accent); pointer-events: none; animation: fade 0.4s 0.35s backwards; }
+.vz-mark b { position: absolute; top: 0; left: -1px; translate: -50% 0; padding: 0.18em 0.55em; border-radius: 6px; background: var(--accent); color: var(--on-accent); font-size: 0.72em; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+.vz-mark[data-align="left"] b { translate: 0 0; border-radius: 0 6px 6px 0; }
+.vz-mark[data-align="right"] b { translate: -100% 0; border-radius: 6px 0 0 6px; }
+.vz-span { position: absolute; top: 0.2em; height: 0.75em; border: 2px solid var(--ink-3); border-top: 0; border-radius: 0 0 7px 7px; }
+.vz-span b { position: absolute; top: 100%; left: 50%; translate: -50% 0.2em; font-size: 0.76em; font-weight: 720; color: var(--ink); white-space: nowrap; }
+.vz-span--left b { left: 100%; translate: -100% 0.2em; }
+.vz-span--right b { left: 0; translate: 0 0.2em; }
+
+/* Cells */
+.vz__body--cells { padding: 0.75em 0.8em; }
+.vz-grid { width: 100%; border-collapse: separate; border-spacing: 0.32em; }
+.vz-grid th { padding: 0.15em 0.5em 0.25em; text-align: left; vertical-align: bottom; font-size: 0.68em; font-weight: 720; letter-spacing: 0.08em; line-height: 1.2; text-transform: uppercase; color: var(--ink-3); }
+.vz-grid th.is-hit { color: var(--accent-ink); }
+.vz-grid th code { padding: 0; background: none; font-size: 1.2em; letter-spacing: 0; text-transform: none; overflow-wrap: anywhere; }
+.vz-grid tbody th { padding: 0.2em 0.7em 0.2em 0.1em; vertical-align: middle; font-size: 0.86em; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: nowrap; }
+.vz-grid td { padding: 0.42em 0.62em; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--paper); color: var(--ink); font: 560 0.86em var(--font-mono); line-height: 1.25; transition: background-color 0.3s, opacity 0.3s; }
+.vz-grid--text td { font: 600 0.9em var(--font-sans); }
+.vz-grid td small { display: block; font: 500 0.84em var(--font-sans); color: var(--ink-3); }
+.vz-grid td.is-hit { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.vz-grid td.is-hit small { color: inherit; opacity: 0.85; }
+.vz-grid td.is-soft { border-color: var(--accent-200); background: var(--accent-100); color: var(--accent-ink); }
+.vz-grid td.is-out { opacity: 0.5; }
+.vz-grid td.is-gone { border-style: dashed; background: none; color: var(--ink-4); text-decoration: line-through; }
+.vz-grid td.is-empty { border-style: dashed; background: none; color: var(--ink-3); }
+.vz-grid td.is-bad { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.vz-grid td.has-chips { display: table-cell; }
+.vz-grid td.has-chips .vz-chip { margin: 0.12em 0.3em 0.12em 0; font-family: var(--font-sans); }
+.vz-grid td.has-chips.is-out { opacity: 0.5; }
+
+/* Plot */
+.vz-plot { display: block; width: 100%; height: auto; overflow: visible; }
+.vz-plot__pt circle { fill: var(--ink-3); transition: fill 0.3s; }
+.vz-plot__pt text { font: 600 2.35px var(--font-sans); fill: var(--ink-2); }
+.vz-plot__pt.is-far { opacity: 0.5; }
+.vz-plot__pt.is-near circle { fill: var(--accent); }
+.vz-plot__pt.is-near text { font-weight: 760; fill: var(--ink); }
+.vz-plot__reach { fill: color-mix(in oklab, var(--accent) 12%, transparent); stroke: var(--accent); stroke-width: 0.3; stroke-dasharray: 1.1 0.9; animation: fade 0.5s 0.2s backwards; }
+.vz-plot__q path { fill: var(--accent); stroke: var(--paper-raised); stroke-width: 0.5; }
+.vz-plot__key { display: flex; flex-wrap: wrap; gap: 0.3em 1.4em; margin: 0.5em 0 0; font-size: 0.76em; font-weight: 600; color: var(--ink-3); }
+.vz-plot__key span { display: inline-flex; align-items: center; gap: 0.45em; }
+.vz-plot__key i { width: 0.7em; height: 0.7em; border-radius: 50%; background: var(--ink-3); }
+.vz-plot__key i.is-near { background: var(--accent); }
+.vz-plot__key i.is-q { border-radius: 2px; rotate: 45deg; background: var(--accent); }
+
+/* Card */
+.vz-card h3 { margin: 0; font-size: 1.5em; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
+.vz-card > p { margin: 0.35em 0 0; font: 600 0.82em var(--font-mono); color: var(--accent-ink); }
+.vz-card dl { display: grid; gap: 0.75em; margin: 0.95em 0 0; }
+.vz-card dt { margin-bottom: 0.15em; font-size: 0.66em; font-weight: 720; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+.vz-card dd { margin: 0; font-size: 0.96em; line-height: 1.32; color: var(--ink-2); }
+
+/* Sides */
+.vz__body--sides { padding: 0; border: 0; background: none; box-shadow: none; }
+.vz-sides { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 0.5em; }
+.vz-side { display: grid; gap: 0.5em; min-width: 0; }
+.vz-side .codefig--compact { margin-top: 0; transition: opacity 0.3s; }
+.vz-side .codefig--compact .codeblock { font-size: 0.74em; }
+.vz-side__role { justify-self: start; padding: 0.22em 0.75em; border: 1px solid transparent; border-radius: 99px; font-size: 0.7em; font-weight: 720; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-side.is-truth .vz-side__role { background: var(--accent); color: var(--on-accent); }
+.vz-side.is-truth .codefig { box-shadow: 0 0 0 3px var(--accent); }
+.vz-side.is-made .vz-side__role { border: 1px dashed var(--line-strong); color: var(--ink-3); }
+.vz-side.is-made .codefig { opacity: 0.7; }
+.vz-sides__way { font-style: normal; font-size: 2.6em; font-weight: 300; line-height: 1; color: var(--accent); }
+
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes pop { from { opacity: 0; scale: 0.6; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes swap { from { opacity: 0.4; } }
+@media (max-width: 859px), (max-aspect-ratio: 1/1) {
+  .vz--side { grid-template-columns: minmax(0, 1fr); }
+  .vz-sides { grid-template-columns: minmax(0, 1fr); }
+  .vz-sides__way { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }
+
 /* ---------- Keyframes ---------- */
 @keyframes rise { from { opacity: 0; transform: translateX(var(--slide, 26px)); } }
 @keyframes sheet-in { from { opacity: 0; translate: -50% 14px; } }

@@ -8,7 +8,8 @@
 
 import { DECK } from './slides.js';
 import { switchTheme, paintToggle, paintFavicon } from '../theme.js';
-import { codeBlock, panelHTML, hasPanel } from './panels.js';
+import { codeBlock, panelHTML, hasPanel, vizHTML } from './panels.js';
+import { vizText } from './viz.js';
 
 const STORAGE = document.documentElement.dataset.storage || 'deck';
 const store = {
@@ -25,6 +26,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // the chapter and shows the session map without being asked.
 const CHAPTERS = DECK.chapters || [];
 const chapterStart = {};
+const tabGroups = {}; // slides that list each other as tabs: `tab: { group, label }`
 const slides = [];
 for (const section of DECK.sections) {
   let last = null;
@@ -40,6 +42,7 @@ for (const section of DECK.sections) {
       if (!slide.state) throw new Error(`Section "${section.title}": the first slide needs a state for the picture.`);
       last = slide.state;
     }
+    if (slide.tab) (tabGroups[slide.tab.group] ??= []).push({ label: slide.tab.label, index: slides.length });
     slides.push({ slide, section });
   }
 }
@@ -86,7 +89,7 @@ root.innerHTML = `
 const $ = (sel) => root.querySelector(sel);
 const textEl = $('.deck__text'), stageEl = $('.deck__stage'), hostEl = $('.stage__host'), panelEl = $('.deck__panel');
 const overviewEl = $('.overview'), notesEl = $('.notes');
-const cur = { index: -1, section: null, scene: null, figure: null };
+const cur = { index: -1, section: null, scene: null, figure: null, view: 0 };
 
 // ---------- One slide's words ----------
 // What a chapter-end slide announces: the next chapter's question, in the same
@@ -175,7 +178,9 @@ function go(i) {
   root.dataset.layout = layout;
   root.dataset.kind = slide.kind || '';
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK) : '';
+  cur.view = slide.viz?.at ?? 0;
+  const tabs = slide.tab && tabGroups[slide.tab.group].map((t) => ({ ...t, current: t.index === i }));
+  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs }) : '';
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -217,6 +222,14 @@ function paintTrail(chapter, closed) {
   $('.rows').hidden = !c.rows;
   $('[data-rows]').textContent = c.rows || '';
   $('[data-ends]').innerHTML = c.ends ? `Chapter ends at <b>${esc(c.ends)}</b>` : '';
+}
+// A picture with several views: show another one without leaving the slide.
+function setView(v) {
+  const { slide } = slides[cur.index];
+  const fig = panelEl.querySelector('[data-viz]');
+  if (!fig || !slide.viz?.views?.[v] || v === cur.view) return;
+  cur.view = v;
+  fig.outerHTML = vizHTML(slide, v, true);
 }
 const next = () => go(cur.index + 1);
 const prev = () => go(cur.index - 1);
@@ -263,6 +276,8 @@ const toggleTheme = () => store.set('theme', switchTheme($('[data-act="theme"]')
 // ---------- Input ----------
 const ACT = { prev, next, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
 root.addEventListener('click', (e) => {
+  const view = e.target.closest('[data-view]');
+  if (view) return setView(+view.dataset.view);
   const card = e.target.closest('[data-go]');
   if (card) { closeOverview(); return go(+card.dataset.go); }
   if (e.target === overviewEl) return closeOverview();
@@ -280,6 +295,7 @@ addEventListener('keydown', (e) => {
   // PageDown / PageUp are what a presentation clicker sends.
   if (k === 'ArrowRight' || k === 'ArrowDown' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
   else if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+  else if (k.length === 1 && k >= '1' && k <= '9') setView(+k - 1); // the buttons above a picture
   else if (k === 'Home') go(0);
   else if (k === 'End') go(slides.length - 1);
   else if (k === 'o' || k === 'O') openOverview();
@@ -311,6 +327,7 @@ $('.handout').innerHTML = slides.map(({ slide, section }) => `
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
     ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p>${slide.goal ? `<p><b>You leave able to:</b> ${slide.goal}</p>` : ''}<p><b>${esc(upNext(slide, section).label)}:</b> ${upNext(slide, section).text}</p>` : ''}
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
+    ${slide.viz ? vizText(slide.viz).map((line) => `<p>${esc(line)}</p>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
     ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');
 
@@ -320,4 +337,4 @@ go(fromHash());
 
 // Handle for checking a build from the console or a test script:
 //   __deck.cur.index   __deck.go(3)   __deck.next()   __deck.slides.length
-window.__deck = { cur, slides, go, next, prev };
+window.__deck = { cur, slides, go, next, prev, setView };

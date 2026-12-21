@@ -12,6 +12,10 @@
 // A slide (besides title, text, points, figure, state, kind, eyebrow, byline, notes):
 //   code     { text, title?, lang?, hl? } or a list of them: beside the words; under them when there is a picture
 //   table    { head?, rows, hl?, note? }
+//   viz      { kind, …data, views?, at?, say?, note? }  a picture made from data:
+//            bars, columns, lanes (a timeline), cells (a grid), plot, card, sides.
+//            See viz.js. `codeFirst: true` puts the slide's code above it.
+//   tab      { group, label }  slides of one group list each other above the panel
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)
 //   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
