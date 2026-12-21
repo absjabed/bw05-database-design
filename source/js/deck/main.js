@@ -30,7 +30,11 @@ for (const section of DECK.sections) {
   let last = null;
   for (const slide of section.slides) {
     if (slide.kind === 'checkpoint') slide.map ??= { done: section.chapter ?? -1 };
-    if (section.chapter != null) chapterStart[section.chapter] ??= slides.length;
+    if (section.chapter != null && chapterStart[section.chapter] == null) {
+      chapterStart[section.chapter] = slides.length;
+      // A chapter's first slide shows the question the chapter checks.
+      slide.opens = CHAPTERS[section.chapter];
+    }
     if (section.createScene) {
       slide.state ??= last;
       if (!slide.state) throw new Error(`Section "${section.title}": the first slide needs a state for the picture.`);
@@ -85,11 +89,20 @@ const overviewEl = $('.overview'), notesEl = $('.notes');
 const cur = { index: -1, section: null, scene: null, figure: null };
 
 // ---------- One slide's words ----------
+// What a chapter-end slide announces: the next chapter's question, in the same
+// words that chapter's first slide shows, unless the slide brings its own.
+const upNext = (slide, section) => ({
+  label: slide.nextLabel || 'Next we check',
+  text: slide.next ?? esc(CHAPTERS[(section.chapter ?? 0) + 1]?.question),
+});
+
 function renderText({ slide, section }, dir) {
   const kind = slide.kind || (section.createScene ? 'scene' : 'statement');
   const chapter = CHAPTERS[section.chapter];
   const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
+  const question = slide.opens?.question;
+  const next = kind === 'checkpoint' && upNext(slide, section);
   // A section's `caveat` ("Round example numbers") sits under every figure in
   // it, so the room knows what the big number is; a slide may override it.
   const caveat = slide.caveat ?? (slide.figure ? section.caveat : '');
@@ -97,15 +110,17 @@ function renderText({ slide, section }, dir) {
   page.className = `page page--${kind}`;
   page.style.setProperty('--slide', `${dir * 26}px`);
   page.innerHTML = [
-    (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
+    question
+      ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>`
+      : (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
     slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
     slide.points && `<ul class="page__points">${slide.points.map((p) => `<li><span>${p}</span></li>`).join('')}</ul>`,
     kind === 'checkpoint' && `<dl class="cp">
       <div><dt>We now know</dt><dd>${slide.know}</dd></div>
-      <div><dt>${esc(slide.mondayLabel || 'On Monday')}</dt><dd>${slide.monday}</dd></div>
-      <div class="cp__next"><dt>Next question</dt><dd>${slide.next}</dd></div></dl>`,
+      ${slide.goal ? `<div><dt>You leave able to</dt><dd>${slide.goal}</dd></div>` : ''}
+      ${next.text ? `<div class="cp__next"><dt>${esc(next.label)}</dt><dd>${next.text}</dd></div>` : ''}</dl>`,
     // Beside a moving picture, a short snippet sits under the words.
     section.createScene && slide.code && codeBlock([].concat(slide.code)[0], true),
     slide.figure && `<div class="figure"><b data-figure></b><span>${esc(slide.figure.label)}</span></div>`,
@@ -284,12 +299,12 @@ const fromHash = () => Math.max(1, parseInt(location.hash.replace(/^#\/?/, ''), 
 addEventListener('hashchange', () => go(fromHash()));
 
 // ---------- Handout for printing ----------
-$('.handout').innerHTML = slides.map(({ slide }) => `
-  <li><h3>${esc(slide.title)}</h3>
+$('.handout').innerHTML = slides.map(({ slide, section }) => `
+  <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
-    ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p><p><b>On Monday:</b> ${slide.monday}</p><p><b>Next question:</b> ${slide.next}</p>` : ''}
+    ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p>${slide.goal ? `<p><b>You leave able to:</b> ${slide.goal}</p>` : ''}<p><b>${esc(upNext(slide, section).label)}:</b> ${upNext(slide, section).text}</p>` : ''}
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
     ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');

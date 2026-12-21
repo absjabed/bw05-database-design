@@ -6,26 +6,29 @@ import { createDiagramScene } from '../engine/diagram.js';
 // ---------- The session ----------
 // `rows` is the size of the Orders table at that point of the story.
 // `ends` is the planned clock offset at which the chapter should be finished.
+// `question` is what the chapter checks. It is shown twice, in the same words:
+// as "Next we check" on the slide that closes the chapter before, and above
+// the title of the chapter's own first slide.
 export const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
-  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14' },
-  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24' },
+  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15', question: 'What is in the database, and how do we ask it?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14', question: 'When does a system need a second kind of database?' },
+  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24', question: 'What does this change in your job?' },
 ];
 
 // ---------- The case file ----------
 // Cards are turned in this order: `board: { turned: n }` shows the first n face up.
 export const SUSPECTS = [
-  { name: 'The table design', verdict: 'Accomplice', why: 'Tags squeezed into one text column, searched with <code>LIKE \'%sale%\'</code>' },
-  { name: 'A long transaction', verdict: 'Accomplice', why: 'A bulk archive job blocks every reader: the 30-second timeouts' },
+  { name: 'The table design', verdict: 'Partner in crime', why: 'Tags squeezed into one text column, searched with <code>LIKE \'%sale%\'</code>' },
+  { name: 'A long transaction', verdict: 'Partner in crime', why: 'A bulk archive job blocks every reader: the 30-second timeouts' },
   { name: 'A missing index', verdict: 'Guilty', why: 'No index on <code>CustomerId</code>: the whole table is read, and the table grows' },
-  { name: 'N+1 queries', verdict: 'Accomplice', why: '51 statements per page multiply every other delay' },
-  { name: 'OFFSET paging', verdict: 'Accomplice', why: 'Deep pages read thousands of rows and throw them away' },
+  { name: 'N+1 queries', verdict: 'Partner in crime', why: '51 statements per page multiply every other delay' },
+  { name: 'OFFSET paging', verdict: 'Partner in crime', why: 'Deep pages read thousands of rows and throw them away' },
   { name: 'Unbounded growth', verdict: 'Motive', why: 'Nothing is ever archived' },
 ];
 

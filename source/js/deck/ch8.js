@@ -8,7 +8,7 @@ export const ch8 = [
         title: 'Case closed',
         text: 'Nothing was deployed. The data grew, and five quiet habits grew with it.',
         board: { turned: 6 },
-        notes: 'Read the six verdicts once, left to right. One culprit, four accomplices, one motive. Ask who had the missing index as prime suspect at the start.',
+        notes: 'Read the six verdicts once, left to right. One culprit, four partners in crime, one motive. Ask who had the missing index as prime suspect at the start.',
       },
       {
         title: 'Why an API slows down as data grows',
@@ -31,13 +31,13 @@ export const ch8 = [
     slides: [
       {
         title: 'Restore to a chosen minute',
-        text: 'Full, differential and transaction log backups together make it possible. The log again.',
+        text: 'Full, differential and transaction log backups together make it possible.',
         figure: { value: '14:32', label: 'one minute before the bad DELETE' },
-        notes: 'This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
+        notes: 'The transaction log again: the same log that made a commit durable in chapter 3. This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
       },
       {
         title: 'Two numbers to know for every system',
-        text: 'Every store from chapter 7 needs its own answers.',
+        text: 'Every database and every extra store needs its own answers.',
         table: {
           rows: [
             ['RPO', 'How much data may be lost? “The last five minutes.”'],
@@ -65,7 +65,7 @@ export const ch8 = [
     chapter: 8, title: 'Take away',
     slides: [
       {
-        title: 'Four things each, from Monday',
+        title: 'Four things each to take back',
         table: {
           head: ['Frontend', 'DevOps'],
           rows: [
@@ -83,18 +83,18 @@ export const ch8 = [
         skip: true,
         table: {
           rows: [
-            ['Field guide', 'Debugging commands and expert tips for every database we run. Shared after this session.'],
+            ['Field guide', 'Debugging commands and expert tips for every database we run.'],
             ['Videos', '“Primary Key vs Secondary Key” and “backend leaking Postgres database connections”'],
             ['Practice', 'SQL Noir and SQL Murder Mystery: detective cases solved with queries'],
             ['Next session', 'BW-06, Architecture Design: caching, queues and scaling the services around this data'],
           ],
         },
-        notes: 'The field guide also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
+        notes: 'Say when and where the field guide will be shared. It also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
       },
       {
         kind: 'checkpoint', title: 'The full map',
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
-        monday: 'Pick one line from the last slide and check it in your own system.',
+        nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
         notes: 'Planned clock: 2:24. The remaining minutes are for questions.',
       },

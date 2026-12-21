@@ -20,7 +20,7 @@ CREATE TABLE Orders (
   OrderId    bigint    NOT NULL PRIMARY KEY,
   CustomerId int       NOT NULL,
   OrderDate  datetime2 NOT NULL,
-  ... );            -- the rest: chapter 2`;
+  ... );            -- more columns follow`;
 
 export const ch1 = [
   {
@@ -53,9 +53,9 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
       },
       {
         title: 'Four tables, three foreign keys',
-        text: 'An order line points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
+        text: 'An order line is one product on one order. It points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
         state: { nodes: { orders: orders(), customers: customers(), lines: lines({ cls: 'is-active', tag: '2 foreign keys', tagTone: 'accent' }), products: products() }, links: { ...toCustomer(), ...fromLines } },
-        notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
+        notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Other systems call this table OrderItems, OrderDetails or line items: the same thing. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
       },
     ],
   },
@@ -113,25 +113,23 @@ CustomerId   OrderCount
     slides: [
       {
         title: 'Five places to look in SSMS',
-        text: 'PostgreSQL runs almost the same SQL with different tools. The differences are in the handout.',
+        text: 'PostgreSQL runs almost the same SQL. Its tool, pgAdmin, has the same five places.',
         table: {
           rows: [
             ['Object Explorer', 'The tree on the left: databases, tables, columns, keys, indexes.'],
             ['Query window', 'Where the SQL is. Select one statement, press F5, and only that runs.'],
             ['Results', 'The rows that came back, as a grid.'],
-            ['Messages', 'Row counts and errors. In chapter 4, how many pages were read.'],
-            ['Execution plan button', 'Shows the route the database took. We press it in chapter 4.'],
+            ['Messages', 'Row counts, errors, and how many pages a query read.'],
+            ['Execution plan button', 'Shows the route the database took to answer a query.'],
           ],
           hl: 4,
         },
-        notes: 'Point at each of the five on the real SSMS window if it is still on screen; otherwise this slide is enough. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears with the next query that runs. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
+        notes: 'Point at each of the five on the real SSMS window if it is still on screen; otherwise this slide is enough. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears with the next query that runs. Messages and the plan button are used in chapter 4, in L3. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys, and four SQL moves answer most questions. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        monday: '<b>Frontend:</b> for any screen, ask which tables and columns feed it. <b>DevOps:</b> connect read-only and look at the tables behind the service you deploy.',
-        next: 'Who decided the tables look like this, and did they decide well?',
-        notes: 'No suspect card yet: we have a clue, not a verdict. Planned clock: 0:15.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:15.',
       },
     ],
   },

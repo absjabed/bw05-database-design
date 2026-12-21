@@ -45,7 +45,7 @@ export const ch7 = [
     slides: [
       {
         title: 'Rung one: an exact match is a seek',
-        text: 'Find order <code>ORD-1001</code>. The sorted index from chapter 4 walks straight to it.',
+        text: 'Find order <code>ORD-1001</code>. A sorted index walks straight to it.',
         state: { nodes: { query: query({ tag: 'equals ORD-1001' }), sorted: sorted({ cls: 'is-active', tag: 'seek: one entry', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Four rungs, about 40 seconds each, each a different question. Rung one is the lookup from chapter 4: three or four levels of a tree, whatever the table size.',
       },
@@ -178,7 +178,7 @@ export const ch7 = [
         text: 'Elasticsearch, OpenSearch. The question: which rows contain this word, best match first?',
         table: store(
           'Product or site search with typos and ranking. Log search.',
-          'The word-to-rows index from rung three, with ranking.',
+          'An index from each word to the rows that contain it, with ranking.',
           'The source of truth: it is fed from the main database and runs slightly behind.',
           'Deep paging is slow there too, for the same reason as <code>OFFSET</code>.',
         ),
@@ -282,9 +282,7 @@ export const ch7 = [
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        monday: '<b>Frontend:</b> when someone proposes a new database, ask which question it answers that the current one cannot. <b>DevOps:</b> ask the same, and who will run it.',
-        next: 'What does all of this change in your job on Monday?',
-        notes: 'No suspect card in this chapter: the board stays at six of six. Planned clock: 2:14.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:14.',
       },
     ],
   },

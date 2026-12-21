@@ -59,7 +59,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'ACID in four plain lines',
-        text: 'The log in the last line comes back twice today: replicas and backups.',
+        text: 'The transaction log does more than survive a crash: replicas and backups are built on it.',
         table: {
           rows: [
             ['Atomic', 'All or nothing.'],
@@ -212,7 +212,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         title: 'Second suspect: a long transaction',
         text: 'The failures at exactly 30 seconds are readers queueing behind the archive job.',
         board: { turned: 2, fresh: 1 },
-        notes: 'Accomplice, not the culprit: it explains the timeouts, but not why the page takes 9 seconds when nobody is blocking.',
+        notes: 'A partner in crime, not the culprit: it explains the timeouts, but not why the page takes 9 seconds when nobody is blocking.',
       },
       {
         kind: 'statement', title: 'Slow every time: the query. Slow in bursts: blocking.',
@@ -222,11 +222,9 @@ WHERE ProductId = 1001 AND Qty > 0;
       {
         kind: 'checkpoint', title: 'Clashes are detected or locked out',
         know: 'Changes are all or nothing. A clash is either detected or locked out. A lock makes others wait.',
-        monday: '<b>Frontend:</b> handle <code>409</code>, and do not blindly retry writes. <b>DevOps:</b> look for the head blocker before restarting.',
-        next: 'With nobody blocking, the page is still slow. Why does one query read ten million rows?',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'BW-06 returns to retried writes with duplicate orders. Planned clock: 0:51.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:51.',
       },
     ],
   },

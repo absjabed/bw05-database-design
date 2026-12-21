@@ -111,9 +111,7 @@ export const ch0 = [
       {
         kind: 'checkpoint', title: 'Two acts, eight stops',
         know: 'The case, and the route for today. The strip at the top always shows where we are.',
-        mondayLabel: 'You leave able to',
-        monday: '<b>Read a database design</b>, and <b>explain why a query is slow</b>.',
-        next: 'What does this data look like, and how do we ask it anything?',
+        goal: '<b>Read a database design</b>, and <b>explain why a query is slow</b>.',
         notes: 'Act 1 before the break: why is it slow. Act 2 after: change it, grow it, choose where it lives. The counter beside the strip shows how big the Orders table is at each stop: 1K, 10K, 100K, 10M, 1B.',
       },
     ],

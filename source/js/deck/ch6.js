@@ -39,7 +39,7 @@ export const ch6 = [
         text: 'Climb only when the rung below is exhausted. Each rung adds running cost.',
         table: {
           rows: [
-            ['1. Fix queries and indexes', 'Done, before the break.'],
+            ['1. Fix queries and indexes', 'No new hardware. Always the first rung.'],
             ['2. Bigger server', 'More memory and CPU. Buys time, has a ceiling.'],
             ['3. Archive and partition', 'Less data in the way. Still one server.'],
             ['4. Read replicas', 'Copies that take the reads.'],
@@ -157,10 +157,8 @@ export const ch6 = [
       {
         kind: 'checkpoint', title: 'Every rung has a price',
         know: 'The ladder: partition, replicate, shard, and what each rung costs.',
-        monday: '<b>Frontend:</b> design for lag after a save. <b>DevOps:</b> know which rung each system you run is on.',
-        next: 'Some questions do not fit a relational database at any size. Where should that data live?',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. Planned clock: 1:56.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which rung each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:56.',
       },
     ],
   },

@@ -14,7 +14,9 @@
 //   table    { head?, rows, hl?, note? }
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)
-//   kind: 'checkpoint' with know, monday, next: the last slide of a chapter
+//   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
+//         next chapter's question by itself; `next` and `nextLabel` replace it,
+//         and `goal` adds a "You leave able to" line
 //   live     the script to run in SSMS   vote  a question for the Meet chat
 //   refs     ['BW-02'] other sessions this slide links to
 //   aside    a small line under the words   skip: true  may be dropped when late

@@ -32,7 +32,7 @@ export const ch5 = [
     slides: [
       {
         title: 'The fix is a schema change',
-        text: 'The index from chapter 4 is a change to the database itself. This chapter: how such a change reaches production.',
+        text: 'Adding the missing index changes the database itself, not the code. Somebody has to carry that change to production.',
         state: { nodes: { code: code(), server: server({ cls: 'is-active', tag: 'needs a new index', tagTone: 'accent' }) }, links: { direct: { from: 'code', to: 'server', dashed: true } } },
         notes: 'Welcome back. Act 1 found the culprit and the fix: one index on Orders.CustomerId. That fix is not a code change. It is a change to a production database, and somebody has to carry it there safely. Act 2 starts with that. First, what sits between the C# code and SQL Server. The row counter stays at 10M.',
       },
@@ -243,7 +243,7 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       {
         title: 'Two contexts, two transactions',
         skip: true,
-        text: 'Save through both and one can succeed while the other fails. The all-or-nothing of chapter 3 no longer covers both.',
+        text: 'Save through both and one can succeed while the other fails. All-or-nothing holds inside one context only.',
         refs: ['BW-06'],
         code: {
           title: 'C#', lang: 'cs', hl: [2],
@@ -292,7 +292,7 @@ dotnet ef migrations script --idempotent \\
           nodes: { build: build(), script: script({ cls: 'is-active', tag: 'its own account', tagTone: 'accent' }), database: database(), appOld: appOld() },
           links: { make: { from: 'build', to: 'script' }, apply: { from: 'script', to: 'database', flow: true }, ...oldServes },
         },
-        notes: 'Once: one step, in one place, not every app instance at startup. Its own account: the migration login may change the schema; the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find on Monday. Point at the box on the right: version 1 is serving traffic while the schema changes under it.',
+        notes: 'Once: one step, in one place, not every app instance at startup. Its own account: the migration login may change the schema; the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Point at the box on the right: version 1 is serving traffic while the schema changes under it.',
       },
       {
         title: 'Only then is the new app deployed',
@@ -418,9 +418,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and rolled back.',
-        monday: '<b>Frontend:</b> in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. <b>DevOps:</b> find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is.',
-        next: 'The fixes are live and the table keeps growing. What happens when one server is not enough?',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. Planned clock: 1:46.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:46.',
       },
     ],
   },

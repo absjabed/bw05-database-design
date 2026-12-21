@@ -646,6 +646,10 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .rows b { font: 750 14px var(--font-mono); color: var(--ink); }
 
 /* ---------- Words: labels this talk adds ---------- */
+/* The chapter's question, on the chapter's first slide. Drawn like the "Next we
+   check" box of the slide before it, so the two read as one pair. */
+.page__q { margin: 0 0 1.1em; max-width: 40ch; padding-left: 0.95em; border-left: 3px solid var(--accent); font-size: clamp(14.5px, 1.3vw, 22px); font-weight: 650; line-height: 1.3; color: var(--ink); }
+.page__q b { display: block; margin-bottom: 0.3em; font-size: clamp(10px, 0.78vw, 13px); font-weight: 720; letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent-ink); }
 .page code, .cp code, .tbl code, .card code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.88em var(--font-mono); letter-spacing: -0.01em; }
 .ref { display: inline-block; margin-left: 0.8em; padding: 0.1em 0.55em; border: 1px solid var(--line-strong); border-radius: 6px; font: 650 0.92em var(--font-mono); letter-spacing: 0; color: var(--ink-3); }
 .page__live { display: inline-flex; align-items: center; gap: 0.65em; margin: 0 0 1.1em; padding: 0.4em 0.9em; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: clamp(11px, 0.92vw, 15px); font-weight: 720; letter-spacing: 0.07em; text-transform: uppercase; }
@@ -1542,26 +1546,29 @@ const { createDiagramScene } = __m["js/engine/diagram.js"];
 // ---------- The session ----------
 // `rows` is the size of the Orders table at that point of the story.
 // `ends` is the planned clock offset at which the chapter should be finished.
+// `question` is what the chapter checks. It is shown twice, in the same words:
+// as "Next we check" on the slide that closes the chapter before, and above
+// the title of the chapter's own first slide.
 const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
-  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14' },
-  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24' },
+  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15', question: 'What is in the database, and how do we ask it?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14', question: 'When does a system need a second kind of database?' },
+  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24', question: 'What does this change in your job?' },
 ];
 
 // ---------- The case file ----------
 // Cards are turned in this order: `board: { turned: n }` shows the first n face up.
 const SUSPECTS = [
-  { name: 'The table design', verdict: 'Accomplice', why: 'Tags squeezed into one text column, searched with <code>LIKE \'%sale%\'</code>' },
-  { name: 'A long transaction', verdict: 'Accomplice', why: 'A bulk archive job blocks every reader: the 30-second timeouts' },
+  { name: 'The table design', verdict: 'Partner in crime', why: 'Tags squeezed into one text column, searched with <code>LIKE \'%sale%\'</code>' },
+  { name: 'A long transaction', verdict: 'Partner in crime', why: 'A bulk archive job blocks every reader: the 30-second timeouts' },
   { name: 'A missing index', verdict: 'Guilty', why: 'No index on <code>CustomerId</code>: the whole table is read, and the table grows' },
-  { name: 'N+1 queries', verdict: 'Accomplice', why: '51 statements per page multiply every other delay' },
-  { name: 'OFFSET paging', verdict: 'Accomplice', why: 'Deep pages read thousands of rows and throw them away' },
+  { name: 'N+1 queries', verdict: 'Partner in crime', why: '51 statements per page multiply every other delay' },
+  { name: 'OFFSET paging', verdict: 'Partner in crime', why: 'Deep pages read thousands of rows and throw them away' },
   { name: 'Unbounded growth', verdict: 'Motive', why: 'Nothing is ever archived' },
 ];
 
@@ -1720,9 +1727,7 @@ const ch0 = [
       {
         kind: 'checkpoint', title: 'Two acts, eight stops',
         know: 'The case, and the route for today. The strip at the top always shows where we are.',
-        mondayLabel: 'You leave able to',
-        monday: '<b>Read a database design</b>, and <b>explain why a query is slow</b>.',
-        next: 'What does this data look like, and how do we ask it anything?',
+        goal: '<b>Read a database design</b>, and <b>explain why a query is slow</b>.',
         notes: 'Act 1 before the break: why is it slow. Act 2 after: change it, grow it, choose where it lives. The counter beside the strip shows how big the Orders table is at each stop: 1K, 10K, 100K, 10M, 1B.',
       },
     ],
@@ -1753,7 +1758,7 @@ CREATE TABLE Orders (
   OrderId    bigint    NOT NULL PRIMARY KEY,
   CustomerId int       NOT NULL,
   OrderDate  datetime2 NOT NULL,
-  ... );            -- the rest: chapter 2`;
+  ... );            -- more columns follow`;
 
 const ch1 = [
   {
@@ -1786,9 +1791,9 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
       },
       {
         title: 'Four tables, three foreign keys',
-        text: 'An order line points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
+        text: 'An order line is one product on one order. It points two ways: at its order and at its product. Every arrow starts at the table that holds the key.',
         state: { nodes: { orders: orders(), customers: customers(), lines: lines({ cls: 'is-active', tag: '2 foreign keys', tagTone: 'accent' }), products: products() }, links: { ...toCustomer(), ...fromLines } },
-        notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
+        notes: 'The core of the Orders database, the same domain as the BW-02 sample endpoint and the BW-04 sample solution. Read it aloud once along the arrows: a line belongs to one order and names one product; an order belongs to one customer. Other systems call this table OrderItems, OrderDetails or line items: the same thing. Categories and stock join in chapters 2 and 3. Next: ask this data four questions, live.',
       },
     ],
   },
@@ -1846,25 +1851,23 @@ CustomerId   OrderCount
     slides: [
       {
         title: 'Five places to look in SSMS',
-        text: 'PostgreSQL runs almost the same SQL with different tools. The differences are in the handout.',
+        text: 'PostgreSQL runs almost the same SQL. Its tool, pgAdmin, has the same five places.',
         table: {
           rows: [
             ['Object Explorer', 'The tree on the left: databases, tables, columns, keys, indexes.'],
             ['Query window', 'Where the SQL is. Select one statement, press F5, and only that runs.'],
             ['Results', 'The rows that came back, as a grid.'],
-            ['Messages', 'Row counts and errors. In chapter 4, how many pages were read.'],
-            ['Execution plan button', 'Shows the route the database took. We press it in chapter 4.'],
+            ['Messages', 'Row counts, errors, and how many pages a query read.'],
+            ['Execution plan button', 'Shows the route the database took to answer a query.'],
           ],
           hl: 4,
         },
-        notes: 'Point at each of the five on the real SSMS window if it is still on screen; otherwise this slide is enough. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears with the next query that runs. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
+        notes: 'Point at each of the five on the real SSMS window if it is still on screen; otherwise this slide is enough. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears with the next query that runs. Messages and the plan button are used in chapter 4, in L3. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys, and four SQL moves answer most questions. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        monday: '<b>Frontend:</b> for any screen, ask which tables and columns feed it. <b>DevOps:</b> connect read-only and look at the tables behind the service you deploy.',
-        next: 'Who decided the tables look like this, and did they decide well?',
-        notes: 'No suspect card yet: we have a clue, not a verdict. Planned clock: 0:15.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:15.',
       },
     ],
   },
@@ -2069,15 +2072,13 @@ CREATE TABLE ProductCategories (
         title: 'First suspect: the table design',
         text: `The page’s <code>?tag=sale</code> filter runs <code>LIKE '%sale%'</code> on that column. Each row has to be opened and checked.`,
         board: { turned: 1, fresh: 1 },
-        notes: 'Accomplice, not the culprit: it only bites when the tag filter is used, and it cannot explain a page that is slow without the filter. A search that starts with a wildcard cannot use an ordinary index; chapter 4 shows why with a phone book. It is also wrong, not only slow: it matches "wholesale" too. The repair is the picture from the start of this chapter: a Tags table and a link table.',
+        notes: 'A partner in crime, not the culprit: it only bites when the tag filter is used, and it cannot explain a page that is slow without the filter. A search that starts with a wildcard cannot use an ordinary index; chapter 4 shows why with a phone book. It is also wrong, not only slow: it matches "wholesale" too. The repair is the picture from the start of this chapter: a Tags table and a link table.',
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
         know: 'How to read a design: relationships, each fact stored once, and copies made on purpose.',
-        monday: '<b>Frontend and DevOps:</b> when an API returns a stale or duplicated value, ask which table owns that fact.',
-        next: 'The design holds on paper. What happens when two people touch the same row at the same moment?',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is an accomplice. The Monday question is the same for both roles, so it is not split. Planned clock: 0:31.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:31.',
       },
     ],
   },
@@ -2146,7 +2147,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'ACID in four plain lines',
-        text: 'The log in the last line comes back twice today: replicas and backups.',
+        text: 'The transaction log does more than survive a crash: replicas and backups are built on it.',
         table: {
           rows: [
             ['Atomic', 'All or nothing.'],
@@ -2299,7 +2300,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         title: 'Second suspect: a long transaction',
         text: 'The failures at exactly 30 seconds are readers queueing behind the archive job.',
         board: { turned: 2, fresh: 1 },
-        notes: 'Accomplice, not the culprit: it explains the timeouts, but not why the page takes 9 seconds when nobody is blocking.',
+        notes: 'A partner in crime, not the culprit: it explains the timeouts, but not why the page takes 9 seconds when nobody is blocking.',
       },
       {
         kind: 'statement', title: 'Slow every time: the query. Slow in bursts: blocking.',
@@ -2309,11 +2310,9 @@ WHERE ProductId = 1001 AND Qty > 0;
       {
         kind: 'checkpoint', title: 'Clashes are detected or locked out',
         know: 'Changes are all or nothing. A clash is either detected or locked out. A lock makes others wait.',
-        monday: '<b>Frontend:</b> handle <code>409</code>, and do not blindly retry writes. <b>DevOps:</b> look for the head blocker before restarting.',
-        next: 'With nobody blocking, the page is still slow. Why does one query read ten million rows?',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'BW-06 returns to retried writes with duplicate orders. Planned clock: 0:51.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:51.',
       },
     ],
   },
@@ -2699,7 +2698,7 @@ var page = await db.Orders
         o.OrderId, o.OrderDate, o.TotalAmount,
         LineCount = o.Lines.Count() })
     .ToListAsync();                            // 1 statement` },
-        notes: 'N+1 did not cause the growth: it was there in January too. It is an accomplice because it multiplies every other delay.',
+        notes: 'N+1 did not cause the growth: it was there in January too. It is a partner in crime because it multiplies every other delay.',
       },
     ],
   },
@@ -2740,7 +2739,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
     chapter: 4, title: 'Suspect check',
     slides: [
       {
-        title: 'Two more accomplices',
+        title: 'Two more partners in crime',
         text: 'Neither grew the table. Both make every slow moment worse.',
         board: { turned: 5, fresh: 2 },
         notes: 'N+1 multiplies every delay by 51. OFFSET hurts on the large customer\'s deep pages. One suspect is left, and it is the reason any of this got worse over time.',
@@ -2770,16 +2769,14 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
       {
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
         know: 'Why a query is slow, and how to prove it: the index, the plan, the routine.',
-        monday: '<b>Frontend:</b> check the Network tab for N calls where one would do, and ask for paged endpoints. <b>DevOps:</b> next time a database is “slow”, run the routine before scaling up.',
-        next: 'The fix is a schema change. How does a change reach production safely, and how is it undone?',
         board: { turned: 5 },
-        notes: 'Planned clock: 1:14. Then the break.',
+        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:14. Then the break.',
       },
       {
         title: 'Break: 10 minutes',
-        text: 'Five cards turned, one to go. Act 2 is about living with the data: change it, grow it, choose where it lives.',
+        text: 'Five of six suspects checked. After the break: how the fix reaches production.',
         board: { turned: 5 },
-        notes: 'Type the "back at" time in Meet chat. Leave this slide on screen. Check SSMS is still connected, and run nothing: the indexes from L3 stay for the rest of the session.',
+        notes: 'Type the "back at" time in Meet chat. Leave this slide on screen. Five cards are turned, one to go. Act 2 is about living with the data: change it, grow it, choose where it lives. Check SSMS is still connected, and run nothing: the indexes from L3 stay for the rest of the session.',
       },
     ],
   },
@@ -2821,7 +2818,7 @@ const ch5 = [
     slides: [
       {
         title: 'The fix is a schema change',
-        text: 'The index from chapter 4 is a change to the database itself. This chapter: how such a change reaches production.',
+        text: 'Adding the missing index changes the database itself, not the code. Somebody has to carry that change to production.',
         state: { nodes: { code: code(), server: server({ cls: 'is-active', tag: 'needs a new index', tagTone: 'accent' }) }, links: { direct: { from: 'code', to: 'server', dashed: true } } },
         notes: 'Welcome back. Act 1 found the culprit and the fix: one index on Orders.CustomerId. That fix is not a code change. It is a change to a production database, and somebody has to carry it there safely. Act 2 starts with that. First, what sits between the C# code and SQL Server. The row counter stays at 10M.',
       },
@@ -3032,7 +3029,7 @@ SELECT MigrationId, ProductVersion FROM __EFMigrationsHistory;
       {
         title: 'Two contexts, two transactions',
         skip: true,
-        text: 'Save through both and one can succeed while the other fails. The all-or-nothing of chapter 3 no longer covers both.',
+        text: 'Save through both and one can succeed while the other fails. All-or-nothing holds inside one context only.',
         refs: ['BW-06'],
         code: {
           title: 'C#', lang: 'cs', hl: [2],
@@ -3081,7 +3078,7 @@ dotnet ef migrations script --idempotent \\
           nodes: { build: build(), script: script({ cls: 'is-active', tag: 'its own account', tagTone: 'accent' }), database: database(), appOld: appOld() },
           links: { make: { from: 'build', to: 'script' }, apply: { from: 'script', to: 'database', flow: true }, ...oldServes },
         },
-        notes: 'Once: one step, in one place, not every app instance at startup. Its own account: the migration login may change the schema; the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find on Monday. Point at the box on the right: version 1 is serving traffic while the schema changes under it.',
+        notes: 'Once: one step, in one place, not every app instance at startup. Its own account: the migration login may change the schema; the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Point at the box on the right: version 1 is serving traffic while the schema changes under it.',
       },
       {
         title: 'Only then is the new app deployed',
@@ -3207,9 +3204,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and rolled back.',
-        monday: '<b>Frontend:</b> in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. <b>DevOps:</b> find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is.',
-        next: 'The fixes are live and the table keeps growing. What happens when one server is not enough?',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. Planned clock: 1:46.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:46.',
       },
     ],
   },
@@ -3258,7 +3253,7 @@ const ch6 = [
         text: 'Climb only when the rung below is exhausted. Each rung adds running cost.',
         table: {
           rows: [
-            ['1. Fix queries and indexes', 'Done, before the break.'],
+            ['1. Fix queries and indexes', 'No new hardware. Always the first rung.'],
             ['2. Bigger server', 'More memory and CPU. Buys time, has a ceiling.'],
             ['3. Archive and partition', 'Less data in the way. Still one server.'],
             ['4. Read replicas', 'Copies that take the reads.'],
@@ -3376,10 +3371,8 @@ const ch6 = [
       {
         kind: 'checkpoint', title: 'Every rung has a price',
         know: 'The ladder: partition, replicate, shard, and what each rung costs.',
-        monday: '<b>Frontend:</b> design for lag after a save. <b>DevOps:</b> know which rung each system you run is on.',
-        next: 'Some questions do not fit a relational database at any size. Where should that data live?',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. Planned clock: 1:56.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which rung each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:56.',
       },
     ],
   },
@@ -3434,7 +3427,7 @@ const ch7 = [
     slides: [
       {
         title: 'Rung one: an exact match is a seek',
-        text: 'Find order <code>ORD-1001</code>. The sorted index from chapter 4 walks straight to it.',
+        text: 'Find order <code>ORD-1001</code>. A sorted index walks straight to it.',
         state: { nodes: { query: query({ tag: 'equals ORD-1001' }), sorted: sorted({ cls: 'is-active', tag: 'seek: one entry', tagTone: 'accent' }) }, links: { ...ask1() } },
         notes: 'Say the chapter’s message first: restraint. Most systems need one database, and each extra store must earn its place by answering a question the first one cannot. Search shows where the first one runs out. Four rungs, about 40 seconds each, each a different question. Rung one is the lookup from chapter 4: three or four levels of a tree, whatever the table size.',
       },
@@ -3567,7 +3560,7 @@ const ch7 = [
         text: 'Elasticsearch, OpenSearch. The question: which rows contain this word, best match first?',
         table: store(
           'Product or site search with typos and ranking. Log search.',
-          'The word-to-rows index from rung three, with ranking.',
+          'An index from each word to the rows that contain it, with ranking.',
           'The source of truth: it is fed from the main database and runs slightly behind.',
           'Deep paging is slow there too, for the same reason as <code>OFFSET</code>.',
         ),
@@ -3671,9 +3664,7 @@ const ch7 = [
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        monday: '<b>Frontend:</b> when someone proposes a new database, ask which question it answers that the current one cannot. <b>DevOps:</b> ask the same, and who will run it.',
-        next: 'What does all of this change in your job on Monday?',
-        notes: 'No suspect card in this chapter: the board stays at six of six. Planned clock: 2:14.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:14.',
       },
     ],
   },
@@ -3691,7 +3682,7 @@ const ch8 = [
         title: 'Case closed',
         text: 'Nothing was deployed. The data grew, and five quiet habits grew with it.',
         board: { turned: 6 },
-        notes: 'Read the six verdicts once, left to right. One culprit, four accomplices, one motive. Ask who had the missing index as prime suspect at the start.',
+        notes: 'Read the six verdicts once, left to right. One culprit, four partners in crime, one motive. Ask who had the missing index as prime suspect at the start.',
       },
       {
         title: 'Why an API slows down as data grows',
@@ -3714,13 +3705,13 @@ const ch8 = [
     slides: [
       {
         title: 'Restore to a chosen minute',
-        text: 'Full, differential and transaction log backups together make it possible. The log again.',
+        text: 'Full, differential and transaction log backups together make it possible.',
         figure: { value: '14:32', label: 'one minute before the bad DELETE' },
-        notes: 'This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
+        notes: 'The transaction log again: the same log that made a commit durable in chapter 3. This is point-in-time restore. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back.',
       },
       {
         title: 'Two numbers to know for every system',
-        text: 'Every store from chapter 7 needs its own answers.',
+        text: 'Every database and every extra store needs its own answers.',
         table: {
           rows: [
             ['RPO', 'How much data may be lost? “The last five minutes.”'],
@@ -3748,7 +3739,7 @@ const ch8 = [
     chapter: 8, title: 'Take away',
     slides: [
       {
-        title: 'Four things each, from Monday',
+        title: 'Four things each to take back',
         table: {
           head: ['Frontend', 'DevOps'],
           rows: [
@@ -3766,18 +3757,18 @@ const ch8 = [
         skip: true,
         table: {
           rows: [
-            ['Field guide', 'Debugging commands and expert tips for every database we run. Shared after this session.'],
+            ['Field guide', 'Debugging commands and expert tips for every database we run.'],
             ['Videos', '“Primary Key vs Secondary Key” and “backend leaking Postgres database connections”'],
             ['Practice', 'SQL Noir and SQL Murder Mystery: detective cases solved with queries'],
             ['Next session', 'BW-06, Architecture Design: caching, queues and scaling the services around this data'],
           ],
         },
-        notes: 'The field guide also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
+        notes: 'Say when and where the field guide will be shared. It also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
       },
       {
         kind: 'checkpoint', title: 'The full map',
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
-        monday: 'Pick one line from the last slide and check it in your own system.',
+        nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
         notes: 'Planned clock: 2:24. The remaining minutes are for questions.',
       },
@@ -3808,7 +3799,9 @@ __m["js/deck/slides.js"] = (() => {
 //   table    { head?, rows, hl?, note? }
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)
-//   kind: 'checkpoint' with know, monday, next: the last slide of a chapter
+//   kind: 'checkpoint' with know: the last slide of a chapter. It shows the
+//         next chapter's question by itself; `next` and `nextLabel` replace it,
+//         and `goal` adds a "You leave able to" line
 //   live     the script to run in SSMS   vote  a question for the Meet chat
 //   refs     ['BW-02'] other sessions this slide links to
 //   aside    a small line under the words   skip: true  may be dropped when late
@@ -3973,7 +3966,7 @@ function boardBlock(board, suspects) {
   const turned = board.turned ?? 0, fresh = board.fresh ?? 0;
   return `<div class="board" aria-label="Suspect board">${suspects.map((s, i) => {
     const open = i < turned;
-    const cls = ['card', open && 'is-turned', open && i >= turned - fresh && 'is-fresh', open && `card--${s.verdict.toLowerCase()}`].filter(Boolean).join(' ');
+    const cls = ['card', open && 'is-turned', open && i >= turned - fresh && 'is-fresh', open && `card--${s.verdict.toLowerCase().replace(/\W+/g, '-')}`].filter(Boolean).join(' ');
     return `<article class="${cls}"><small>Suspect ${i + 1}</small><h3>${esc(s.name)}</h3>${open ? `<b class="card__verdict">${esc(s.verdict)}</b><p>${s.why}</p>` : '<b class="card__q">?</b>'}</article>`;
   }).join('')}</div>`;
 }
@@ -4023,7 +4016,11 @@ for (const section of DECK.sections) {
   let last = null;
   for (const slide of section.slides) {
     if (slide.kind === 'checkpoint') slide.map ??= { done: section.chapter ?? -1 };
-    if (section.chapter != null) chapterStart[section.chapter] ??= slides.length;
+    if (section.chapter != null && chapterStart[section.chapter] == null) {
+      chapterStart[section.chapter] = slides.length;
+      // A chapter's first slide shows the question the chapter checks.
+      slide.opens = CHAPTERS[section.chapter];
+    }
     if (section.createScene) {
       slide.state ??= last;
       if (!slide.state) throw new Error(`Section "${section.title}": the first slide needs a state for the picture.`);
@@ -4078,11 +4075,20 @@ const overviewEl = $('.overview'), notesEl = $('.notes');
 const cur = { index: -1, section: null, scene: null, figure: null };
 
 // ---------- One slide's words ----------
+// What a chapter-end slide announces: the next chapter's question, in the same
+// words that chapter's first slide shows, unless the slide brings its own.
+const upNext = (slide, section) => ({
+  label: slide.nextLabel || 'Next we check',
+  text: slide.next ?? esc(CHAPTERS[(section.chapter ?? 0) + 1]?.question),
+});
+
 function renderText({ slide, section }, dir) {
   const kind = slide.kind || (section.createScene ? 'scene' : 'statement');
   const chapter = CHAPTERS[section.chapter];
   const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
+  const question = slide.opens?.question;
+  const next = kind === 'checkpoint' && upNext(slide, section);
   // A section's `caveat` ("Round example numbers") sits under every figure in
   // it, so the room knows what the big number is; a slide may override it.
   const caveat = slide.caveat ?? (slide.figure ? section.caveat : '');
@@ -4090,15 +4096,17 @@ function renderText({ slide, section }, dir) {
   page.className = `page page--${kind}`;
   page.style.setProperty('--slide', `${dir * 26}px`);
   page.innerHTML = [
-    (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
+    question
+      ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>`
+      : (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
     slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
     slide.points && `<ul class="page__points">${slide.points.map((p) => `<li><span>${p}</span></li>`).join('')}</ul>`,
     kind === 'checkpoint' && `<dl class="cp">
       <div><dt>We now know</dt><dd>${slide.know}</dd></div>
-      <div><dt>${esc(slide.mondayLabel || 'On Monday')}</dt><dd>${slide.monday}</dd></div>
-      <div class="cp__next"><dt>Next question</dt><dd>${slide.next}</dd></div></dl>`,
+      ${slide.goal ? `<div><dt>You leave able to</dt><dd>${slide.goal}</dd></div>` : ''}
+      ${next.text ? `<div class="cp__next"><dt>${esc(next.label)}</dt><dd>${next.text}</dd></div>` : ''}</dl>`,
     // Beside a moving picture, a short snippet sits under the words.
     section.createScene && slide.code && codeBlock([].concat(slide.code)[0], true),
     slide.figure && `<div class="figure"><b data-figure></b><span>${esc(slide.figure.label)}</span></div>`,
@@ -4277,12 +4285,12 @@ const fromHash = () => Math.max(1, parseInt(location.hash.replace(/^#\/?/, ''), 
 addEventListener('hashchange', () => go(fromHash()));
 
 // ---------- Handout for printing ----------
-$('.handout').innerHTML = slides.map(({ slide }) => `
-  <li><h3>${esc(slide.title)}</h3>
+$('.handout').innerHTML = slides.map(({ slide, section }) => `
+  <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
     ${slide.points ? `<ul>${slide.points.map((p) => `<li>${p}</li>`).join('')}</ul>` : ''}
-    ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p><p><b>On Monday:</b> ${slide.monday}</p><p><b>Next question:</b> ${slide.next}</p>` : ''}
+    ${slide.kind === 'checkpoint' ? `<p><b>We now know:</b> ${slide.know}</p>${slide.goal ? `<p><b>You leave able to:</b> ${slide.goal}</p>` : ''}<p><b>${esc(upNext(slide, section).label)}:</b> ${upNext(slide, section).text}</p>` : ''}
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
     ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');

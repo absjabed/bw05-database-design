@@ -62,7 +62,7 @@ export function boardBlock(board, suspects) {
   const turned = board.turned ?? 0, fresh = board.fresh ?? 0;
   return `<div class="board" aria-label="Suspect board">${suspects.map((s, i) => {
     const open = i < turned;
-    const cls = ['card', open && 'is-turned', open && i >= turned - fresh && 'is-fresh', open && `card--${s.verdict.toLowerCase()}`].filter(Boolean).join(' ');
+    const cls = ['card', open && 'is-turned', open && i >= turned - fresh && 'is-fresh', open && `card--${s.verdict.toLowerCase().replace(/\W+/g, '-')}`].filter(Boolean).join(' ');
     return `<article class="${cls}"><small>Suspect ${i + 1}</small><h3>${esc(s.name)}</h3>${open ? `<b class="card__verdict">${esc(s.verdict)}</b><p>${s.why}</p>` : '<b class="card__q">?</b>'}</article>`;
   }).join('')}</div>`;
 }
