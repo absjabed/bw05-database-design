@@ -111,7 +111,7 @@ function renderText({ slide, section }, dir) {
   page.style.setProperty('--slide', `${dir * 26}px`);
   page.innerHTML = [
     question
-      ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>`
+      ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>${slide.term ? `<p class="page__eyebrow">${esc(slide.term)}</p>` : ''}`
       : (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
     slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
     `<h1>${esc(slide.title)}</h1>`,
