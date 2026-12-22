@@ -315,6 +315,14 @@
 .vz-tables { display: grid; align-items: start; gap: 0.85em 1.1em; }
 .vz-table { min-width: 0; transition: opacity 0.3s; }
 .vz-table.is-dim { opacity: 0.42; }
+/* A table that arrives on this slide, and a place kept free for one that arrives later. */
+.vz-table.is-new { animation: table-in 0.55s var(--ease-settle) 0.12s backwards; }
+.vz-table.is-new ~ .vz-table.is-new { animation-delay: 0.3s; }
+.vz-table--gap { visibility: hidden; }
+/* A picture built up over several slides stays still between them: only what is new moves in. */
+.deck__panel > .vz.is-kept { animation: none; }
+.vz.is-kept td.is-hit { animation: fade 0.5s 0.1s backwards; }
+.vz.is-back .vz-table.is-new, .vz.is-back td.is-hit { animation: none; }
 .vz-table__name { margin: 0 0 0.1em 0.3em; font: 720 0.86em var(--font-mono); color: var(--ink); }
 .vz-table__name small { margin-left: 0.8em; font: 500 0.88em var(--font-sans); color: var(--ink-3); }
 .vz-tables .vz-grid { border-spacing: 0.24em; }
@@ -382,6 +390,7 @@
 @keyframes pop { from { opacity: 0; scale: 0.6; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes swap { from { opacity: 0.4; } }
+@keyframes table-in { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 859px), (max-aspect-ratio: 1/1) {
   .vz--side { grid-template-columns: minmax(0, 1fr); }
   .vz-sides { grid-template-columns: minmax(0, 1fr); }
@@ -389,6 +398,7 @@
   /* A wide picture keeps its proportions and scrolls sideways inside its own card. */
   .vz__body { overflow-x: auto; }
   .vz-tables { grid-template-columns: minmax(0, 1fr) !important; }
+  .vz-table--gap { display: none; }
   .vz-lanes, .vz-win { min-width: 44em; }
 }
 @media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }

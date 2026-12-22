@@ -13,6 +13,10 @@
 // them (with `list: true` they form a list beside it), and so do the number keys:
 //   viz.views = [{ label, …data that replaces the base data }]
 //   viz.at    = the view shown when the slide opens (0 by default)
+//
+// A picture can also be built up over a run of slides, one step per slide:
+//   viz.build = a name shared by the slides of the run. Between two of them the
+//               picture stays still, and only what is new on the slide moves in.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : n);
@@ -85,13 +89,15 @@ function cells(v) {
 }
 
 // ---------- Tables: a few rows from several tables, side by side ----------
-/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim? }]
- *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default) */
+/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim?, fresh? } | null]
+ *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default)
+ *  fresh: the table arrives on this slide. A null keeps its place in the grid
+ *  free, for a table that arrives on a later slide. */
 function tables(v) {
-  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => `
-    <div class="vz-table${t.dim ? ' is-dim' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
+  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => (t ? `
+    <div class="vz-table${t.dim ? ' is-dim' : ''}${t.fresh ? ' is-new' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
       <p class="vz-table__name">${t.name}${t.sub ? `<small>${t.sub}</small>` : ''}</p>${cells({ data: true, ...t })}
-    </div>`).join('')}</div>`;
+    </div>` : '<div class="vz-table vz-table--gap" aria-hidden="true"></div>')).join('')}</div>`;
 }
 
 // ---------- Window: the parts of a query tool, one lit at a time ----------
@@ -147,7 +153,8 @@ export function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
     ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
-  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
+  const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
+  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}${kept}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
 }
 
 /** The picture in words, for the printed handout. */

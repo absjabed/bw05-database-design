@@ -584,7 +584,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
         know: 'Why a query is slow, and how to prove it: the index, the plan, the routine.',
         board: { turned: 5 },
-        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:14. Then the break.',
+        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:16. Then the break.',
       },
       {
         title: 'Break: 10 minutes',

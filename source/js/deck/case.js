@@ -10,13 +10,13 @@
 export const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
   { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15', question: 'What is in the database, and how do we ask it?' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31', question: 'Were the tables designed well?' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51', question: 'What happens when two people change the same row at once?' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14', question: 'Why does one query read the whole table?' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46', question: 'How does the fix reach production, and how is it undone?' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56', question: 'What happens when one server is not enough?' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14', question: 'When does a system need a second kind of database?' },
-  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24', question: 'What does this change in your job?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:33', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:53', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:16', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:48', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:58', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:16', question: 'When does a system need a second kind of database?' },
+  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:26', question: 'What does this change in your job?' },
 ];
 
 // ---------- The case file ----------

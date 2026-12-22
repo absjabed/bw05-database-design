@@ -78,12 +78,13 @@ export function tabsBlock(tabs) {
 
 export const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board || slide.viz);
 
-/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide. */
-export const vizHTML = (slide, at, swapped) => vizBlock(slide.viz, at, { code: codeBlock }, swapped);
+/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide.
+ *  `kept` ('fwd' or 'back') marks the next step of a picture built up over several slides. */
+export const vizHTML = (slide, at, swapped, kept) => vizBlock(slide.viz, at, { code: codeBlock, kept }, swapped);
 
-export function panelHTML(slide, deck, { view = 0, tabs } = {}) {
+export function panelHTML(slide, deck, { view = 0, tabs, kept } = {}) {
   const code = slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join('');
-  const viz = slide.viz && vizHTML(slide, view);
+  const viz = slide.viz && vizHTML(slide, view, false, kept);
   return [
     tabs && tabsBlock(tabs),
     // The picture leads unless the slide says its code comes first.

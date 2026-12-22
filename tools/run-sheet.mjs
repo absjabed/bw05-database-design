@@ -20,6 +20,8 @@ const slides = [];
 for (const section of DECK.sections) for (const slide of section.slides) slides.push({ n: slides.length + 1, slide, chapter: section.chapter });
 const plain = (s) => String(s ?? '').replace(/<[^>]+>/g, '');
 const of = (chapter) => slides.filter((s) => s.chapter === chapter);
+/** A clock time some minutes later: later('1:16', 10) is '1:26'. */
+const later = (clock, minutes) => { const [h, m] = clock.split(':').map(Number); const t = h * 60 + m + minutes; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const rows = (list, cells) => list.map((s) => `| ${cells(s).join(' | ')} |`).join('\n');
 
 const live = slides.filter((s) => s.slide.live);
@@ -38,7 +40,7 @@ Clock times are minutes after the start: add them to the real start time before 
 
 | # | Chapter | Slides | First slide | Must end at | Orders table |
 |---|---|---|---|---|---|
-${DECK.chapters.map((c) => { const mine = of(c.n); return `| ${c.n} | ${c.title} | ${mine.length} | ${mine[0]?.n ?? ''} | ${c.ends} | ${c.rows || ''} |${c.n === 4 ? '\n| | Break, 10 minutes | | | 1:24 | |' : ''}`; }).join('\n')}
+${DECK.chapters.map((c) => { const mine = of(c.n); return `| ${c.n} | ${c.title} | ${mine.length} | ${mine[0]?.n ?? ''} | ${c.ends} | ${c.rows || ''} |${c.n === 4 ? `\n| | Break, 10 minutes | | | ${later(c.ends, 10)} | |` : ''}`; }).join('\n')}
 | | Spare time and questions | | | 2:30 | |
 
 ## What each chapter checks

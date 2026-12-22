@@ -1,10 +1,13 @@
-// Chapter 2. Designing tables (16 minutes, 10K rows).
+// Chapter 2. Designing tables (18 minutes, 10K rows).
 //
+// The chapter opens with the order of thinking: six questions, then the Orders
+// tables built up over six slides, one question per slide. The sections after
+// that take steps 3 to 6 in detail and carry their step above the title.
 // Every picture is a few rows of data. The three relationships are shown by
 // counting how often one key appears on each side. Normalization is shown by
 // changing an email in a table that copies it, and in one that does not.
 
-import { CUSTOMERS, ORDERS, PRODUCTS, LINES, code, seg, lit } from './case.js';
+import { CASE, CUSTOMERS, ORDERS, PRODUCTS, LINES, code, seg, lit } from './case.js';
 
 const cell = (t, tone, sub) => ({ t, tone, sub });
 const is = (id) => (r) => r[0] === id;
@@ -55,6 +58,116 @@ const relationship = (at) => ({
     },
   ],
 });
+
+// ---------- The design routine: six questions in order ----------
+const QUESTIONS = [
+  ['What must the app do?', 'The screens, and what each one reads and writes'],
+  ['Which things exist on their own?', 'The tables'],
+  ['How do we point at one of each?', 'The primary keys'],
+  ['How do they connect?', 'Foreign keys, and tables in between'],
+  ['Where does each fact live?', 'The table that owns each column'],
+  ['What must never be true, and what grows?', 'Constraints, types and indexes'],
+];
+const ask = (n) => QUESTIONS[n - 1][0];
+const stepOf = (n) => `Step ${n} of ${QUESTIONS.length}`;
+const SIX = {
+  kind: 'cells', text: true, side: QUESTIONS.map((q, i) => i + 1), head: ['Ask', 'The answer gives'], rows: QUESTIONS,
+  label: 'Six questions for designing tables, in order: what the app must do, which things exist on their own, how to point at one of each, how they connect, where each fact lives, and what must never be true and what grows.',
+};
+
+// Step 1: what the app must do.
+const SCREENS = {
+  kind: 'cells', text: true, head: ['Screen', 'Reads', 'Writes'],
+  rows: [
+    ['Order history of one customer', `That customer’s newest ${CASE.page} orders`, 'Nothing'].map((t) => cell(t, 'soft')),
+    ['Checkout', 'Product names and prices', 'One order and its lines'],
+    ['Product page', 'One product and its categories', 'Nothing'],
+  ],
+  say: 'The order history is the screen opened most often. Step 6 comes back to it.',
+  label: 'Three screens of the Orders app and what each reads and writes: the order history of one customer, checkout, and the product page.',
+};
+
+// Steps 2 to 5: the Orders tables, built up one step per slide. Order 1003 and
+// its customer stand for every row. A null keeps a place free for a table that
+// arrives at step 4.
+const KAZI = ['7', 'Kazi Traders', 'accounts@kazi.example'];
+const ORDER_1003 = ['1003', '7', '2026-12-09'];
+const LINES_1003 = LINES.filter(is('1003'));
+const TWO_CATEGORIES = CATEGORIES.slice(0, 2);
+const THREE_PAIRS = PAIRS.slice(0, 3);
+const mark = (rows, tone, ...cols) => lit(rows, (r, i, j) => cols.includes(j), tone);
+const without = (rows, col) => rows.map((r) => r.filter((t, j) => j !== col));
+const table = (name, head, rows, fresh) => ({ name, head, rows, fresh });
+const COLS = {
+  customers: ['CustomerId', 'FullName', 'Email'], orders: ['OrderId', 'CustomerId', 'OrderDate'],
+  products: ['ProductId', 'ProductName', 'Price'], categories: ['CategoryId', 'CategoryName'],
+  lines: ['OrderId', 'ProductId', 'Qty', 'UnitPrice'], pairs: ['ProductId', 'CategoryId'],
+};
+const BUILD = {
+  2: {
+    tables: [
+      table('Customers', COLS.customers.slice(1), without([KAZI], 0), true),
+      table('Orders', ['OrderDate'], [[ORDER_1003[2]]], true),
+      table('Products', COLS.products.slice(1), without(PRODUCTS, 0), true),
+      null,
+      table('Categories', ['CategoryName'], without(TWO_CATEGORIES, 0), true),
+      null,
+    ],
+    say: 'Four tables, each holding only what describes the thing itself.',
+    label: 'Four tables with one or two sample rows: Customers with name and email, Orders with a date, Products with name and price, Categories with a name. No keys yet.',
+  },
+  3: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'hit', 0)),
+      table('Orders', ['OrderId', 'OrderDate'], mark(without([ORDER_1003], 1), 'hit', 0)),
+      table('Products', COLS.products, mark(PRODUCTS, 'hit', 0)),
+      null,
+      table('Categories', COLS.categories, mark(TWO_CATEGORIES, 'hit', 0)),
+      null,
+    ],
+    say: 'Every other table, and every URL, refers to a row by this value.',
+    label: 'The same four tables, each with an id column added in front: CustomerId, OrderId, ProductId, CategoryId.',
+  },
+  4: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'soft', 0)),
+      table('Orders', COLS.orders, mark([ORDER_1003], 'hit', 1)),
+      table('Products', COLS.products, mark(PRODUCTS, 'soft', 0)),
+      table('OrderLines', COLS.lines.slice(0, 3), mark(without(LINES_1003, 3), 'hit', 0, 1), true),
+      table('Categories', COLS.categories, mark(TWO_CATEGORIES, 'soft', 0)),
+      table('ProductCategories', COLS.pairs, mark(THREE_PAIRS, 'hit', 0, 1), true),
+    ],
+    say: 'Each order stores its customer’s key. Orders and products are many on both sides, so OrderLines holds one row per pair.',
+    label: 'Six tables. Orders now stores a CustomerId. OrderLines, with OrderId, ProductId and Qty, sits between Orders and Products. ProductCategories, with ProductId and CategoryId, sits between Products and Categories.',
+  },
+  5: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'hit', 2)),
+      table('Orders', COLS.orders, [ORDER_1003]),
+      table('Products', COLS.products, mark(PRODUCTS, 'soft', 2)),
+      table('OrderLines', COLS.lines, mark(LINES_1003, 'hit', 3)),
+      table('Categories', COLS.categories, TWO_CATEGORIES),
+      table('ProductCategories', COLS.pairs, THREE_PAIRS),
+    ],
+    say: 'The email lives on the customer. The price paid is a fact about the order line, so it stays there when the product price changes.',
+    label: 'The six tables with two places marked: the email, stored once on the customer row, and a UnitPrice column added to OrderLines, holding the price paid.',
+  },
+};
+const build = (n) => ({ kind: 'tables', build: 'orders-tables', ...BUILD[n] });
+
+// Step 6: what must never be true.
+const RULES = {
+  kind: 'cells', text: true, head: ['It must never happen', 'What prevents it'],
+  rows: [
+    ['An order for a customer who does not exist', code('FOREIGN KEY')],
+    ['Two customers with the same email', code('UNIQUE')],
+    ['An order line with a quantity of 0', code('CHECK (Qty > 0)')],
+    ['An order with no date', code('NOT NULL')],
+    ['An amount that loses cents', `${code('decimal')} as the type`],
+  ],
+  say: 'Customers and Products stay small. Orders and OrderLines grow with every sale, and the order history reads them.',
+  label: 'Five things that must never happen and the rule in the schema that prevents each: a foreign key, a unique constraint, a check constraint, NOT NULL, and decimal as the type for money.',
+};
 
 // ---------- A copied email, before and after it changes ----------
 const copies = (emails, tones = []) => ['1001', '1002', '1017', '1023'].map((id, i) => [id, 'Nadia Rahman', cell(emails[i], tones[i] ?? ''), ['1,250.00', '480.00', '18.50', '42.00'][i]]);
@@ -216,7 +329,84 @@ CREATE TABLE Orders (
 
 export const ch2 = [
   {
-    chapter: 2, title: 'Relationships',
+    chapter: 2, title: 'The design routine',
+    slides: [
+      {
+        title: 'A design answers six questions, in order',
+        term: 'Data modeling',
+        define: 'Working out which tables, keys and rules a system needs, before any table is created. The result is the schema. Database design means the same thing.',
+        text: 'Before checking the case-file tables: how a design is made. Each answer is needed by the question after it.',
+        viz: SIX,
+        notes: 'About 20 seconds. This is the order of thinking for any feature that stores data. Read the six questions once. The next six slides answer them for the Orders app, one question per slide: the picture grows each time you press Next, and there are no buttons to press. After that the chapter takes steps 3 to 6 in detail, and each of those slides carries its step number above the title. For frontend engineers: a table shaped like one screen or one JSON response serves that screen and gets in the way of every other one. The screens give the questions. The tables come from the things behind them.',
+      },
+      {
+        step: stepOf(1), title: ask(1),
+        term: 'Access patterns',
+        define: 'The reads and writes an application performs, and how often each one runs. A design is judged by how well it serves them.',
+        text: 'List the screens, and what each one reads and writes. These are the questions the tables will have to answer.',
+        viz: SCREENS,
+        notes: 'Start from what the app does. Write down every screen or API call, what it reads and what it writes. Three are enough here. The first row is the slow page of the case file. Writes count as much as reads: checkout writes an order and its lines together, which chapter 3 needs. If nobody can list these yet, it is too early to draw tables.',
+      },
+      {
+        step: stepOf(2), title: ask(2),
+        term: 'Entity',
+        define: 'A kind of thing the system keeps data about, such as a customer or an order. Each entity becomes a table. A drawing of entities and the links between them is an entity-relationship (ER) diagram.',
+        text: 'From those screens: <b>customers</b> place <b>orders</b> for <b>products</b>, and products sit in <b>categories</b>. Each exists on its own, so each becomes a table.',
+        viz: build(2),
+        notes: 'Underline the nouns in the sentence, then keep the ones that pass a test: can it exist, change or be removed without the others? Customer, order, product and category pass. An email does not, so it is a column. At this step each table holds only what describes the thing itself: no ids and no links yet. The two free places in the picture fill at step 4.',
+      },
+      {
+        step: stepOf(3), eyebrow: '', title: ask(3),
+        text: 'Each table gets a primary key. Use an id the system invents: an email or a product name can change, and a key has to stay the same.',
+        viz: build(3),
+        notes: 'Chapter 1 showed what a primary key is. The decision at this step is what to use as one. Real-world data changes: people change email addresses, and products are renamed. So the key is an id the system invents and never changes. Which type to give it, a counting number or a GUID, is the first detail slide after these six.',
+      },
+      {
+        step: stepOf(4), eyebrow: '', title: ask(4),
+        text: 'Take the tables two at a time and count both sides. Many on one side: that side stores the other’s key. Many on both sides: a table in between holds one row per pair.',
+        viz: build(4),
+        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The relationships section names these shapes and shows each on sample rows.',
+      },
+      {
+        step: stepOf(5), eyebrow: '', title: ask(5),
+        text: 'For each column, ask which thing it is a fact about. Store it in that table and nowhere else. A copy needs a reason someone can name.',
+        viz: build(5),
+        notes: 'Go through the columns one by one and ask which thing each is a fact about. The email is about the customer, so it is stored there, and an order reaches it through the key. UnitPrice looks like a copy of the product price. It is a different fact: what was paid on the day. A real copy, such as a stored order total, is allowed when someone can say why it exists and who keeps it correct. This step is called normalization and has its own section in a few slides.',
+      },
+      {
+        step: stepOf(6), title: ask(6),
+        term: 'Constraints',
+        define: 'Rules stored in the schema that every row must satisfy: NOT NULL, UNIQUE, CHECK and FOREIGN KEY. The database refuses a write that breaks one.',
+        text: 'Write each rule as a constraint, and the database refuses the bad row whoever sends it. Then ask which tables keep growing, and which screens read them.',
+        viz: RULES,
+        notes: 'Two halves. Rules first: anything that must never be true becomes a constraint, and then it holds for every program, script and person that writes to the database. Chapter 1 showed NOT NULL and the foreign key refusing rows. Growth second: ask which tables grow without limit and which screens read them. Here that is the order history from step 1. Leave it as a question: chapters 4 and 6 answer it. Do not name the suspect yet.',
+      },
+    ],
+  },
+  {
+    chapter: 2, title: 'Keys', step: stepOf(3),
+    slides: [
+      {
+        title: 'Numbers are guessable. GUIDs are big.',
+        term: 'Surrogate key: int or GUID',
+        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
+        text: 'The choice is made once per table and is painful to change.',
+        refs: ['BW-03'],
+        viz: LANDING,
+        table: {
+          head: ['', `${code('int')} or ${code('bigint')}`, 'GUID'],
+          rows: [
+            ['Size', '4 or 8 bytes', '16 bytes'],
+            ['Created by', 'The database, on insert', 'The client or any service, and still unique'],
+            ['Runs out', `${code('int')} stops at 2.1 billion`, 'Never, in practice'],
+          ],
+        },
+        notes: 'Two buttons: where new rows land with each kind of key. A counting key fills the last page. A random GUID makes every insert land on a different page; SQL Server can generate sequential ones to soften that. Guessable is a BW-03 security point: /orders/1001 invites trying 1002. A GUID hides the neighbours, but it is not access control: the endpoint must still check that the order belongs to the caller. The int limit is real: the row counter at the top reaches a billion today, and int stops at about 2.1 billion. Changing a key type on a large live table is a migration nobody enjoys, so bigint from the start is cheap insurance.',
+      },
+    ],
+  },
+  {
+    chapter: 2, title: 'Relationships', step: stepOf(4),
     slides: [
       {
         title: 'One-to-one: one table split in two',
@@ -248,7 +438,7 @@ CREATE TABLE ProductCategories (
         notes: 'Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice.',
       },
       {
-        title: 'OrderLines is the same shape',
+        title: 'OrderLines is the same shape', skip: true,
         term: 'Junction table with data',
         define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
         text: 'An order holds many products, and a product is on many orders. This link table also carries data.',
@@ -258,7 +448,7 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Normalization',
+    chapter: 2, title: 'Normalization', step: stepOf(5),
     slides: [
       {
         title: 'Two truths for one customer',
@@ -300,25 +490,8 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Design choices',
+    chapter: 2, title: 'Design choices', step: stepOf(6),
     slides: [
-      {
-        title: 'Numbers are guessable. GUIDs are big.',
-        term: 'Surrogate key: int or GUID',
-        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
-        text: 'The choice is made once per table and is painful to change.',
-        refs: ['BW-03'],
-        viz: LANDING,
-        table: {
-          head: ['', `${code('int')} or ${code('bigint')}`, 'GUID'],
-          rows: [
-            ['Size', '4 or 8 bytes', '16 bytes'],
-            ['Created by', 'The database, on insert', 'The client or any service, and still unique'],
-            ['Runs out', `${code('int')} stops at 2.1 billion`, 'Never, in practice'],
-          ],
-        },
-        notes: 'Two buttons: where new rows land with each kind of key. A counting key fills the last page. A random GUID makes every insert land on a different page; SQL Server can generate sequential ones to soften that. Guessable is a BW-03 security point: /orders/1001 invites trying 1002. A GUID hides the neighbours, but it is not access control: the endpoint must still check that the order belongs to the caller. The int limit is real: the row counter at the top reaches a billion today, and int stops at about 2.1 billion. Changing a key type on a large live table is a migration nobody enjoys, so bigint from the start is cheap insurance.',
-      },
       {
         title: 'Store UTC. Convert in the UI.',
         term: 'Audit columns, stored in UTC',
@@ -373,9 +546,9 @@ CREATE TABLE ProductCategories (
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
-        know: 'How to read a design: relationships, normalization (each fact stored once), and copies made on purpose.',
+        know: 'How a design is made, in six questions, and how to read one: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:31.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:33.',
       },
     ],
   },

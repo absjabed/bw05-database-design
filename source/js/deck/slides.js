@@ -4,9 +4,11 @@
 // exports a list of sections; the shared cast, numbers and suspects are in
 // case.js. This file only puts them in order.
 //
-// A section:  { chapter, title, createScene?, slides }
+// A section:  { chapter, title, step?, slides }
 //   chapter      0 to 8: which stop of the strip at the top is lit
 //   title        the small label above each headline
+//   step         'Step 4 of 6': set before that label on every slide of the
+//                section; a slide can carry its own
 //
 // A slide (besides title, text, points, figure, kind, eyebrow, byline, notes):
 //   code     { text, title?, lang?, hl? } or a list of them, beside the words
@@ -15,6 +17,8 @@
 //            bars, columns, lanes (a timeline), cells (a grid), tables (sample rows of
 //            several tables), window (the parts of a query tool), plot, card, sides.
 //            See viz.js. `codeFirst: true` puts the slide's code above it.
+//            `build: 'name'` on consecutive slides makes one picture that grows:
+//            it stays still from slide to slide and only what is new moves in.
 //   tab      { group, label }  slides of one group list each other above the panel
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)

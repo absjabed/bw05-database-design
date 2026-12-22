@@ -856,6 +856,14 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .vz-tables { display: grid; align-items: start; gap: 0.85em 1.1em; }
 .vz-table { min-width: 0; transition: opacity 0.3s; }
 .vz-table.is-dim { opacity: 0.42; }
+/* A table that arrives on this slide, and a place kept free for one that arrives later. */
+.vz-table.is-new { animation: table-in 0.55s var(--ease-settle) 0.12s backwards; }
+.vz-table.is-new ~ .vz-table.is-new { animation-delay: 0.3s; }
+.vz-table--gap { visibility: hidden; }
+/* A picture built up over several slides stays still between them: only what is new moves in. */
+.deck__panel > .vz.is-kept { animation: none; }
+.vz.is-kept td.is-hit { animation: fade 0.5s 0.1s backwards; }
+.vz.is-back .vz-table.is-new, .vz.is-back td.is-hit { animation: none; }
 .vz-table__name { margin: 0 0 0.1em 0.3em; font: 720 0.86em var(--font-mono); color: var(--ink); }
 .vz-table__name small { margin-left: 0.8em; font: 500 0.88em var(--font-sans); color: var(--ink-3); }
 .vz-tables .vz-grid { border-spacing: 0.24em; }
@@ -923,6 +931,7 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 @keyframes pop { from { opacity: 0; scale: 0.6; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes swap { from { opacity: 0.4; } }
+@keyframes table-in { from { opacity: 0; transform: translateY(8px); } }
 @media (max-width: 859px), (max-aspect-ratio: 1/1) {
   .vz--side { grid-template-columns: minmax(0, 1fr); }
   .vz-sides { grid-template-columns: minmax(0, 1fr); }
@@ -930,6 +939,7 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
   /* A wide picture keeps its proportions and scrolls sideways inside its own card. */
   .vz__body { overflow-x: auto; }
   .vz-tables { grid-template-columns: minmax(0, 1fr) !important; }
+  .vz-table--gap { display: none; }
   .vz-lanes, .vz-win { min-width: 44em; }
 }
 @media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }
@@ -989,13 +999,13 @@ __m["js/deck/case.js"] = (() => {
 const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
   { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15', question: 'What is in the database, and how do we ask it?' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:31', question: 'Were the tables designed well?' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:51', question: 'What happens when two people change the same row at once?' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:14', question: 'Why does one query read the whole table?' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:46', question: 'How does the fix reach production, and how is it undone?' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:56', question: 'What happens when one server is not enough?' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:14', question: 'When does a system need a second kind of database?' },
-  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:24', question: 'What does this change in your job?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:33', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:53', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:16', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:48', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:58', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:16', question: 'When does a system need a second kind of database?' },
+  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:26', question: 'What does this change in your job?' },
 ];
 
 // ---------- The case file ----------
@@ -1504,13 +1514,16 @@ ORDER BY OrderCount DESC;`,
 return { ch1 };
 })();
 __m["js/deck/ch2.js"] = (() => {
-// Chapter 2. Designing tables (16 minutes, 10K rows).
+// Chapter 2. Designing tables (18 minutes, 10K rows).
 //
+// The chapter opens with the order of thinking: six questions, then the Orders
+// tables built up over six slides, one question per slide. The sections after
+// that take steps 3 to 6 in detail and carry their step above the title.
 // Every picture is a few rows of data. The three relationships are shown by
 // counting how often one key appears on each side. Normalization is shown by
 // changing an email in a table that copies it, and in one that does not.
 
-const { CUSTOMERS, ORDERS, PRODUCTS, LINES, code, seg, lit } = __m["js/deck/case.js"];
+const { CASE, CUSTOMERS, ORDERS, PRODUCTS, LINES, code, seg, lit } = __m["js/deck/case.js"];
 
 const cell = (t, tone, sub) => ({ t, tone, sub });
 const is = (id) => (r) => r[0] === id;
@@ -1561,6 +1574,116 @@ const relationship = (at) => ({
     },
   ],
 });
+
+// ---------- The design routine: six questions in order ----------
+const QUESTIONS = [
+  ['What must the app do?', 'The screens, and what each one reads and writes'],
+  ['Which things exist on their own?', 'The tables'],
+  ['How do we point at one of each?', 'The primary keys'],
+  ['How do they connect?', 'Foreign keys, and tables in between'],
+  ['Where does each fact live?', 'The table that owns each column'],
+  ['What must never be true, and what grows?', 'Constraints, types and indexes'],
+];
+const ask = (n) => QUESTIONS[n - 1][0];
+const stepOf = (n) => `Step ${n} of ${QUESTIONS.length}`;
+const SIX = {
+  kind: 'cells', text: true, side: QUESTIONS.map((q, i) => i + 1), head: ['Ask', 'The answer gives'], rows: QUESTIONS,
+  label: 'Six questions for designing tables, in order: what the app must do, which things exist on their own, how to point at one of each, how they connect, where each fact lives, and what must never be true and what grows.',
+};
+
+// Step 1: what the app must do.
+const SCREENS = {
+  kind: 'cells', text: true, head: ['Screen', 'Reads', 'Writes'],
+  rows: [
+    ['Order history of one customer', `That customer’s newest ${CASE.page} orders`, 'Nothing'].map((t) => cell(t, 'soft')),
+    ['Checkout', 'Product names and prices', 'One order and its lines'],
+    ['Product page', 'One product and its categories', 'Nothing'],
+  ],
+  say: 'The order history is the screen opened most often. Step 6 comes back to it.',
+  label: 'Three screens of the Orders app and what each reads and writes: the order history of one customer, checkout, and the product page.',
+};
+
+// Steps 2 to 5: the Orders tables, built up one step per slide. Order 1003 and
+// its customer stand for every row. A null keeps a place free for a table that
+// arrives at step 4.
+const KAZI = ['7', 'Kazi Traders', 'accounts@kazi.example'];
+const ORDER_1003 = ['1003', '7', '2026-12-09'];
+const LINES_1003 = LINES.filter(is('1003'));
+const TWO_CATEGORIES = CATEGORIES.slice(0, 2);
+const THREE_PAIRS = PAIRS.slice(0, 3);
+const mark = (rows, tone, ...cols) => lit(rows, (r, i, j) => cols.includes(j), tone);
+const without = (rows, col) => rows.map((r) => r.filter((t, j) => j !== col));
+const table = (name, head, rows, fresh) => ({ name, head, rows, fresh });
+const COLS = {
+  customers: ['CustomerId', 'FullName', 'Email'], orders: ['OrderId', 'CustomerId', 'OrderDate'],
+  products: ['ProductId', 'ProductName', 'Price'], categories: ['CategoryId', 'CategoryName'],
+  lines: ['OrderId', 'ProductId', 'Qty', 'UnitPrice'], pairs: ['ProductId', 'CategoryId'],
+};
+const BUILD = {
+  2: {
+    tables: [
+      table('Customers', COLS.customers.slice(1), without([KAZI], 0), true),
+      table('Orders', ['OrderDate'], [[ORDER_1003[2]]], true),
+      table('Products', COLS.products.slice(1), without(PRODUCTS, 0), true),
+      null,
+      table('Categories', ['CategoryName'], without(TWO_CATEGORIES, 0), true),
+      null,
+    ],
+    say: 'Four tables, each holding only what describes the thing itself.',
+    label: 'Four tables with one or two sample rows: Customers with name and email, Orders with a date, Products with name and price, Categories with a name. No keys yet.',
+  },
+  3: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'hit', 0)),
+      table('Orders', ['OrderId', 'OrderDate'], mark(without([ORDER_1003], 1), 'hit', 0)),
+      table('Products', COLS.products, mark(PRODUCTS, 'hit', 0)),
+      null,
+      table('Categories', COLS.categories, mark(TWO_CATEGORIES, 'hit', 0)),
+      null,
+    ],
+    say: 'Every other table, and every URL, refers to a row by this value.',
+    label: 'The same four tables, each with an id column added in front: CustomerId, OrderId, ProductId, CategoryId.',
+  },
+  4: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'soft', 0)),
+      table('Orders', COLS.orders, mark([ORDER_1003], 'hit', 1)),
+      table('Products', COLS.products, mark(PRODUCTS, 'soft', 0)),
+      table('OrderLines', COLS.lines.slice(0, 3), mark(without(LINES_1003, 3), 'hit', 0, 1), true),
+      table('Categories', COLS.categories, mark(TWO_CATEGORIES, 'soft', 0)),
+      table('ProductCategories', COLS.pairs, mark(THREE_PAIRS, 'hit', 0, 1), true),
+    ],
+    say: 'Each order stores its customer’s key. Orders and products are many on both sides, so OrderLines holds one row per pair.',
+    label: 'Six tables. Orders now stores a CustomerId. OrderLines, with OrderId, ProductId and Qty, sits between Orders and Products. ProductCategories, with ProductId and CategoryId, sits between Products and Categories.',
+  },
+  5: {
+    tables: [
+      table('Customers', COLS.customers, mark([KAZI], 'hit', 2)),
+      table('Orders', COLS.orders, [ORDER_1003]),
+      table('Products', COLS.products, mark(PRODUCTS, 'soft', 2)),
+      table('OrderLines', COLS.lines, mark(LINES_1003, 'hit', 3)),
+      table('Categories', COLS.categories, TWO_CATEGORIES),
+      table('ProductCategories', COLS.pairs, THREE_PAIRS),
+    ],
+    say: 'The email lives on the customer. The price paid is a fact about the order line, so it stays there when the product price changes.',
+    label: 'The six tables with two places marked: the email, stored once on the customer row, and a UnitPrice column added to OrderLines, holding the price paid.',
+  },
+};
+const build = (n) => ({ kind: 'tables', build: 'orders-tables', ...BUILD[n] });
+
+// Step 6: what must never be true.
+const RULES = {
+  kind: 'cells', text: true, head: ['It must never happen', 'What prevents it'],
+  rows: [
+    ['An order for a customer who does not exist', code('FOREIGN KEY')],
+    ['Two customers with the same email', code('UNIQUE')],
+    ['An order line with a quantity of 0', code('CHECK (Qty > 0)')],
+    ['An order with no date', code('NOT NULL')],
+    ['An amount that loses cents', `${code('decimal')} as the type`],
+  ],
+  say: 'Customers and Products stay small. Orders and OrderLines grow with every sale, and the order history reads them.',
+  label: 'Five things that must never happen and the rule in the schema that prevents each: a foreign key, a unique constraint, a check constraint, NOT NULL, and decimal as the type for money.',
+};
 
 // ---------- A copied email, before and after it changes ----------
 const copies = (emails, tones = []) => ['1001', '1002', '1017', '1023'].map((id, i) => [id, 'Nadia Rahman', cell(emails[i], tones[i] ?? ''), ['1,250.00', '480.00', '18.50', '42.00'][i]]);
@@ -1722,7 +1845,84 @@ CREATE TABLE Orders (
 
 const ch2 = [
   {
-    chapter: 2, title: 'Relationships',
+    chapter: 2, title: 'The design routine',
+    slides: [
+      {
+        title: 'A design answers six questions, in order',
+        term: 'Data modeling',
+        define: 'Working out which tables, keys and rules a system needs, before any table is created. The result is the schema. Database design means the same thing.',
+        text: 'Before checking the case-file tables: how a design is made. Each answer is needed by the question after it.',
+        viz: SIX,
+        notes: 'About 20 seconds. This is the order of thinking for any feature that stores data. Read the six questions once. The next six slides answer them for the Orders app, one question per slide: the picture grows each time you press Next, and there are no buttons to press. After that the chapter takes steps 3 to 6 in detail, and each of those slides carries its step number above the title. For frontend engineers: a table shaped like one screen or one JSON response serves that screen and gets in the way of every other one. The screens give the questions. The tables come from the things behind them.',
+      },
+      {
+        step: stepOf(1), title: ask(1),
+        term: 'Access patterns',
+        define: 'The reads and writes an application performs, and how often each one runs. A design is judged by how well it serves them.',
+        text: 'List the screens, and what each one reads and writes. These are the questions the tables will have to answer.',
+        viz: SCREENS,
+        notes: 'Start from what the app does. Write down every screen or API call, what it reads and what it writes. Three are enough here. The first row is the slow page of the case file. Writes count as much as reads: checkout writes an order and its lines together, which chapter 3 needs. If nobody can list these yet, it is too early to draw tables.',
+      },
+      {
+        step: stepOf(2), title: ask(2),
+        term: 'Entity',
+        define: 'A kind of thing the system keeps data about, such as a customer or an order. Each entity becomes a table. A drawing of entities and the links between them is an entity-relationship (ER) diagram.',
+        text: 'From those screens: <b>customers</b> place <b>orders</b> for <b>products</b>, and products sit in <b>categories</b>. Each exists on its own, so each becomes a table.',
+        viz: build(2),
+        notes: 'Underline the nouns in the sentence, then keep the ones that pass a test: can it exist, change or be removed without the others? Customer, order, product and category pass. An email does not, so it is a column. At this step each table holds only what describes the thing itself: no ids and no links yet. The two free places in the picture fill at step 4.',
+      },
+      {
+        step: stepOf(3), eyebrow: '', title: ask(3),
+        text: 'Each table gets a primary key. Use an id the system invents: an email or a product name can change, and a key has to stay the same.',
+        viz: build(3),
+        notes: 'Chapter 1 showed what a primary key is. The decision at this step is what to use as one. Real-world data changes: people change email addresses, and products are renamed. So the key is an id the system invents and never changes. Which type to give it, a counting number or a GUID, is the first detail slide after these six.',
+      },
+      {
+        step: stepOf(4), eyebrow: '', title: ask(4),
+        text: 'Take the tables two at a time and count both sides. Many on one side: that side stores the other’s key. Many on both sides: a table in between holds one row per pair.',
+        viz: build(4),
+        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The relationships section names these shapes and shows each on sample rows.',
+      },
+      {
+        step: stepOf(5), eyebrow: '', title: ask(5),
+        text: 'For each column, ask which thing it is a fact about. Store it in that table and nowhere else. A copy needs a reason someone can name.',
+        viz: build(5),
+        notes: 'Go through the columns one by one and ask which thing each is a fact about. The email is about the customer, so it is stored there, and an order reaches it through the key. UnitPrice looks like a copy of the product price. It is a different fact: what was paid on the day. A real copy, such as a stored order total, is allowed when someone can say why it exists and who keeps it correct. This step is called normalization and has its own section in a few slides.',
+      },
+      {
+        step: stepOf(6), title: ask(6),
+        term: 'Constraints',
+        define: 'Rules stored in the schema that every row must satisfy: NOT NULL, UNIQUE, CHECK and FOREIGN KEY. The database refuses a write that breaks one.',
+        text: 'Write each rule as a constraint, and the database refuses the bad row whoever sends it. Then ask which tables keep growing, and which screens read them.',
+        viz: RULES,
+        notes: 'Two halves. Rules first: anything that must never be true becomes a constraint, and then it holds for every program, script and person that writes to the database. Chapter 1 showed NOT NULL and the foreign key refusing rows. Growth second: ask which tables grow without limit and which screens read them. Here that is the order history from step 1. Leave it as a question: chapters 4 and 6 answer it. Do not name the suspect yet.',
+      },
+    ],
+  },
+  {
+    chapter: 2, title: 'Keys', step: stepOf(3),
+    slides: [
+      {
+        title: 'Numbers are guessable. GUIDs are big.',
+        term: 'Surrogate key: int or GUID',
+        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
+        text: 'The choice is made once per table and is painful to change.',
+        refs: ['BW-03'],
+        viz: LANDING,
+        table: {
+          head: ['', `${code('int')} or ${code('bigint')}`, 'GUID'],
+          rows: [
+            ['Size', '4 or 8 bytes', '16 bytes'],
+            ['Created by', 'The database, on insert', 'The client or any service, and still unique'],
+            ['Runs out', `${code('int')} stops at 2.1 billion`, 'Never, in practice'],
+          ],
+        },
+        notes: 'Two buttons: where new rows land with each kind of key. A counting key fills the last page. A random GUID makes every insert land on a different page; SQL Server can generate sequential ones to soften that. Guessable is a BW-03 security point: /orders/1001 invites trying 1002. A GUID hides the neighbours, but it is not access control: the endpoint must still check that the order belongs to the caller. The int limit is real: the row counter at the top reaches a billion today, and int stops at about 2.1 billion. Changing a key type on a large live table is a migration nobody enjoys, so bigint from the start is cheap insurance.',
+      },
+    ],
+  },
+  {
+    chapter: 2, title: 'Relationships', step: stepOf(4),
     slides: [
       {
         title: 'One-to-one: one table split in two',
@@ -1754,7 +1954,7 @@ CREATE TABLE ProductCategories (
         notes: 'Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice.',
       },
       {
-        title: 'OrderLines is the same shape',
+        title: 'OrderLines is the same shape', skip: true,
         term: 'Junction table with data',
         define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
         text: 'An order holds many products, and a product is on many orders. This link table also carries data.',
@@ -1764,7 +1964,7 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Normalization',
+    chapter: 2, title: 'Normalization', step: stepOf(5),
     slides: [
       {
         title: 'Two truths for one customer',
@@ -1806,25 +2006,8 @@ CREATE TABLE ProductCategories (
     ],
   },
   {
-    chapter: 2, title: 'Design choices',
+    chapter: 2, title: 'Design choices', step: stepOf(6),
     slides: [
-      {
-        title: 'Numbers are guessable. GUIDs are big.',
-        term: 'Surrogate key: int or GUID',
-        define: 'A surrogate key is an id the system invents, with no business meaning: a counting number (identity) or a GUID. A natural key is real-world data such as an email, which can change, so surrogate keys are the usual choice.',
-        text: 'The choice is made once per table and is painful to change.',
-        refs: ['BW-03'],
-        viz: LANDING,
-        table: {
-          head: ['', `${code('int')} or ${code('bigint')}`, 'GUID'],
-          rows: [
-            ['Size', '4 or 8 bytes', '16 bytes'],
-            ['Created by', 'The database, on insert', 'The client or any service, and still unique'],
-            ['Runs out', `${code('int')} stops at 2.1 billion`, 'Never, in practice'],
-          ],
-        },
-        notes: 'Two buttons: where new rows land with each kind of key. A counting key fills the last page. A random GUID makes every insert land on a different page; SQL Server can generate sequential ones to soften that. Guessable is a BW-03 security point: /orders/1001 invites trying 1002. A GUID hides the neighbours, but it is not access control: the endpoint must still check that the order belongs to the caller. The int limit is real: the row counter at the top reaches a billion today, and int stops at about 2.1 billion. Changing a key type on a large live table is a migration nobody enjoys, so bigint from the start is cheap insurance.',
-      },
       {
         title: 'Store UTC. Convert in the UI.',
         term: 'Audit columns, stored in UTC',
@@ -1879,9 +2062,9 @@ CREATE TABLE ProductCategories (
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
-        know: 'How to read a design: relationships, normalization (each fact stored once), and copies made on purpose.',
+        know: 'How a design is made, in six questions, and how to read one: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:31.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:33.',
       },
     ],
   },
@@ -2345,7 +2528,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         know: 'Changes are all or nothing. A clash is either detected (optimistic) or locked out (pessimistic). A lock makes others wait.',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:51.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:53.',
       },
     ],
   },
@@ -2939,7 +3122,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
         know: 'Why a query is slow, and how to prove it: the index, the plan, the routine.',
         board: { turned: 5 },
-        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:14. Then the break.',
+        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:16. Then the break.',
       },
       {
         title: 'Break: 10 minutes',
@@ -3516,7 +3699,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:46.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:48.',
       },
     ],
   },
@@ -3785,7 +3968,7 @@ const ch6 = [
         kind: 'checkpoint', title: 'Every step has a price',
         know: 'The steps: partition, replicate, shard, and what each one costs.',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:56.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:58.',
       },
     ],
   },
@@ -4275,7 +4458,7 @@ GET /products/_search
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:14.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:16.',
       },
     ],
   },
@@ -4456,7 +4639,7 @@ const ch8 = [
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:24. The remaining minutes are for questions.',
+        notes: 'Planned clock: 2:26. The remaining minutes are for questions.',
       },
       {
         kind: 'statement', title: 'Questions',
@@ -4475,9 +4658,11 @@ __m["js/deck/slides.js"] = (() => {
 // exports a list of sections; the shared cast, numbers and suspects are in
 // case.js. This file only puts them in order.
 //
-// A section:  { chapter, title, createScene?, slides }
+// A section:  { chapter, title, step?, slides }
 //   chapter      0 to 8: which stop of the strip at the top is lit
 //   title        the small label above each headline
+//   step         'Step 4 of 6': set before that label on every slide of the
+//                section; a slide can carry its own
 //
 // A slide (besides title, text, points, figure, kind, eyebrow, byline, notes):
 //   code     { text, title?, lang?, hl? } or a list of them, beside the words
@@ -4486,6 +4671,8 @@ __m["js/deck/slides.js"] = (() => {
 //            bars, columns, lanes (a timeline), cells (a grid), tables (sample rows of
 //            several tables), window (the parts of a query tool), plot, card, sides.
 //            See viz.js. `codeFirst: true` puts the slide's code above it.
+//            `build: 'name'` on consecutive slides makes one picture that grows:
+//            it stays still from slide to slide and only what is new moves in.
 //   tab      { group, label }  slides of one group list each other above the panel
 //   board    { turned, fresh? }          the suspect board
 //   map      { done }                    the session map (a checkpoint shows it by itself)
@@ -4609,6 +4796,10 @@ __m["js/deck/viz.js"] = (() => {
 // them (with `list: true` they form a list beside it), and so do the number keys:
 //   viz.views = [{ label, …data that replaces the base data }]
 //   viz.at    = the view shown when the slide opens (0 by default)
+//
+// A picture can also be built up over a run of slides, one step per slide:
+//   viz.build = a name shared by the slides of the run. Between two of them the
+//               picture stays still, and only what is new on the slide moves in.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : n);
@@ -4681,13 +4872,15 @@ function cells(v) {
 }
 
 // ---------- Tables: a few rows from several tables, side by side ----------
-/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim? }]
- *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default) */
+/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim?, fresh? } | null]
+ *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default)
+ *  fresh: the table arrives on this slide. A null keeps its place in the grid
+ *  free, for a table that arrives on a later slide. */
 function tables(v) {
-  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => `
-    <div class="vz-table${t.dim ? ' is-dim' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
+  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => (t ? `
+    <div class="vz-table${t.dim ? ' is-dim' : ''}${t.fresh ? ' is-new' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
       <p class="vz-table__name">${t.name}${t.sub ? `<small>${t.sub}</small>` : ''}</p>${cells({ data: true, ...t })}
-    </div>`).join('')}</div>`;
+    </div>` : '<div class="vz-table vz-table--gap" aria-hidden="true"></div>')).join('')}</div>`;
 }
 
 // ---------- Window: the parts of a query tool, one lit at a time ----------
@@ -4743,7 +4936,8 @@ function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
     ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
-  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
+  const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
+  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}${kept}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
 }
 
 /** The picture in words, for the printed handout. */
@@ -4834,12 +5028,13 @@ function tabsBlock(tabs) {
 
 const hasPanel = (slide) => Boolean(slide.code || slide.table || slide.map || slide.board || slide.viz);
 
-/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide. */
-const vizHTML = (slide, at, swapped) => vizBlock(slide.viz, at, { code: codeBlock }, swapped);
+/** The picture of a slide, on view `at`. `swapped` marks a change of view, not of slide.
+ *  `kept` ('fwd' or 'back') marks the next step of a picture built up over several slides. */
+const vizHTML = (slide, at, swapped, kept) => vizBlock(slide.viz, at, { code: codeBlock, kept }, swapped);
 
-function panelHTML(slide, deck, { view = 0, tabs } = {}) {
+function panelHTML(slide, deck, { view = 0, tabs, kept } = {}) {
   const code = slide.code && [].concat(slide.code).map((c) => codeBlock(c)).join('');
-  const viz = slide.viz && vizHTML(slide, view);
+  const viz = slide.viz && vizHTML(slide, view, false, kept);
   return [
     tabs && tabsBlock(tabs),
     // The picture leads unless the slide says its code comes first.
@@ -4958,6 +5153,8 @@ function renderText({ slide, section }, dir) {
   const chapter = CHAPTERS[section.chapter];
   const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : slide.term ?? section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
+  // A slide, or a whole section, can belong to a numbered step of a routine: "Step 4 of 6".
+  const step = slide.step ?? section.step;
   const question = slide.opens?.question;
   const next = kind === 'checkpoint' && upNext(slide, section);
   // A section's `caveat` ("Round example numbers") sits under every figure in
@@ -4969,7 +5166,7 @@ function renderText({ slide, section }, dir) {
   page.innerHTML = [
     question
       ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>${slide.term ? `<p class="page__eyebrow">${esc(slide.term)}</p>` : ''}`
-      : (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
+      : (step || eyebrow || refs) && `<p class="page__eyebrow">${step ? `<span class="page__step">${esc(step)}${eyebrow ? ' · ' : ''}</span>` : ''}${esc(eyebrow)}${refs}</p>`,
     slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
@@ -5034,7 +5231,10 @@ function go(i) {
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
   cur.view = slide.viz?.at ?? 0;
   const tabs = slide.tab && tabGroups[slide.tab.group].map((t) => ({ ...t, current: t.index === i }));
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs }) : '';
+  // A picture built up over a run of slides stays still from one to the next.
+  const run = slides[cur.index]?.slide.viz?.build;
+  const kept = run && run === slide.viz?.build && Math.abs(i - cur.index) === 1 ? (dir > 0 ? 'fwd' : 'back') : '';
+  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -5175,6 +5375,7 @@ addEventListener('hashchange', () => go(fromHash()));
 // ---------- Handout for printing ----------
 $('.handout').innerHTML = slides.map(({ slide, section }) => `
   <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
+    ${slide.step ?? section.step ? `<p><b>${esc(slide.step ?? section.step)}</b></p>` : ''}
     ${slide.term ? `<p><b>${esc(slide.term)}:</b> ${esc(slide.define || '')}</p>` : ''}
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}

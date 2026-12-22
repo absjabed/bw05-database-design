@@ -104,6 +104,8 @@ function renderText({ slide, section }, dir) {
   const chapter = CHAPTERS[section.chapter];
   const eyebrow = slide.eyebrow ?? (kind === 'checkpoint' ? `Checkpoint · ${chapter?.n ? `chapter ${chapter.n} of ${CHAPTERS.length - 1}` : 'before we start'}` : kind === 'title' ? '' : slide.term ?? section.title);
   const refs = (slide.refs || []).map((r) => `<span class="ref">${esc(r)}</span>`).join('');
+  // A slide, or a whole section, can belong to a numbered step of a routine: "Step 4 of 6".
+  const step = slide.step ?? section.step;
   const question = slide.opens?.question;
   const next = kind === 'checkpoint' && upNext(slide, section);
   // A section's `caveat` ("Round example numbers") sits under every figure in
@@ -115,7 +117,7 @@ function renderText({ slide, section }, dir) {
   page.innerHTML = [
     question
       ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>${slide.term ? `<p class="page__eyebrow">${esc(slide.term)}</p>` : ''}`
-      : (eyebrow || refs) && `<p class="page__eyebrow">${esc(eyebrow)}${refs}</p>`,
+      : (step || eyebrow || refs) && `<p class="page__eyebrow">${step ? `<span class="page__step">${esc(step)}${eyebrow ? ' · ' : ''}</span>` : ''}${esc(eyebrow)}${refs}</p>`,
     slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
@@ -180,7 +182,10 @@ function go(i) {
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
   cur.view = slide.viz?.at ?? 0;
   const tabs = slide.tab && tabGroups[slide.tab.group].map((t) => ({ ...t, current: t.index === i }));
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs }) : '';
+  // A picture built up over a run of slides stays still from one to the next.
+  const run = slides[cur.index]?.slide.viz?.build;
+  const kept = run && run === slide.viz?.build && Math.abs(i - cur.index) === 1 ? (dir > 0 ? 'fwd' : 'back') : '';
+  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -321,6 +326,7 @@ addEventListener('hashchange', () => go(fromHash()));
 // ---------- Handout for printing ----------
 $('.handout').innerHTML = slides.map(({ slide, section }) => `
   <li>${slide.opens?.question ? `<p><b>Chapter ${slide.opens.n}: ${esc(slide.opens.question)}</b></p>` : ''}<h3>${esc(slide.title)}</h3>
+    ${slide.step ?? section.step ? `<p><b>${esc(slide.step ?? section.step)}</b></p>` : ''}
     ${slide.term ? `<p><b>${esc(slide.term)}:</b> ${esc(slide.define || '')}</p>` : ''}
     ${slide.text ? `<p>${slide.text}</p>` : ''}
     ${slide.figure ? `<p><b>${esc(slide.figure.prefix || '')}${esc(typeof slide.figure.value === 'number' ? number(slide.figure.value, slide.figure.decimals || 0) : slide.figure.value)} ${esc(slide.figure.unit || '')}</b> ${esc(slide.figure.label)}</p>` : ''}
