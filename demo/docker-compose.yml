@@ -1,0 +1,63 @@
+# BW-05 demo kit: SQL Server 2022 Developer edition with the BW05Demo database.
+#
+#   Start:  docker compose up -d
+#   Watch:  docker compose logs -f seed      (wait for the line "SEED COMPLETE")
+#
+# Starting this accepts Microsoft's licence terms for SQL Server (ACCEPT_EULA=Y).
+# See README.md.
+
+name: bw05-demo
+
+services:
+
+  # The database server. Default server settings on purpose:
+  # READ_COMMITTED_SNAPSHOT stays OFF, so readers wait for writers (the blocking demos need this).
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: "Developer"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in the .env file}"
+      # Memory cap for SQL Server itself. Without one it takes about 80% of the memory
+      # Docker has, which can starve the rest of the machine (and has crashed Docker
+      # on a machine with no page file). 3 GB holds the whole Orders table in memory.
+      MSSQL_MEMORY_LIMIT_MB: "3072"
+    # Hard ceiling for the container, a little above SQL Server's own cap.
+    mem_limit: 3584m
+    ports:
+      # host:container. If port 1433 is taken on your machine, change the LEFT number only.
+      - "1433:1433"
+    volumes:
+      # Data lives in a named volume, so a restart does not reseed.
+      - sqldata:/var/opt/mssql
+    stop_grace_period: 30s
+    healthcheck:
+      # Newer images ship sqlcmd in mssql-tools18 (needs -C), older ones in mssql-tools.
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMD=/opt/mssql-tools18/bin/sqlcmd; TRUST=-C;
+          if [ ! -x "$$SQLCMD" ]; then SQLCMD=/opt/mssql-tools/bin/sqlcmd; TRUST=; fi;
+          "$$SQLCMD" $$TRUST -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -l 5 -b -Q "SELECT 1" > /dev/null 2>&1
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 20s
+
+  # Runs once: creates and fills BW05Demo, then exits.
+  # Same image as "sql", so only one image is downloaded. It only uses sqlcmd from it.
+  seed:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    depends_on:
+      sql:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in the .env file}"
+      SQL_HOST: "sql"
+    volumes:
+      - ./init:/init:ro
+    entrypoint: ["/bin/bash", "/init/seed.sh"]
+    restart: "no"
+
+volumes:
+  sqldata:

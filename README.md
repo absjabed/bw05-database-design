@@ -4,6 +4,8 @@ A presentation that runs in the browser. Session 5 of the Backend Track: from on
 
 Open `index.html` in any modern browser. It is one file with nothing to install, so it can also be saved and opened from disk. Fonts load from the network when there is one and fall back to system fonts when there is not.
 
+The slides are also here as PDF. `BW-05-database-design.pdf` has one page per slide, so page 66 is slide 66. `BW-05-database-design-all-views.pdf` adds a page for every view behind the buttons of a picture. The PDFs have no motion and no speaker notes.
+
 ## Keys
 
 | Key | Does |
@@ -45,6 +47,9 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 | `source/js/deck/ch0.js` to `ch8.js` | The slides, one file per chapter |
 | `source/js/deck/case.js` | Chapters, suspects and the numbers the slides quote |
 | `tools/run-sheet.mjs` | Writes `run-sheet.md`, a one-page sheet for the presenter (timeline, live moments, chat votes), from the slides |
+| `BW-05-database-design.pdf` | The slides as PDF, one page per slide |
+| `BW-05-database-design-all-views.pdf` | The same, with every view of every picture |
+| `demo/` | The demo database: SQL Server 2022 in Docker, the seed, and the SQL scripts for SSMS. Start with `demo/README.md` |
 
 ## Changing a slide
 
@@ -60,7 +65,9 @@ Then open `/deck.html`. The packed single file is rebuilt from `source/` with th
 
 ## Demo scripts
 
-The session has a demo database with SQL scripts for SSMS. A slide that goes with a script names the file and the steps to run. The four planned live moments show it above the title ("Live in SSMS"). Extra scripts, which are run only if there is time or someone asks, are named in small print under the words ("Demo script"). The speaker notes of those slides start with the same line and say what the steps return, and `run-sheet.md` lists all of them. The demo database and its scripts are not in this repository.
+The session has a demo database with SQL scripts for SSMS. A slide that goes with a script names the file and the steps to run. The four planned live moments show it above the title ("Live in SSMS"). Extra scripts, which are run only if there is time or someone asks, are named in small print under the words ("Demo script"). The speaker notes of those slides start with the same line and say what the steps return, and `run-sheet.md` lists all of them.
+
+The demo database and its scripts are in `demo/`. One command starts SQL Server 2022 in Docker and loads five million orders; `demo/README.md` has the steps, the run order of the scripts and the result each one should give. The `sa` password is yours to set: copy `demo/.env.example` to `demo/.env` first.
 
 ## Numbers
 

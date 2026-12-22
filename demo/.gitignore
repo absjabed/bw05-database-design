@@ -1,0 +1,2 @@
+# The local password file must not be committed.
+.env

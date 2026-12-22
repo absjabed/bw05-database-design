@@ -1,0 +1,6 @@
+# Files that run inside the Linux container must keep LF line endings.
+*.sh text eol=lf
+init/*.sql text eol=lf
+
+# The demo scripts are opened in SSMS on Windows.
+scripts/*.sql text eol=crlf
