@@ -22,7 +22,7 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 
 - Nine chapters, 0 to 8, in two acts. Act 1 asks why a query is slow; Act 2 is about changing, growing and placing data.
 - A case file with six suspects. Cards on the suspect board turn as the evidence comes in.
-- Pictures that change as you click: a request path, two buyers and the last item in stock, a table and its index.
+- In Act 1, pictures made of sample rows and timelines: the response times of two endpoints on one scale, four small tables joined by their keys, a normalized table before and after a change, two buyers and the last mug in stock on a timeline, readers queueing behind one long job, sixteen orders read with and without an index, a walk down an index tree, an execution plan written as a table, and the debugging routine as seven steps.
 - In Act 2, pictures drawn from the data itself: a release on a timeline, a grid of which database has run which migration, the scaling steps as a staircase, shards as columns that fill, a sorted index and an index of words, a map of meanings, backups and a restore on a timeline. Most have buttons that switch between cases, such as the four ways a release can fail.
 - Seven things an Orders shop has to do, each with the kind of database that fits and what to try first in the database already there. Each of the six stores is then shown with a sample of its data.
 - The standard name of each concept (normalization, optimistic locking, B-tree, sargable, and so on) above the slide's title, with one line about it in the speaker notes.
@@ -52,4 +52,4 @@ Then open `/deck.html`. The packed single file is rebuilt from `source/` with th
 
 ## Numbers
 
-Page-read counts on the slides were measured on the session's demo database (SQL Server 2022, five million orders). The case file itself is a made-up story: its response times (2 ms, 40 ms, 9 s) are not measurements. The replica lag is drawn wide so that it can be seen, the staircase of scaling steps shows the order of cost only, and the EF Core log output is what EF Core is expected to print; those slides say so on screen. The weekly backup schedule and the map of meanings are examples.
+Page-read counts on the slides were measured on the session's demo database (SQL Server 2022, five million orders). The case file itself is a made-up story: its response times (2 ms, 40 ms, 9 s) are not measurements. The replica lag is drawn wide so that it can be seen, the staircase of scaling steps shows the order of cost only, and the EF Core log output is what EF Core is expected to print; those slides say so on screen. The weekly backup schedule and the map of meanings are examples. So are the sample rows in Act 1 (six orders, three customers, two products), the execution plan written as a table, and the ten requests on the slide that compares a slow query with blocking.

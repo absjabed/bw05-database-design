@@ -1,6 +1,7 @@
 // Pictures made from a slide's data that are not boxes and arrows: bars,
-// columns, a timeline, a grid, a plot of points, a card, two sources side by
-// side. Each function returns markup; panels.js puts it beside the words.
+// columns, a timeline, a grid, sample rows of several tables, a plot of points,
+// a card, two sources side by side, the parts of a query tool. Each function
+// returns markup; panels.js puts it beside the words.
 //
 //   slide.viz = { kind, …data, title?, say?, note?, label? }
 //     title   small caption above the picture
@@ -68,6 +69,7 @@ function lanes(v) {
 
 // ---------- Cells: a grid whose cells light up ----------
 /** head?: [...]   side?: [row labels]   rows: [[cell]]   text?: true for sentences
+ *  data?: true when the grid shows rows of a real table: column names are set as written
  *  cell: 'text' | { t, sub?, tone?, chips?: [{ t, hit? }] }
  *  tones: hit (the answer), soft (read or applied), out (not touched), gone, empty, bad
  *  hlRow / hlCol light one row or column and fade the rest. */
@@ -79,7 +81,32 @@ function cells(v) {
     return `<td class="${tone(o.tone ?? lit, o.chips ? 'has-chips' : '')}">${inner}</td>`;
   };
   const head = v.head ? `<thead><tr>${v.side ? '<th></th>' : ''}${v.head.map((h, j) => `<th${v.hlCol === j ? ' class="is-hit"' : ''}>${h}</th>`).join('')}</tr></thead>` : '';
-  return `<table class="vz-grid${v.text ? ' vz-grid--text' : ''}">${head}<tbody>${v.rows.map((r, i) => `<tr>${v.side ? `<th scope="row">${v.side[i]}</th>` : ''}${r.map((c, j) => cell(c, i, j)).join('')}</tr>`).join('')}</tbody></table>`;
+  return `<table class="vz-grid${v.text ? ' vz-grid--text' : ''}${v.data ? ' vz-grid--data' : ''}">${head}<tbody>${v.rows.map((r, i) => `<tr>${v.side ? `<th scope="row">${v.side[i]}</th>` : ''}${r.map((c, j) => cell(c, i, j)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+// ---------- Tables: a few rows from several tables, side by side ----------
+/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim? }]
+ *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default) */
+function tables(v) {
+  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => `
+    <div class="vz-table${t.dim ? ' is-dim' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
+      <p class="vz-table__name">${t.name}${t.sub ? `<small>${t.sub}</small>` : ''}</p>${cells({ data: true, ...t })}
+    </div>`).join('')}</div>`;
+}
+
+// ---------- Window: the parts of a query tool, one lit at a time ----------
+/** toolbar: [labels]   tree: [lines, indented with spaces]   query: text
+ *  tabs: [labels]   out: [text of each tab]   tab: the open tab
+ *  lit: 'tree' | 'query' | 'out' | 'bar:2' (a toolbar button) */
+function windowPane(v) {
+  const on = (part) => (v.lit === part ? ' is-lit' : '');
+  const indent = (l) => (l.length - l.trimStart().length) * 0.55;
+  return `<div class="vz-win${v.lit ? ' has-lit' : ''}">
+    <div class="vz-win__bar${String(v.lit).startsWith('bar') ? ' is-on' : ''}">${v.toolbar.map((b, i) => `<span${v.lit === `bar:${i}` ? ' class="is-lit"' : ''}>${b}</span>`).join('')}</div>
+    <div class="vz-win__tree${on('tree')}"><b>${v.treeTitle ?? 'Object Explorer'}</b>${v.tree.map((l) => `<span style="padding-left:${indent(l)}em">${esc(l.trim())}</span>`).join('')}</div>
+    <div class="vz-win__query${on('query')}"><b>Query window</b><pre>${esc(v.query)}</pre></div>
+    <div class="vz-win__out${on('out')}"><div class="vz-win__tabs">${v.tabs.map((t, i) => `<span${i === (v.tab ?? 0) ? ' class="is-open"' : ''}>${t}</span>`).join('')}</div><pre>${esc(v.out[v.tab ?? 0])}</pre></div>
+  </div>`;
 }
 
 // ---------- Plot: points on a map, a question, and its nearest neighbours ----------
@@ -111,7 +138,7 @@ function sides(v, ctx) {
   return `<div class="vz-sides">${one(v.left, 0)}<i class="vz-sides__way" aria-hidden="true">${v.truth === 0 ? '›' : '‹'}</i>${one(v.right, 1)}</div>`;
 }
 
-const KIND = { bars, columns, lanes, cells, plot, card, sides };
+const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, card, sides };
 
 /** One picture as markup. `at` is the view on show; `ctx.code` draws a code block. */
 export function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {

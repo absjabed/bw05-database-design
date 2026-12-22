@@ -1,7 +1,5 @@
 // Shared by every chapter: the session's chapters, the suspects of the case
-// file, the numbers the slides quote, and the helper that makes a diagram.
-
-import { createDiagramScene } from '../engine/diagram.js';
+// file, the numbers the slides quote, and the sample rows the pictures show.
 
 // ---------- The session ----------
 // `rows` is the size of the Orders table at that point of the story.
@@ -66,8 +64,28 @@ export const MEASURED = 'Measured on the demo database: 5 million orders, SQL Se
 
 export const fmt = (n) => n.toLocaleString('en-US');
 
-// ---------- Pictures ----------
-/** A boxes-and-arrows picture for one section. `label` describes it in one sentence for screen readers. */
-export const diagram = (label) => (el, slides) => createDiagramScene(el, slides, {
-  label, pad: { x: 46, top: 96, bottom: 44 }, maxZoom: 2.2,
-});
+// ---------- Sample rows ----------
+// Wherever a slide shows data, it shows these rows. Six orders stand for the
+// whole table: customer 7 holds three of them, as the large customer of the
+// case file holds the most. Act 2 uses orders 1001 and 1002 with the same values.
+export const CUSTOMERS = [['7', 'Kazi Traders'], ['15', 'Imran Hossain'], ['42', 'Nadia Rahman']];
+export const ORDERS_HEAD = ['OrderId', 'CustomerId', 'OrderDate', 'TotalAmount'];
+export const ORDERS = [
+  ['1001', '42', '2026-12-01', '1,250.00'],
+  ['1002', '42', '2026-12-09', '480.00'],
+  ['1003', '7', '2026-12-09', '33.50'],     // a lamp and a notebook
+  ['1004', '15', '2026-12-12', '58.00'],    // two lamps
+  ['1005', '7', '2026-12-12', '9.00'],      // two notebooks
+  ['1006', '7', '2026-12-15', '29.00'],     // a lamp
+];
+export const PRODUCTS = [['501', 'Desk Lamp', '29.00'], ['502', 'Notebook', '4.50']];
+export const LINES = [['1003', '501', '1', '29.00'], ['1003', '502', '1', '4.50'], ['1004', '501', '2', '29.00'], ['1005', '502', '2', '4.50']];
+
+// Small helpers for the pictures.
+export const code = (text) => `<code>${text}</code>`;
+export const seg = (from, to, text, tone) => ({ from, to, text, tone });
+/** The rows of a grid with one tone on the rows (or cells) that `pick(row, i, j)` accepts, and `rest` on the others. */
+export const lit = (rows, pick, tone = 'hit', rest = '') => rows.map((r, i) => r.map((t, j) => {
+  const on = pick(r, i, j);
+  return on || rest ? { t, tone: on ? tone : rest } : t;
+}));
