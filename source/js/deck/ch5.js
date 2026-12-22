@@ -1,4 +1,5 @@
-// Chapter 5. From code to database: EF Core and migrations (22 minutes, 10M rows).
+// Chapter 5. From code to database: EF Core and migrations (21 minutes, planned without
+// "Two contexts, two transactions", which is marked skip if late; 10M rows).
 //
 // One change is followed through the whole chapter: the index that Act 1 found
 // missing. The pictures are a timeline of its release, a grid of which database
@@ -561,7 +562,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes, without "Two contexts, two transactions".',
       },
     ],
   },

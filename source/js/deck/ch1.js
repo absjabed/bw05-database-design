@@ -1,4 +1,4 @@
-// Chapter 1. Relational basics (14 minutes, 1K rows).
+// Chapter 1. Relational basics (15 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
@@ -258,7 +258,7 @@ const MIN_ORDERS = 2;
 const ORDER_AMOUNTS = ORDERS.map(([id, , , total]) => [id, total]);
 const SHAPES = {
   kind: 'tables', grid: '1fr 1fr 1fr',
-  label: 'Four queries on the six sample orders, each with the rows it returns: groups filtered with HAVING, a subquery that supplies the average, a CTE that names a step, and UNION ALL that stacks two results.',
+  label: 'Three queries on the six sample orders, each with the rows it returns: groups filtered with HAVING, a subquery that supplies the average, and UNION ALL that stacks two results.',
   views: [
     {
       label: 'HAVING',
@@ -288,25 +288,6 @@ WHERE TotalAmount > (SELECT AVG(TotalAmount) FROM Orders);` },
       say: `The query in brackets runs first and gives one number, ${AVERAGE.toFixed(2)}. The outer query then uses it like a typed value.`,
     },
     {
-      label: 'CTE',
-      code: { mark: [1, 2, 3, 4, 5], text: `
-WITH Spend AS (
-  SELECT CustomerId, SUM(TotalAmount) AS Total
-  FROM Orders
-  GROUP BY CustomerId
-)
-SELECT c.FullName, s.Total
-FROM Spend AS s
-JOIN Customers AS c ON c.CustomerId = s.CustomerId
-ORDER BY s.Total DESC;` },
-      tables: [
-        { name: 'Spend', sub: 'the named step', head: ['CustomerId', 'Total'], rows: BY_CUSTOMER.map((c) => [c.id, cell(shown(c.total), 'soft')]) },
-        customers(),
-        { name: 'Result', head: ['FullName', 'Total'], rows: [...BY_CUSTOMER].sort((a, b) => b.total - a.total).map((c) => [c.name, shown(c.total)]) },
-      ],
-      say: 'WITH gives a query a name for the length of one statement. The steps then read from top to bottom.',
-    },
-    {
       label: 'UNION',
       code: { mark: [2], text: `
 SELECT 'Customer' AS Kind, FullName AS Name FROM Customers
@@ -318,6 +299,92 @@ SELECT 'Product', ProductName FROM Products;` },
         { name: 'Result', head: ['Kind', 'Name'], rows: [...CUSTOMERS.map(([, name]) => ['Customer', name]), ...PRODUCTS.map(([, name]) => ['Product', name])] },
       ],
       say: 'Two results with the same number of columns become one list. UNION ALL keeps every row. Plain UNION also removes duplicate rows, which is extra work.',
+    },
+  ],
+};
+
+// ---------- A CTE in three shapes: one step, a chain, a loop ----------
+// All three were run on SQL Server 2022. The category rows exist only on this
+// slide; every figure is worked out from the rows shown.
+const SPEND_HEAD = ['CustomerId', 'Total'];
+const AVG_SPEND = BY_CUSTOMER.reduce((sum, c) => sum + c.total, 0) / BY_CUSTOMER.length;
+const CATEGORIES = [['1', 'Home', none()], ['2', 'Lighting', '1'], ['3', 'Desk lamps', '2'], ['4', 'Office', '1']];
+const depthOf = (id) => {
+  const parent = CATEGORIES.find((c) => c[0] === id)[2];
+  return typeof parent === 'string' ? depthOf(parent) + 1 : 0;
+};
+const TREE = CATEGORIES.map(([id, name]) => ({ name, depth: depthOf(id) })).sort((a, b) => a.depth - b.depth || a.name.localeCompare(b.name));
+const DEEPEST = Math.max(...TREE.map((c) => c.depth));
+const round = (depth) => TREE.filter((c) => c.depth === depth).map((c) => c.name).join(', ');
+const CTES = {
+  kind: 'tables', grid: '1fr 1fr 1fr',
+  label: 'A CTE in three shapes, each with the rows it returns: one named step joined to the customers, two steps where the second reads the first, and a step that repeats on its own result to walk a tree of categories.',
+  views: [
+    {
+      label: 'Basic',
+      code: { mark: [1, 2, 3, 4, 5], text: `
+WITH Spend AS (
+  SELECT CustomerId, SUM(TotalAmount) AS Total
+  FROM Orders
+  GROUP BY CustomerId
+)
+SELECT c.FullName, s.Total
+FROM Spend AS s
+JOIN Customers AS c ON c.CustomerId = s.CustomerId
+ORDER BY s.Total DESC;` },
+      tables: [
+        { name: 'Spend', sub: 'the named step', head: SPEND_HEAD, rows: BY_CUSTOMER.map((c) => [c.id, cell(shown(c.total), 'soft')]) },
+        customers(),
+        { name: 'Result', head: ['FullName', 'Total'], rows: [...BY_CUSTOMER].sort((a, b) => b.total - a.total).map((c) => [c.name, shown(c.total)]) },
+      ],
+      say: 'WITH gives a query a name for the length of one statement. The steps then read from top to bottom.',
+    },
+    {
+      label: 'Chained',
+      code: { mark: [6, 7, 8], text: `
+WITH Spend AS (
+  SELECT CustomerId, SUM(TotalAmount) AS Total
+  FROM Orders
+  GROUP BY CustomerId
+),
+Average AS (
+  SELECT AVG(Total) AS AvgTotal FROM Spend
+)
+SELECT s.CustomerId, s.Total
+FROM Spend AS s
+CROSS JOIN Average AS a
+WHERE s.Total > a.AvgTotal;` },
+      tables: [
+        { name: 'Spend', sub: 'step 1', head: SPEND_HEAD, rows: BY_CUSTOMER.map((c) => [c.id, c.total > AVG_SPEND ? cell(shown(c.total), 'soft') : shown(c.total)]) },
+        { name: 'Average', sub: 'step 2, reads Spend', head: ['AvgTotal'], rows: [[cell(shown(AVG_SPEND), 'hit')]] },
+        { name: 'Result', head: SPEND_HEAD, rows: BY_CUSTOMER.filter((c) => c.total > AVG_SPEND).map((c) => [c.id, shown(c.total)]) },
+      ],
+      say: 'One WITH can hold several steps, separated by commas. Each step can read the steps above it as if they were tables.',
+    },
+    {
+      label: 'Recursive',
+      grid: '1.3fr 1.05fr 0.9fr',
+      code: { mark: [5, 6, 7, 8], text: `
+WITH Tree AS (
+  SELECT CategoryId, Name, 0 AS Depth
+  FROM Categories
+  WHERE ParentId IS NULL
+  UNION ALL
+  SELECT c.CategoryId, c.Name, t.Depth + 1
+  FROM Categories AS c
+  JOIN Tree AS t ON c.ParentId = t.CategoryId
+)
+SELECT Name, Depth FROM Tree
+ORDER BY Depth, Name;` },
+      tables: [
+        { name: 'Categories', head: ['CategoryId', 'Name', 'ParentId'], rows: CATEGORIES },
+        {
+          name: 'Tree', sub: 'grows each round', head: ['Round', 'Rows added'],
+          rows: [...Array.from({ length: DEEPEST + 1 }, (_, depth) => [depth === 0 ? 'Start' : String(depth), cell(round(depth), 'soft')]), [String(DEEPEST + 1), cell('none', 'out')]],
+        },
+        { name: 'Result', head: ['Name', 'Depth'], rows: TREE.map((c) => [c.name, String(c.depth)]) },
+      ],
+      say: 'The first SELECT runs once and finds the root. The second runs again on the rows found in the round before, and stops when a round adds none.',
     },
   ],
 };
@@ -509,11 +576,19 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
     slides: [
       {
         title: 'Some questions need two steps',
-        term: 'HAVING, subquery, CTE, UNION',
-        define: 'HAVING filters groups after GROUP BY. A subquery is a query used inside another query. A CTE (common table expression) is a query given a name with WITH, for one statement. UNION stacks the rows of two queries into one result.',
-        text: 'The four moves of the tour answer a question in one step. These four build an answer out of another answer.',
+        term: 'HAVING, subquery, UNION',
+        define: 'HAVING filters groups after GROUP BY. A subquery is a query used inside another query. UNION stacks the rows of two queries into one result.',
+        text: 'The four moves of the tour answer a question in one step. These three build an answer out of another answer.',
         viz: SHAPES,
-        notes: 'About a minute; two buttons are enough if time is short. All four queries were run on SQL Server 2022, and the rows are what came back. HAVING: a condition on a plain column belongs in WHERE, because it removes rows before the grouping work is done. HAVING is for a condition on the group, such as a count or a sum. Subquery: this one returns a single value. A subquery can also return a list for IN, or be tested with EXISTS. One that refers to the outer row is called correlated and is worked out per outer row, unless the optimizer turns it into a join. NOT IN with a list that holds a NULL returns nothing, as on the NULL slide. CTE: the same question written as named steps. It is the repair for the slide where a join counted an order twice: total the orders in a CTE, then join. In SQL Server a CTE is not stored, so a CTE used twice runs twice. A recursive CTE walks a tree, such as a category and its parents. UNION: both queries need the same number of columns with matching types, and the column names come from the first. Use UNION ALL unless duplicates have to go. INTERSECT and EXCEPT are written the same way, for the rows in both results or only in the first.',
+        notes: 'About a minute; two buttons are enough if time is short. All three queries were run on SQL Server 2022, and the rows are what came back. HAVING: a condition on a plain column belongs in WHERE, because it removes rows before the grouping work is done. HAVING is for a condition on the group, such as a count or a sum. Subquery: this one returns a single value. A subquery can also return a list for IN, or be tested with EXISTS. One that refers to the outer row is called correlated and is worked out per outer row, unless the optimizer turns it into a join. NOT IN with a list that holds a NULL returns nothing, as on the NULL slide. UNION: both queries need the same number of columns with matching types, and the column names come from the first. Use UNION ALL unless duplicates have to go. INTERSECT and EXCEPT are written the same way, for the rows in both results or only in the first.',
+      },
+      {
+        title: 'A CTE can be one step, a chain or a loop',
+        term: 'CTE: basic, chained, recursive',
+        define: 'A CTE (common table expression) is a query given a name with WITH, for one statement. Several can be chained in one WITH, each reading the ones above it. A recursive CTE reads its own result, round after round, which is how SQL walks a tree.',
+        text: 'WITH gives a step a name. One statement can hold one step, several in a row, or one that repeats on its own result.',
+        viz: CTES,
+        notes: 'About a minute. All three were run on SQL Server 2022. Basic: a two-step question written as a named step. It is the repair for the slide where a join counted an order twice: total the orders in a CTE, then join. In SQL Server a CTE is not stored, so a CTE used twice runs twice. Chained: one WITH, the CTEs separated by commas. This one totals the spend per customer, averages those totals, then keeps the customers above the average. Recursive: two SELECTs joined by UNION ALL. The first runs once and gives the starting rows. The second joins the table to the rows found in the round before, and repeats until a round adds nothing. Typical uses are a category tree and a chain of managers. SQL Server stops with an error after 100 rounds by default (MAXRECURSION), which matters when the data has a cycle. PostgreSQL and MySQL write WITH RECURSIVE.',
       },
     ],
   },
@@ -531,7 +606,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:19.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:20.',
       },
     ],
   },
