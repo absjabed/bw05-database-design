@@ -1020,13 +1020,13 @@ __m["js/deck/case.js"] = (() => {
 // the title of the chapter's own first slide.
 const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
-  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:18', question: 'What is in the database, and how do we ask it?' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:36', question: 'Were the tables designed well?' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:57', question: 'What happens when two people change the same row at once?' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:20', question: 'Why does one query read the whole table?' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:52', question: 'How does the fix reach production, and how is it undone?' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '2:02', question: 'What happens when one server is not enough?' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:20', question: 'When does a system need a second kind of database?' },
+  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:19', question: 'What is in the database, and how do we ask it?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:37', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:58', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:21', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:53', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '2:03', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:21', question: 'When does a system need a second kind of database?' },
   { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:30', question: 'What does this change in your job?' },
 ];
 
@@ -1276,13 +1276,14 @@ const ch0 = [
 return { ch0 };
 })();
 __m["js/deck/ch1.js"] = (() => {
-// Chapter 1. Relational basics (13 minutes, 1K rows).
+// Chapter 1. Relational basics (14 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
 // rows, the top five customers as bars, the SSMS window, and three slides on
 // joins (what each join type returns, a join that counts a row twice, NULL),
-// and one example each of a view, a stored procedure and a trigger.
+// four queries that take two steps (HAVING, a subquery, a CTE, UNION), and
+// one example each of a view, a stored procedure and a trigger.
 
 const { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } = __m["js/deck/case.js"];
 
@@ -1521,6 +1522,84 @@ const NULLS = {
   note: 'A left join puts NULL in the right table’s columns wherever nothing matched.',
 };
 
+// ---------- Four queries in two steps: HAVING, a subquery, a CTE, UNION ----------
+// Each button shows a query and the rows SQL Server 2022 returned for it on
+// the six sample orders. The figures are worked out from the same rows.
+const amount = (text) => Number(text.replace(/,/g, ''));
+const shown = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const BY_CUSTOMER = CUSTOMERS.map(([id, name]) => {
+  const mine = ORDERS.filter((r) => r[1] === id);
+  return { id, name, count: mine.length, total: mine.reduce((sum, r) => sum + amount(r[3]), 0) };
+});
+const AVERAGE = ORDERS.reduce((sum, r) => sum + amount(r[3]), 0) / ORDERS.length;
+const MIN_ORDERS = 2;
+const ORDER_AMOUNTS = ORDERS.map(([id, , , total]) => [id, total]);
+const SHAPES = {
+  kind: 'tables', grid: '1fr 1fr 1fr',
+  label: 'Four queries on the six sample orders, each with the rows it returns: groups filtered with HAVING, a subquery that supplies the average, a CTE that names a step, and UNION ALL that stacks two results.',
+  views: [
+    {
+      label: 'HAVING',
+      code: { mark: [4], text: `
+SELECT CustomerId, COUNT(*) AS OrderCount
+FROM Orders
+GROUP BY CustomerId
+HAVING COUNT(*) >= ${MIN_ORDERS};` },
+      tables: [
+        { name: 'Orders', head: ['OrderId', 'CustomerId'], rows: ORDERS.map(([id, customer]) => [id, customer]) },
+        { name: 'Groups', sub: 'after GROUP BY', head: ['CustomerId', 'OrderCount'], rows: BY_CUSTOMER.map((c) => [c.id, String(c.count)].map((t) => (c.count >= MIN_ORDERS ? t : cell(t, 'out')))) },
+        { name: 'Result', head: ['CustomerId', 'OrderCount'], rows: BY_CUSTOMER.filter((c) => c.count >= MIN_ORDERS).map((c) => [c.id, cell(String(c.count), 'hit')]) },
+      ],
+      say: 'WHERE removes rows before they are grouped. HAVING removes groups afterwards, so it can test a count or a sum.',
+    },
+    {
+      label: 'Subquery',
+      code: { mark: [3], text: `
+SELECT OrderId, TotalAmount
+FROM Orders
+WHERE TotalAmount > (SELECT AVG(TotalAmount) FROM Orders);` },
+      tables: [
+        { name: 'Orders', head: ['OrderId', 'TotalAmount'], rows: ORDER_AMOUNTS.map(([id, total]) => [id, amount(total) > AVERAGE ? cell(total, 'soft') : total]) },
+        { name: 'Inner query', sub: 'runs first', head: ['AVG(TotalAmount)'], rows: [[cell(AVERAGE.toFixed(2), 'hit')]] },
+        { name: 'Result', head: ['OrderId', 'TotalAmount'], rows: ORDER_AMOUNTS.filter(([, total]) => amount(total) > AVERAGE) },
+      ],
+      say: `The query in brackets runs first and gives one number, ${AVERAGE.toFixed(2)}. The outer query then uses it like a typed value.`,
+    },
+    {
+      label: 'CTE',
+      code: { mark: [1, 2, 3, 4, 5], text: `
+WITH Spend AS (
+  SELECT CustomerId, SUM(TotalAmount) AS Total
+  FROM Orders
+  GROUP BY CustomerId
+)
+SELECT c.FullName, s.Total
+FROM Spend AS s
+JOIN Customers AS c ON c.CustomerId = s.CustomerId
+ORDER BY s.Total DESC;` },
+      tables: [
+        { name: 'Spend', sub: 'the named step', head: ['CustomerId', 'Total'], rows: BY_CUSTOMER.map((c) => [c.id, cell(shown(c.total), 'soft')]) },
+        customers(),
+        { name: 'Result', head: ['FullName', 'Total'], rows: [...BY_CUSTOMER].sort((a, b) => b.total - a.total).map((c) => [c.name, shown(c.total)]) },
+      ],
+      say: 'WITH gives a query a name for the length of one statement. The steps then read from top to bottom.',
+    },
+    {
+      label: 'UNION',
+      code: { mark: [2], text: `
+SELECT 'Customer' AS Kind, FullName AS Name FROM Customers
+UNION ALL
+SELECT 'Product', ProductName FROM Products;` },
+      tables: [
+        customers(),
+        { name: 'Products', head: ['ProductId', 'ProductName'], rows: PRODUCTS.map(([id, name]) => [id, name]) },
+        { name: 'Result', head: ['Kind', 'Name'], rows: [...CUSTOMERS.map(([, name]) => ['Customer', name]), ...PRODUCTS.map(([, name]) => ['Product', name])] },
+      ],
+      say: 'Two results with the same number of columns become one list. UNION ALL keeps every row. Plain UNION also removes duplicate rows, which is extra work.',
+    },
+  ],
+};
+
 // ---------- A view, a stored procedure, a trigger: one example each ----------
 // Each button shows the definition, the statement that uses it (the marked line)
 // and the rows afterwards. All three were run on SQL Server 2022.
@@ -1704,6 +1783,19 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
     ],
   },
   {
+    chapter: 1, title: 'Queries in two steps',
+    slides: [
+      {
+        title: 'Some questions need two steps',
+        term: 'HAVING, subquery, CTE, UNION',
+        define: 'HAVING filters groups after GROUP BY. A subquery is a query used inside another query. A CTE (common table expression) is a query given a name with WITH, for one statement. UNION stacks the rows of two queries into one result.',
+        text: 'The four moves of the tour answer a question in one step. These four build an answer out of another answer.',
+        viz: SHAPES,
+        notes: 'About a minute; two buttons are enough if time is short. All four queries were run on SQL Server 2022, and the rows are what came back. HAVING: a condition on a plain column belongs in WHERE, because it removes rows before the grouping work is done. HAVING is for a condition on the group, such as a count or a sum. Subquery: this one returns a single value. A subquery can also return a list for IN, or be tested with EXISTS. One that refers to the outer row is called correlated and is worked out per outer row, unless the optimizer turns it into a join. NOT IN with a list that holds a NULL returns nothing, as on the NULL slide. CTE: the same question written as named steps. It is the repair for the slide where a join counted an order twice: total the orders in a CTE, then join. In SQL Server a CTE is not stored, so a CTE used twice runs twice. A recursive CTE walks a tree, such as a category and its parents. UNION: both queries need the same number of columns with matching types, and the column names come from the first. Use UNION ALL unless duplicates have to go. INTERSECT and EXCEPT are written the same way, for the rows in both results or only in the first.',
+      },
+    ],
+  },
+  {
     chapter: 1, title: 'Views, procedures and triggers',
     slides: [
       {
@@ -1717,7 +1809,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:18.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:19.',
       },
     ],
   },
@@ -2275,7 +2367,7 @@ CREATE TABLE ProductCategories (
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
         know: 'How a design is made, in six questions, and how to read one: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:36.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:37.',
       },
     ],
   },
@@ -2781,7 +2873,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         know: 'Changes are all or nothing. A clash is either detected (optimistic) or locked out (pessimistic). A lock makes others wait.',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:57.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:58.',
       },
     ],
   },
@@ -3375,7 +3467,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
         know: 'Why a query is slow, and how to prove it: the index, the plan, the routine.',
         board: { turned: 5 },
-        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:20. Then the break.',
+        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:21. Then the break.',
       },
       {
         title: 'Break: 10 minutes',
@@ -3952,7 +4044,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:52.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53.',
       },
     ],
   },
@@ -4221,7 +4313,7 @@ const ch6 = [
         kind: 'checkpoint', title: 'Every step has a price',
         know: 'The steps: partition, replicate, shard, and what each one costs.',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 2:02.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 2:03.',
       },
     ],
   },
@@ -4711,7 +4803,7 @@ GET /products/_search
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:20.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:21.',
       },
     ],
   },
@@ -4719,7 +4811,8 @@ GET /products/_search
 return { ch7 };
 })();
 __m["js/deck/ch8.js"] = (() => {
-// Chapter 8. How this shows up in your job (10 minutes).
+// Chapter 8. How this shows up in your job (9 minutes, planned without
+// "Where to go next", which is marked skip if late).
 //
 // Backup and restore are drawn on timelines: what is kept, how a restore is put
 // together, and what the two recovery numbers measure.
@@ -4892,7 +4985,7 @@ const ch8 = [
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:30, the hard stop. No minutes are spare: leave out slides marked skip if late to make room for questions.',
+        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes, without "Where to go next". No minutes are spare: leave out slides marked skip if late to make room for questions.',
       },
       {
         kind: 'statement', title: 'Questions',
@@ -5229,7 +5322,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // Light colouring only: comments, strings and keywords. Enough to read a
 // ten-line snippet from the back of a call.
 const WORDS = {
-  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|IS|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END|VIEW|PROCEDURE|TRIGGER|EXEC|AFTER',
+  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|IS|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END|VIEW|PROCEDURE|TRIGGER|EXEC|AFTER|UNION|ALL|AVG',
   cs: 'var|await|async|public|private|class|record|new|return|foreach|for|in|if|else|try|catch|using|int|long|string|decimal|bool|void|null|true|false|get|set|byte|throw|static|readonly|this|const|let|def|import|from|select|where|function',
 };
 function paint(src, lang = 'sql') {

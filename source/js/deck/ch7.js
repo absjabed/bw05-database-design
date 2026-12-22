@@ -480,7 +480,7 @@ GET /products/_search
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:20.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:21.',
       },
     ],
   },

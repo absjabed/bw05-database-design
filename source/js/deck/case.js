@@ -9,13 +9,13 @@
 // the title of the chapter's own first slide.
 export const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
-  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:18', question: 'What is in the database, and how do we ask it?' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:36', question: 'Were the tables designed well?' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:57', question: 'What happens when two people change the same row at once?' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:20', question: 'Why does one query read the whole table?' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:52', question: 'How does the fix reach production, and how is it undone?' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '2:02', question: 'What happens when one server is not enough?' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:20', question: 'When does a system need a second kind of database?' },
+  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:19', question: 'What is in the database, and how do we ask it?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:37', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:58', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:21', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:53', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '2:03', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:21', question: 'When does a system need a second kind of database?' },
   { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:30', question: 'What does this change in your job?' },
 ];
 

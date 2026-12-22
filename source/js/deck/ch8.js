@@ -1,4 +1,5 @@
-// Chapter 8. How this shows up in your job (10 minutes).
+// Chapter 8. How this shows up in your job (9 minutes, planned without
+// "Where to go next", which is marked skip if late).
 //
 // Backup and restore are drawn on timelines: what is kept, how a restore is put
 // together, and what the two recovery numbers measure.
@@ -171,7 +172,7 @@ export const ch8 = [
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:30, the hard stop. No minutes are spare: leave out slides marked skip if late to make room for questions.',
+        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes, without "Where to go next". No minutes are spare: leave out slides marked skip if late to make room for questions.',
       },
       {
         kind: 'statement', title: 'Questions',

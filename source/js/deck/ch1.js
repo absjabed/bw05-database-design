@@ -1,10 +1,11 @@
-// Chapter 1. Relational basics (13 minutes, 1K rows).
+// Chapter 1. Relational basics (14 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
 // rows, the top five customers as bars, the SSMS window, and three slides on
 // joins (what each join type returns, a join that counts a row twice, NULL),
-// and one example each of a view, a stored procedure and a trigger.
+// four queries that take two steps (HAVING, a subquery, a CTE, UNION), and
+// one example each of a view, a stored procedure and a trigger.
 
 import { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } from './case.js';
 
@@ -243,6 +244,84 @@ const NULLS = {
   note: 'A left join puts NULL in the right table’s columns wherever nothing matched.',
 };
 
+// ---------- Four queries in two steps: HAVING, a subquery, a CTE, UNION ----------
+// Each button shows a query and the rows SQL Server 2022 returned for it on
+// the six sample orders. The figures are worked out from the same rows.
+const amount = (text) => Number(text.replace(/,/g, ''));
+const shown = (n) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const BY_CUSTOMER = CUSTOMERS.map(([id, name]) => {
+  const mine = ORDERS.filter((r) => r[1] === id);
+  return { id, name, count: mine.length, total: mine.reduce((sum, r) => sum + amount(r[3]), 0) };
+});
+const AVERAGE = ORDERS.reduce((sum, r) => sum + amount(r[3]), 0) / ORDERS.length;
+const MIN_ORDERS = 2;
+const ORDER_AMOUNTS = ORDERS.map(([id, , , total]) => [id, total]);
+const SHAPES = {
+  kind: 'tables', grid: '1fr 1fr 1fr',
+  label: 'Four queries on the six sample orders, each with the rows it returns: groups filtered with HAVING, a subquery that supplies the average, a CTE that names a step, and UNION ALL that stacks two results.',
+  views: [
+    {
+      label: 'HAVING',
+      code: { mark: [4], text: `
+SELECT CustomerId, COUNT(*) AS OrderCount
+FROM Orders
+GROUP BY CustomerId
+HAVING COUNT(*) >= ${MIN_ORDERS};` },
+      tables: [
+        { name: 'Orders', head: ['OrderId', 'CustomerId'], rows: ORDERS.map(([id, customer]) => [id, customer]) },
+        { name: 'Groups', sub: 'after GROUP BY', head: ['CustomerId', 'OrderCount'], rows: BY_CUSTOMER.map((c) => [c.id, String(c.count)].map((t) => (c.count >= MIN_ORDERS ? t : cell(t, 'out')))) },
+        { name: 'Result', head: ['CustomerId', 'OrderCount'], rows: BY_CUSTOMER.filter((c) => c.count >= MIN_ORDERS).map((c) => [c.id, cell(String(c.count), 'hit')]) },
+      ],
+      say: 'WHERE removes rows before they are grouped. HAVING removes groups afterwards, so it can test a count or a sum.',
+    },
+    {
+      label: 'Subquery',
+      code: { mark: [3], text: `
+SELECT OrderId, TotalAmount
+FROM Orders
+WHERE TotalAmount > (SELECT AVG(TotalAmount) FROM Orders);` },
+      tables: [
+        { name: 'Orders', head: ['OrderId', 'TotalAmount'], rows: ORDER_AMOUNTS.map(([id, total]) => [id, amount(total) > AVERAGE ? cell(total, 'soft') : total]) },
+        { name: 'Inner query', sub: 'runs first', head: ['AVG(TotalAmount)'], rows: [[cell(AVERAGE.toFixed(2), 'hit')]] },
+        { name: 'Result', head: ['OrderId', 'TotalAmount'], rows: ORDER_AMOUNTS.filter(([, total]) => amount(total) > AVERAGE) },
+      ],
+      say: `The query in brackets runs first and gives one number, ${AVERAGE.toFixed(2)}. The outer query then uses it like a typed value.`,
+    },
+    {
+      label: 'CTE',
+      code: { mark: [1, 2, 3, 4, 5], text: `
+WITH Spend AS (
+  SELECT CustomerId, SUM(TotalAmount) AS Total
+  FROM Orders
+  GROUP BY CustomerId
+)
+SELECT c.FullName, s.Total
+FROM Spend AS s
+JOIN Customers AS c ON c.CustomerId = s.CustomerId
+ORDER BY s.Total DESC;` },
+      tables: [
+        { name: 'Spend', sub: 'the named step', head: ['CustomerId', 'Total'], rows: BY_CUSTOMER.map((c) => [c.id, cell(shown(c.total), 'soft')]) },
+        customers(),
+        { name: 'Result', head: ['FullName', 'Total'], rows: [...BY_CUSTOMER].sort((a, b) => b.total - a.total).map((c) => [c.name, shown(c.total)]) },
+      ],
+      say: 'WITH gives a query a name for the length of one statement. The steps then read from top to bottom.',
+    },
+    {
+      label: 'UNION',
+      code: { mark: [2], text: `
+SELECT 'Customer' AS Kind, FullName AS Name FROM Customers
+UNION ALL
+SELECT 'Product', ProductName FROM Products;` },
+      tables: [
+        customers(),
+        { name: 'Products', head: ['ProductId', 'ProductName'], rows: PRODUCTS.map(([id, name]) => [id, name]) },
+        { name: 'Result', head: ['Kind', 'Name'], rows: [...CUSTOMERS.map(([, name]) => ['Customer', name]), ...PRODUCTS.map(([, name]) => ['Product', name])] },
+      ],
+      say: 'Two results with the same number of columns become one list. UNION ALL keeps every row. Plain UNION also removes duplicate rows, which is extra work.',
+    },
+  ],
+};
+
 // ---------- A view, a stored procedure, a trigger: one example each ----------
 // Each button shows the definition, the statement that uses it (the marked line)
 // and the rows afterwards. All three were run on SQL Server 2022.
@@ -426,6 +505,19 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
     ],
   },
   {
+    chapter: 1, title: 'Queries in two steps',
+    slides: [
+      {
+        title: 'Some questions need two steps',
+        term: 'HAVING, subquery, CTE, UNION',
+        define: 'HAVING filters groups after GROUP BY. A subquery is a query used inside another query. A CTE (common table expression) is a query given a name with WITH, for one statement. UNION stacks the rows of two queries into one result.',
+        text: 'The four moves of the tour answer a question in one step. These four build an answer out of another answer.',
+        viz: SHAPES,
+        notes: 'About a minute; two buttons are enough if time is short. All four queries were run on SQL Server 2022, and the rows are what came back. HAVING: a condition on a plain column belongs in WHERE, because it removes rows before the grouping work is done. HAVING is for a condition on the group, such as a count or a sum. Subquery: this one returns a single value. A subquery can also return a list for IN, or be tested with EXISTS. One that refers to the outer row is called correlated and is worked out per outer row, unless the optimizer turns it into a join. NOT IN with a list that holds a NULL returns nothing, as on the NULL slide. CTE: the same question written as named steps. It is the repair for the slide where a join counted an order twice: total the orders in a CTE, then join. In SQL Server a CTE is not stored, so a CTE used twice runs twice. A recursive CTE walks a tree, such as a category and its parents. UNION: both queries need the same number of columns with matching types, and the column names come from the first. Use UNION ALL unless duplicates have to go. INTERSECT and EXCEPT are written the same way, for the rows in both results or only in the first.',
+      },
+    ],
+  },
+  {
     chapter: 1, title: 'Views, procedures and triggers',
     slides: [
       {
@@ -439,7 +531,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:18.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:19.',
       },
     ],
   },
