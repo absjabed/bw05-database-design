@@ -548,7 +548,7 @@ CREATE TABLE ProductCategories (
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
         know: 'How a design is made, in six questions, and how to read one: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:35.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:36.',
       },
     ],
   },

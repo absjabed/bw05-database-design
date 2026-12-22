@@ -24,6 +24,8 @@ const of = (chapter) => slides.filter((s) => s.chapter === chapter);
 const later = (clock, minutes) => { const [h, m] = clock.split(':').map(Number); const t = h * 60 + m + minutes; return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
 const rows = (list, cells) => list.map((s) => `| ${cells(s).join(' | ')} |`).join('\n');
 
+const minutes = (clock) => { const [h, m] = clock.split(':').map(Number); return h * 60 + m; };
+const spare = 150 - minutes(DECK.chapters.at(-1).ends);
 const live = slides.filter((s) => s.slide.live);
 const votes = slides.filter((s) => s.slide.vote);
 const skips = slides.filter((s) => s.slide.skip);
@@ -41,7 +43,7 @@ Clock times are minutes after the start: add them to the real start time before 
 | # | Chapter | Slides | First slide | Must end at | Orders table |
 |---|---|---|---|---|---|
 ${DECK.chapters.map((c) => { const mine = of(c.n); return `| ${c.n} | ${c.title} | ${mine.length} | ${mine[0]?.n ?? ''} | ${c.ends} | ${c.rows || ''} |${c.n === 4 ? `\n| | Break, 10 minutes | | | ${later(c.ends, 10)} | |` : ''}`; }).join('\n')}
-| | Spare time and questions | | | 2:30 | |
+| | ${spare > 0 ? `Spare time and questions, ${spare} min` : 'No spare time: skip slides to make room for questions'} | | | 2:30 | |
 
 ## What each chapter checks
 

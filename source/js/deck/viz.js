@@ -1,6 +1,6 @@
 // Pictures made from a slide's data that are not boxes and arrows: bars,
 // columns, a timeline, a grid, sample rows of several tables, a plot of points,
-// a card, two sources side by side, the parts of a query tool. Each function
+// a card, two sources side by side, the parts of a query tool, a set of slots. Each function
 // returns markup; panels.js puts it beside the words.
 //
 //   slide.viz = { kind, …data, title?, say?, note?, label? }
@@ -13,8 +13,8 @@
 // them (with `list: true` they form a list beside it), and so do the number keys:
 //   viz.views = [{ label, …data that replaces the base data }]
 //   viz.at    = the view shown when the slide opens (0 by default)
-// A view may bring its own code, drawn above the picture:
-//   code: { text, title?, lang?, hl? }
+// A view may bring its own code, drawn above the picture (under it with `after`):
+//   code: { text, title?, lang?, hl?, after? }
 //
 // A picture can also be built up over a run of slides, one step per slide:
 //   viz.build = a name shared by the slides of the run. Between two of them the
@@ -146,15 +146,28 @@ function sides(v, ctx) {
   return `<div class="vz-sides">${one(v.left, 0)}<i class="vz-sides__way" aria-hidden="true">${v.truth === 0 ? '›' : '‹'}</i>${one(v.right, 1)}</div>`;
 }
 
-const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, card, sides };
+// ---------- Slots: a fixed number of places, and who holds them ----------
+/** total, cols?   groups: [{ n, tone, text }] hold places in this order; the rest are free
+ *  queue?: { n, text }   those left outside, waiting for a place */
+function slots(v) {
+  const held = v.groups.flatMap((g) => Array(g.n).fill(g.tone));
+  const free = Math.max(0, v.total - held.length);
+  const key = [...v.groups, { n: free, tone: '', text: v.free ?? 'free' }].filter((g) => g.n > 0);
+  return `<div class="vz-slots" style="--cols:${v.cols ?? 20}">${[...held, ...Array(free).fill('')].map((t) => `<i class="${tone(t, 'vz-slot')}"></i>`).join('')}</div>
+    <p class="vz-slots__key">${key.map((g) => `<span><i class="${tone(g.tone, 'vz-slot')}"></i><b>${g.n}</b> ${g.text}</span>`).join('')}</p>
+    ${v.queue ? `<p class="vz-slots__queue"><span>${'<i class="vz-slot is-wait"></i>'.repeat(v.queue.n)}</span>${v.queue.text}</p>` : ''}`;
+}
+
+const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, card, sides, slots };
 
 /** One picture as markup. `at` is the view on show; `ctx.code` draws a code block. */
 export function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const v = viz.views ? { ...viz, ...viz.views[at] } : viz;
   const buttons = viz.views ? `<div class="vz__switch${viz.list ? ' vz__switch--list' : ''}" role="group" aria-label="Compare">${viz.views.map((w, i) => `<button type="button" data-view="${i}" aria-pressed="${i === at}">${w.label}</button>`).join('')}</div>` : '';
-  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}${v.code && ctx.code ? `<div class="vz__code">${ctx.code(v.code, true)}</div>` : ''}
+  const query = v.code && ctx.code ? `<div class="vz__code${v.code.after ? ' vz__code--after' : ''}">${ctx.code(v.code, true)}</div>` : '';
+  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}${v.code?.after ? '' : query}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
-    ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
+    ${v.code?.after ? query : ''}${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
   const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
   return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}${kept}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
 }

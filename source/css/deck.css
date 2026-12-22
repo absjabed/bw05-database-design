@@ -145,6 +145,7 @@
 .cl { display: block; padding: 0 18px 0 15px; border-left: 3px solid transparent; }
 .codeblock.has-hl .cl { opacity: 0.42; }
 .codeblock.has-hl .cl.is-hl { opacity: 1; border-left-color: var(--accent); background: color-mix(in oklab, var(--accent) 17%, transparent); }
+.codeblock.has-mark .cl.is-hl { border-left-color: var(--accent); background: color-mix(in oklab, var(--accent) 17%, transparent); }
 .tok-str { color: var(--code-str); }
 .codefig--compact { margin-top: clamp(12px, 2.2vh, 26px); border-radius: 13px; }
 .codefig--compact .codeblock { padding: 9px 0 10px; font-size: clamp(11px, 0.9vw, 15px); }
@@ -212,6 +213,22 @@
 .vz__code { margin: 0 0 0.7em; }
 .vz__code .codefig--compact { margin-top: 0; }
 .vz__code .codeblock { font-size: 0.86em; }
+.vz__code--after { margin: 0.7em 0 0; }
+.vz__code--after .codeblock { white-space: pre-wrap; }   /* a log line wraps on a narrow screen */
+
+/* Slots: a fixed number of places, some of them held */
+.vz-slots { display: grid; grid-template-columns: repeat(var(--cols, 20), minmax(0, 1fr)); gap: clamp(3px, 0.4vw, 7px); }
+.vz-slot { display: block; aspect-ratio: 1; border: 1px solid var(--line-strong); border-radius: 24%; background: var(--paper); }
+.vz-slot.is-hit { border-color: var(--accent); background: var(--accent); }
+.vz-slot.is-soft { border-color: var(--accent-200); background: var(--accent-100); }
+.vz-slot.is-bad { border-color: var(--ink); background: var(--ink); }
+.vz-slot.is-wait { border: 1.5px dashed var(--accent); background: none; }
+.vz-slots__key, .vz-slots__queue { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3em 1.4em; margin: 0.8em 0 0; font-size: 0.8em; font-weight: 600; color: var(--ink-3); }
+.vz-slots__key span, .vz-slots__queue span { display: inline-flex; align-items: center; gap: 0.45em; }
+.vz-slots__key .vz-slot, .vz-slots__queue .vz-slot { flex: none; width: 0.95em; }
+.vz-slots__key b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.vz-slots__queue { gap: 0.3em 0.9em; padding-top: 0.75em; border-top: 1px dashed var(--line-strong); color: var(--accent-ink); }
+.vz-slots__queue span { gap: 0.28em; }
 
 /* Buttons that switch the view, and tabs that lead to sibling slides. */
 .vz__switch { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 0.75em; font-size: clamp(12px, 1.14vw, 20px); }

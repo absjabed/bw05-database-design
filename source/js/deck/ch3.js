@@ -1,10 +1,11 @@
-// Chapter 3. Transactions and concurrency (20 minutes, 100K rows).
+// Chapter 3. Transactions and concurrency (21 minutes, 100K rows).
 //
 // Almost every picture here is a timeline: who reads, writes, waits and holds
 // a lock, from left to right. The same two buyers and the same stock row stay
-// on screen from the lost update to its three fixes.
+// on screen from the lost update to its three fixes. The connection pool is
+// drawn as its 100 slots, in a normal second and with the Orders table locked.
 
-import { CASE, code, seg } from './case.js';
+import { CASE, code, fmt, seg } from './case.js';
 
 const cell = (t, tone, sub) => ({ t, tone, sub });
 const dot = (at, text, tone) => ({ at, text, tone });
@@ -170,6 +171,38 @@ const blocking = (at) => ({
     },
   ],
 });
+
+// ---------- The connection pool: 100 connections, shared by every request ----------
+// The pool size and the wait are the .NET defaults (Max Pool Size, Connect
+// Timeout). The traffic is an example, and the slide says so.
+const POOL = { size: 100, waitS: 15, perSecond: 100, onOrders: 40, queryMs: 50 };
+const busy = (perSecond) => Math.round((perSecond * POOL.queryMs) / 1000);   // connections in use at any moment
+const emptyAfterS = Math.ceil((POOL.size - busy(POOL.perSecond - POOL.onOrders)) / POOL.onOrders);
+const POOLED = {
+  kind: 'slots', total: POOL.size, cols: 20,
+  label: `A pool of ${POOL.size} connections. In a normal second about ${busy(POOL.perSecond)} are in use. While the Orders table is locked every waiting query keeps its connection, all ${POOL.size} are held within ${emptyAfterS} seconds, and requests that never read Orders fail as well.`,
+  note: `Example traffic: ${POOL.perSecond} requests a second, ${POOL.onOrders} of them reading Orders, ${POOL.queryMs} ms a query.`,
+  views: [
+    {
+      label: 'A normal second',
+      groups: [{ n: busy(POOL.perSecond), tone: 'hit', text: 'running a query' }],
+      say: `A query takes ${POOL.queryMs} ms and its connection goes straight back to the pool. ${POOL.perSecond} requests a second keep about ${busy(POOL.perSecond)} connections busy.`,
+    },
+    {
+      label: 'Orders is locked',
+      groups: [{ n: POOL.size, tone: 'bad', text: 'held by a query that waits on the lock' }],
+      queue: { n: 14, text: `requests with no connection: they wait ${POOL.waitS} s, then fail` },
+      code: {
+        after: true, lang: 'text', title: 'In the application log',
+        text: `
+Timeout expired. The timeout period elapsed prior to obtaining
+a connection from the pool. This may have occurred because all
+pooled connections were in use and max pool size was reached.`,
+      },
+      say: `The ${POOL.onOrders} requests a second that read Orders wait on the lock, and each keeps its connection. Within ${emptyAfterS} seconds all ${POOL.size} are held. Every other page then waits for a connection too, the product page included.`,
+    },
+  ],
+};
 
 // ---------- Two sessions, two rows, opposite order ----------
 const session = (name, more) => ({ label: `Session ${name}`, sub: 'transaction', ...more });
@@ -410,6 +443,15 @@ WHERE ProductId = 1001 AND Qty > 0;
         viz: blocking(4),
         notes: 'A slow query takes 9 seconds, or 14, or 22. A request that dies at exactly 30 was not working: it was waiting. The bracket under the lanes is reader 1’s wait. The timeout belongs to the client library, not the database.',
       },
+      {
+        title: 'Waiting queries use up the connections',
+        term: 'Connection pool',
+        define: `A set of open database connections that the application keeps and reuses, because opening one is slow. .NET allows ${POOL.size} in a pool by default. A request that finds none free waits up to ${POOL.waitS} seconds, then fails.`,
+        text: 'The application reaches the database through a fixed number of connections. Blocking can use all of them, and then pages that never touch the locked table fail too.',
+        figure: { value: POOL.size, label: 'connections in a .NET pool by default' },
+        viz: POOLED,
+        notes: `About 45 seconds. ${POOL.size} and ${POOL.waitS} seconds are the .NET defaults, Max Pool Size and Connect Timeout; the traffic is an example. On a normal day nobody notices the pool, because a ${POOL.queryMs} ms query returns its connection at once. During blocking each waiting query holds its connection for up to ${CASE.timeoutS} seconds, the pool empties, and requests that have nothing to do with Orders queue for a connection, so one locked table can take the whole site down. The error in the log names the pool, which sends people to raise Max Pool Size. That only moves the limit. The cause is whatever holds the connections: blocking, slow queries, or code that never gives a connection back because it does not dispose it. DevOps: a pool belongs to one process and one connection string, so ten instances of the API can open ${fmt(POOL.size * 10)} connections, and the database has a limit of its own. PostgreSQL: each connection is a process on the server, the default limit is 100, and a pooler such as PgBouncer usually sits in front. If asked: DbContext pooling in EF Core reuses context objects and is a separate setting.`,
+      },
     ],
   },
   {
@@ -454,7 +496,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         know: 'Changes are all or nothing. A clash is either detected (optimistic) or locked out (pessimistic). A lock makes others wait.',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:55.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:57.',
       },
     ],
   },

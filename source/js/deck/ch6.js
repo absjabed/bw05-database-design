@@ -259,7 +259,7 @@ export const ch6 = [
         kind: 'checkpoint', title: 'Every step has a price',
         know: 'The steps: partition, replicate, shard, and what each one costs.',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 2:00.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 2:02.',
       },
     ],
   },

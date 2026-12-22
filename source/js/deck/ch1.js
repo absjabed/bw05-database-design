@@ -1,9 +1,10 @@
-// Chapter 1. Relational basics (12 minutes, 1K rows).
+// Chapter 1. Relational basics (13 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
 // rows, the top five customers as bars, the SSMS window, and three slides on
-// joins: what each join type returns, a join that counts a row twice, and NULL.
+// joins (what each join type returns, a join that counts a row twice, NULL),
+// and one example each of a view, a stored procedure and a trigger.
 
 import { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } from './case.js';
 
@@ -148,7 +149,7 @@ const TOP = {
 const SSMS = {
   kind: 'window',
   toolbar: ['New Query', 'Execute · F5', 'Include Actual Execution Plan · Ctrl+M'],
-  tree: ['BW05Demo', '  Tables', '    dbo.Customers', '    dbo.Orders', '      Columns', '      Keys', '      Indexes', '    dbo.OrderLines'],
+  tree: ['BW05Demo', '  Tables', '    dbo.Customers', '    dbo.Orders', '      Columns', '      Keys', '      Indexes', '    dbo.OrderLines', '  Views', '  Programmability'],
   query: 'SELECT OrderId, OrderDate, TotalAmount\nFROM dbo.Orders\nWHERE CustomerId = 4242;',
   tabs: ['Results', 'Messages'],
   out: [
@@ -240,6 +241,70 @@ const NULLS = {
   ],
   say: 'A filter keeps a row only when its test is true. Unknown is not true, so the row is dropped.',
   note: 'A left join puts NULL in the right table’s columns wherever nothing matched.',
+};
+
+// ---------- A view, a stored procedure, a trigger: one example each ----------
+// Each button shows the definition, the statement that uses it (the marked line)
+// and the rows afterwards. All three were run on SQL Server 2022.
+const [kaziId, kaziName] = CUSTOMERS[0];
+const usedBy = (coupon) => COUPON_ORDERS.filter(([, c]) => c === coupon).length;
+const [lampId, , lampPrice] = PRODUCTS[0];
+const NEW_PRICE = '31.00';
+const OBJECTS = {
+  kind: 'tables',
+  label: 'One example each of a view, a stored procedure and a trigger: its definition, the statement that uses it, and the rows afterwards.',
+  views: [
+    {
+      label: 'View',
+      code: { mark: [6], text: `
+CREATE VIEW OrderSummary AS
+SELECT o.OrderId, c.FullName, o.TotalAmount
+FROM Orders AS o
+JOIN Customers AS c ON c.CustomerId = o.CustomerId;
+
+SELECT * FROM OrderSummary WHERE FullName = '${kaziName}';` },
+      tables: [{ name: 'Result', sub: 'read like a table', wide: true, head: ['OrderId', 'FullName', 'TotalAmount'], rows: ORDERS.filter((r) => r[1] === kaziId).map(([id, , , total]) => [id, kaziName, total]) }],
+      say: 'A view stores the query and no rows. Each read runs the query again on the current data.',
+      note: 'An indexed view in SQL Server, or a materialized view in PostgreSQL, does store the rows.',
+    },
+    {
+      label: 'Stored procedure',
+      code: { mark: [9], text: `
+CREATE PROCEDURE ApplyCoupon @OrderId int, @CouponId int AS
+BEGIN
+  UPDATE Orders SET CouponId = @CouponId
+  WHERE OrderId = @OrderId;
+  UPDATE Coupons SET TimesUsed = TimesUsed + 1
+  WHERE CouponId = @CouponId;
+END;
+
+EXEC ApplyCoupon @OrderId = ${LONE_ORDER}, @CouponId = ${LONE_COUPON};` },
+      tables: [
+        { name: 'Orders', sub: 'after the call', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS.map(([id, coupon]) => [id, id === LONE_ORDER ? cell(LONE_COUPON, 'hit') : coupon]) },
+        { name: 'Coupons', sub: 'after the call', head: ['CouponId', 'Code', 'TimesUsed'], rows: COUPONS.map(([id, name]) => [id, name, id === LONE_COUPON ? cell(String(usedBy(id) + 1), 'hit') : String(usedBy(id))]) },
+      ],
+      say: 'One call from the application runs both statements on the server. The SQL lives in the database, outside the application code and its pull requests.',
+      note: 'A login can be allowed to run the procedure without access to the tables.',
+    },
+    {
+      label: 'Trigger',
+      code: { mark: [8], text: `
+CREATE TRIGGER LogPriceChange ON Products AFTER UPDATE AS
+INSERT INTO PriceHistory (ProductId, OldPrice, NewPrice)
+SELECT d.ProductId, d.Price, i.Price
+FROM deleted AS d
+JOIN inserted AS i ON i.ProductId = d.ProductId
+WHERE i.Price <> d.Price;
+
+UPDATE Products SET Price = ${NEW_PRICE} WHERE ProductId = ${lampId};` },
+      tables: [
+        { name: 'Products', sub: 'changed by the UPDATE', head: ['ProductId', 'ProductName', 'Price'], rows: PRODUCTS.map((p) => (p[0] === lampId ? [p[0], p[1], cell(NEW_PRICE, 'soft')] : p)) },
+        { name: 'PriceHistory', sub: 'written by the trigger', head: ['ProductId', 'OldPrice', 'NewPrice'], rows: [[lampId, lampPrice, NEW_PRICE].map((t) => cell(t, 'hit'))] },
+      ],
+      say: 'The UPDATE names one table. The trigger writes to a second one in the same transaction, and nothing in the application code shows it.',
+      note: `${code('deleted')} and ${code('inserted')} hold the changed rows as they were before and after.`,
+    },
+  ],
 };
 
 export const ch1 = [
@@ -358,10 +423,23 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
         viz: NULLS,
         notes: 'About 40 seconds. NULL is a missing value, and it is different from 0 and from an empty string. Any comparison with it gives unknown, and WHERE keeps a row only when the test is true. Read rows 2 and 3: asking for "not coupon 1" leaves out the order that has no coupon, and "= NULL" matches nothing. IS NULL and IS NOT NULL are the tests that work. Aggregates skip NULL: COUNT of a column counts only the rows where it has a value. If asked: NOT IN with a list that contains a NULL returns no rows at all. Frontend: a null in a JSON response usually starts here, and the API should say whether it means "none" or "not known".',
       },
+    ],
+  },
+  {
+    chapter: 1, title: 'Views, procedures and triggers',
+    slides: [
+      {
+        title: 'A database also stores queries and code',
+        term: 'Views, stored procedures, triggers',
+        define: 'A view is a saved SELECT that is read like a table. A stored procedure is named SQL that the application calls with parameters. A trigger is SQL that the database runs by itself when rows of a table are inserted, updated or deleted.',
+        text: 'Tables hold the data. These three hold a query or code, and SSMS lists them in the same tree as the tables.',
+        viz: OBJECTS,
+        notes: 'About a minute. All three examples were run on SQL Server 2022, and the rows shown are what came back. View: a saved query. It holds no rows, so it is always current and exactly as fast as its query. Use it to give a report or another team a stable shape, or to hide columns. A view built on a view built on a view is a common place for a slow query to hide. Stored procedure: SQL kept in the database and called by name. One round trip runs several statements, and a login can be allowed to run the procedure without touching the tables. The cost is logic that lives outside the application code, with its own release, tests and review. A common split: business rules in the application, procedures for heavy batch work and reports. The two updates in this one belong in one transaction, which is chapter 3. Trigger: it runs inside the same transaction as the statement that fired it, so it makes the write slower and can make it fail. In SQL Server it fires once per statement, and the deleted and inserted tables hold every changed row. The usual use is an audit trail. When a simple UPDATE is slow or deadlocks, look for triggers on the table. If asked about EF Core: since version 7 a table with a trigger has to be declared with HasTrigger, or SaveChanges fails. PostgreSQL has all three; procedures there are usually written as functions.',
+      },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
         know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:17.',
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:18.',
       },
     ],
   },
