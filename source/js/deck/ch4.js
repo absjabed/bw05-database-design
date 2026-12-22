@@ -35,7 +35,7 @@ const scanAndSeek = (at) => ({
     },
     { label: '3. An index', tables: [shelf(() => ''), index(() => '')], say: 'An index is a second structure: one column, sorted, each entry pointing at its row.' },
     {
-      label: '4. Seek', tables: [shelf((customer) => (customer === WANTED ? 'hit' : 'out')), index((customer) => (customer === WANTED ? 'hit' : 'out'))],
+      label: '4. Seek', tables: [{ ...shelf((customer) => (customer === WANTED ? 'hit' : 'out')), order: 1 }, index((customer) => (customer === WANTED ? 'hit' : 'out'))],
       say: `${hits} entries read, ${hits} rows fetched. The other ${ARRIVAL.length - hits} are never touched.`,
     },
   ],

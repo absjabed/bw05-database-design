@@ -11,6 +11,7 @@ Open `index.html` in any modern browser. It is one file with nothing to install,
 | Right arrow, Space, Page Down | Next slide |
 | Left arrow, Page Up | Previous slide |
 | 1 to 9 | Switch the view of a picture that has buttons above it |
+| R | Play the picture's motion again |
 | O | All slides, grouped by chapter |
 | N | Speaker notes, with a timer and the chapter's planned end time |
 | T | Light or dark |
@@ -23,6 +24,8 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 - Nine chapters, 0 to 8, in two acts. Act 1 asks why a query is slow; Act 2 is about changing, growing and placing data.
 - A case file with six suspects. Cards on the suspect board turn as the evidence comes in.
 - Join types on one pair of tables: the query for each of inner, left, right, full and cross, and the rows it returns. Then a join that counts an order twice, and five tests that show how NULL behaves.
+- Pictures that move to show what the database does: result rows travel from the rows they were read from, a scan lights the rows one at a time, an UPDATE shows the old value before the new one, and timelines play from left to right. Only what changed moves, and R plays the picture again.
+- Timelines use the full width of the slide, with the words above them.
 - Queries that take two steps, each with the rows it returns: groups filtered with HAVING, a subquery and UNION ALL, then a CTE in three shapes (basic, chained and recursive).
 - One example each of a view, a stored procedure and a trigger: the definition, the statement that uses it, and the rows afterwards.
 - The connection pool drawn as its 100 connections, in a normal second and with the Orders table locked, next to the error an empty pool leaves in the log.

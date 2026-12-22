@@ -10,6 +10,7 @@ import { DECK } from './slides.js';
 import { switchTheme, paintToggle, paintFavicon } from '../theme.js';
 import { codeBlock, panelHTML, hasPanel, vizHTML } from './panels.js';
 import { vizText } from './viz.js';
+import { snapshot, play, motion } from './motion.js';
 
 const STORAGE = document.documentElement.dataset.storage || 'deck';
 const store = {
@@ -53,6 +54,7 @@ const ICON = {
   overview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   notes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12.5h5"/></svg>',
   full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4.6 4.4v4.2h4.2"/></svg>',
 };
 
 const root = document.getElementById('deck');
@@ -72,6 +74,7 @@ root.innerHTML = `
     <nav class="deck__tools" aria-label="Presentation controls">
       <button class="tool" data-act="prev" aria-label="Previous slide" title="Previous (←)">${ICON.prev}</button>
       <button class="tool" data-act="next" aria-label="Next slide" title="Next (→ or Space)">${ICON.next}</button>
+      <button class="tool" data-act="replay" aria-label="Play the picture again" title="Play the picture again (R)">${ICON.replay}</button>
       <button class="tool" data-act="overview" aria-label="All slides" title="All slides (O)">${ICON.overview}</button>
       <button class="tool" data-act="notes" aria-label="Speaker notes" aria-pressed="false" title="Speaker notes (N)">${ICON.notes}</button>
       <button class="tool theme-btn" data-act="theme" title="Theme (T)"></button>
@@ -167,6 +170,11 @@ function countTo(el, { value, unit = '', prefix = '', decimals = 0, roll = true 
   })(t0);
 }
 
+// A timeline reads from left to right, so it gets the whole width of the slide:
+// the words sit above it, with the slide's code beside them. `wide` on a slide
+// asks for this layout, or refuses it.
+const isWide = (slide) => slide.wide ?? Boolean(slide.viz?.kind === 'lanes' && !slide.table && !slide.board && !slide.map && !slide.tab && !(Array.isArray(slide.code) && slide.code.length > 1));
+
 // ---------- Moving between slides ----------
 function go(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
@@ -176,8 +184,9 @@ function go(i) {
   const { slide, section } = entry;
 
   // Set the layout first: the stage measures itself when a scene is created.
-  const layout = section.createScene ? 'scene' : hasPanel(slide) ? 'split' : 'text';
+  const layout = section.createScene ? 'scene' : hasPanel(slide) ? (isWide(slide) ? 'wide' : 'split') : 'text';
   root.dataset.layout = layout;
+  root.dataset.side = layout === 'wide' && slide.code ? 'code' : '';
   root.dataset.kind = slide.kind || '';
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
   cur.view = slide.viz?.at ?? 0;
@@ -185,7 +194,11 @@ function go(i) {
   // A picture built up over a run of slides stays still from one to the next.
   const run = slides[cur.index]?.slide.viz?.build;
   const kept = run && run === slide.viz?.build && Math.abs(i - cur.index) === 1 ? (dir > 0 ? 'fwd' : 'back') : '';
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
+  // What the picture before this one showed, so that only the difference moves.
+  const before = snapshot(panelEl.querySelector('[data-viz]'));
+  panelEl.innerHTML = layout === 'split' || layout === 'wide' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
+  const fig = panelEl.querySelector('[data-viz]');
+  play(fig, before, Boolean(fig && before?.pic && before.pic === fig.dataset.pic));
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -234,7 +247,16 @@ function setView(v) {
   const fig = panelEl.querySelector('[data-viz]');
   if (!fig || !slide.viz?.views?.[v] || v === cur.view) return;
   cur.view = v;
+  const before = snapshot(fig);
   fig.outerHTML = vizHTML(slide, v, true);
+  play(panelEl.querySelector('[data-viz]'), before, true);
+}
+// Play the picture's motion again from the start.
+function replay() {
+  const fig = panelEl.querySelector('[data-viz]');
+  if (!fig) return;
+  fig.outerHTML = vizHTML(slides[cur.index].slide, cur.view, false);
+  play(panelEl.querySelector('[data-viz]'), null, false);
 }
 const next = () => go(cur.index + 1);
 const prev = () => go(cur.index - 1);
@@ -279,7 +301,7 @@ function toggleFull() {
 const toggleTheme = () => store.set('theme', switchTheme($('[data-act="theme"]')));
 
 // ---------- Input ----------
-const ACT = { prev, next, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
+const ACT = { prev, next, replay, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
 root.addEventListener('click', (e) => {
   const view = e.target.closest('[data-view]');
   if (view) return setView(+view.dataset.view);
@@ -305,6 +327,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'End') go(slides.length - 1);
   else if (k === 'o' || k === 'O') openOverview();
   else if (k === 'n' || k === 'N') toggleNotes();
+  else if (k === 'r' || k === 'R') replay();
   else if (k === 't' || k === 'T') toggleTheme();
   else if (k === 'f' || k === 'F') toggleFull();
   else if (k === 'Escape') { notesEl.hidden = true; $('[data-act="notes"]').setAttribute('aria-pressed', 'false'); }
@@ -343,4 +366,4 @@ go(fromHash());
 
 // Handle for checking a build from the console or a test script:
 //   __deck.cur.index   __deck.go(3)   __deck.next()   __deck.slides.length
-window.__deck = { cur, slides, go, next, prev, setView };
+window.__deck = { cur, slides, go, next, prev, setView, replay, motion };

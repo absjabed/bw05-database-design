@@ -198,7 +198,7 @@ const NORMALIZED = {
     {
       label: 'The price',
       tables: [...once(NEW, ''), {
-        name: 'Query result', sub: 'Orders joined to Customers', wide: true, head: ['OrderId', 'TotalAmount', 'FullName', 'Email'],
+        name: 'Query result', sub: 'Orders joined to Customers', wide: true, flow: true, head: ['OrderId', 'TotalAmount', 'FullName', 'Email'],
         rows: herOrders.map(([id, , total]) => [id, total, cell('Nadia Rahman', 'soft'), cell(NEW, 'soft')]),
       }],
       say: 'To show the name beside an order, the database looks it up through the key: a join.',

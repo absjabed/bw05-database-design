@@ -674,6 +674,30 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .deck__panel > * { min-width: 0; animation: rise 0.5s var(--ease-settle) 120ms backwards; }
 .deck__panel > :nth-child(2) { animation-delay: 220ms; }
 .deck__panel.has-two { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; column-gap: clamp(14px, 2vw, 34px); }
+
+/* ---------- A timeline gets the whole width: words above it, its code beside the words ---------- */
+.deck[data-layout="wide"] .deck__stage { display: none; }
+.deck[data-layout="wide"] .page h1 { max-width: none; font-size: clamp(26px, 3vw, 52px); line-height: 1.05; }
+.deck[data-layout="wide"] .page .page__text, .deck[data-layout="wide"] .page .page__points { font-size: clamp(15px, 1.36vw, 24px); }
+@media (min-width: 860px) and (min-aspect-ratio: 1001/1000) {
+  .deck[data-layout="wide"] { grid-template: "top top" auto "text side" minmax(min-content, 1fr) "stage stage" auto ". ." minmax(0, 0.9fr) "bar bar" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .deck[data-layout="wide"] .deck__text { align-content: end; padding-bottom: clamp(10px, 1.5vw, 22px); }
+  .deck[data-layout="wide"]:not([data-side="code"]) .deck__text { grid-column: 1 / -1; }
+  .deck[data-layout="wide"] .page .page__text, .deck[data-layout="wide"] .page .page__points { max-width: 64ch; }
+  /* With no code beside them, the words share their row with the slide's number, vote or aside. */
+  .deck[data-layout="wide"]:not([data-side="code"]) .page { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(20px, 5vw, 96px); align-items: end; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > * { grid-column: 1; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__live { justify-self: start; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > :is(.figure, .page__vote, .page__aside, .page__points) { grid-column: 2; grid-row: 1 / span 8; align-self: end; margin: 0; max-width: 30ch; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__points { max-width: 44ch; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__caveat { grid-column: 2; }
+  /* The panel gives up its own box: the picture and the code are placed in the slide's grid. */
+  .deck[data-layout="wide"] .deck__panel { display: contents; }
+  .deck[data-layout="wide"] .deck__panel > .vz { grid-area: stage; margin-top: clamp(2px, 1vh, 12px); font-size: clamp(13px, 1.5vw, 26px); }
+  .deck[data-layout="wide"] .vz-lanes { --lane: 3.5em; }
+  .deck[data-layout="wide"] .deck__panel > .codefig { grid-area: side; align-self: end; margin-bottom: clamp(10px, 1.5vw, 22px); }
+  .deck[data-layout="wide"][data-side="code"] { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+}
 .deck__panel.has-two .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .deck__panel.has-two .map { font-size: clamp(12px, 1vw, 17px); }
 .deck__panel.has-two .map em { display: none; }
@@ -964,6 +988,38 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
   .vz-table--gap { display: none; }
   .vz-lanes, .vz-win { min-width: 44em; }
 }
+/* ---------- Motion (motion.js): what a picture does when it appears or changes ---------- */
+/* The same picture in a new state stands still; only its changed parts move. */
+.deck__panel > .vz.is-diff { animation: none; }
+.vz.is-live .m-old { animation: none !important; }
+.vz.is-diff .m-fade { animation: fade 0.45s 0.05s backwards; }
+/* Rows arrive from above. Changed cells light up in reading order. */
+.vz.is-live tr.m-row { animation: row-in 0.4s var(--ease-settle) var(--d, 0ms) backwards; }
+.vz.is-live td.m-tone { animation: tone-in 0.55s ease-out var(--d, 0ms) backwards; }
+.vz.is-live td.m-out { animation: dim-in 0.45s ease-out var(--d, 0ms) backwards; }
+.vz.is-live td.m-val { animation: val-in 0.95s ease-out var(--d, 0ms) backwards; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-0.6em); } }
+@keyframes tone-in { 0% { border-color: var(--line-strong); border-style: solid; background: var(--paper); color: var(--ink); text-decoration-color: transparent; opacity: 1; scale: 1; } 55% { scale: 1.07; } 100% { scale: 1; } }
+@keyframes dim-in { from { opacity: 1; } }
+@keyframes val-in { 30% { border-color: var(--accent); background: var(--accent); color: var(--on-accent); scale: 1.08; } }
+/* A timeline plays from left to right behind a moving line. */
+.vz.is-live .vz-seg { animation: seg-draw var(--t, 0.5s) linear var(--d, 0ms) backwards; }
+.vz.is-live .vz-dot { animation: pop 0.38s var(--ease-pop) var(--d, 0ms) backwards; }
+.vz.is-live .vz-mark, .vz.is-live .vz-span { animation: fade 0.35s var(--d, 0ms) backwards; }
+@keyframes seg-draw { from { clip-path: inset(0 100% 0 0 round 7px); } to { clip-path: inset(0 0 0 0 round 7px); } }
+.vz-head { position: absolute; z-index: 2; width: 0; border-left: 2px solid var(--accent); pointer-events: none; }
+.vz-head::before { content: ""; position: absolute; top: 0; left: -1px; translate: -50% -70%; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--accent); }
+/* Places are taken one after another; those left outside appear once the last place is gone. */
+.vz.is-live .vz-slot.m-take { animation: slot-take 0.34s ease-out var(--d, 0ms) backwards; }
+.vz.is-live .m-queue { animation: fade 0.4s var(--d, 0ms) backwards; }
+.vz.is-live .vz-slot.m-in { animation: pop 0.3s var(--ease-pop) var(--d, 0ms) backwards; }
+@keyframes slot-take { 0% { border-color: var(--line-strong); background: var(--paper); scale: 1; } 55% { scale: 1.35; } 100% { scale: 1; } }
+/* A new item drops into its column. The circle reaches out from the question. */
+.vz.is-live .vz-chip.m-chip { animation: chip-in 0.42s var(--ease-pop) var(--d, 0ms) backwards; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(-1.4em); } }
+.vz.is-live .vz-plot__pt.m-pt { animation: fade 0.4s var(--d, 0ms) backwards; }
+.vz.is-live .vz-plot__reach.m-reach { transform-box: fill-box; transform-origin: center; animation: reach-in 0.7s var(--ease-settle) 0.45s backwards; }
+@keyframes reach-in { from { opacity: 0; transform: scale(0.05); } }
 @media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }
 
 /* ---------- Keyframes ---------- */
@@ -981,6 +1037,9 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
   .deck[data-layout="split"] { grid-template: "top" auto "text" auto "stage" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
   .deck[data-layout="split"] .deck__text { align-content: start; max-height: 44dvh; overflow-y: auto; padding: 12px 0; }
   .deck[data-layout="split"] .deck__panel { align-content: start; overflow: auto; padding-bottom: 8px; }
+  .deck[data-layout="wide"] { grid-template: "top" auto "text" auto "stage" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
+  .deck[data-layout="wide"] .deck__text { align-content: start; max-height: 44dvh; overflow-y: auto; padding: 12px 0; }
+  .deck[data-layout="wide"] .deck__panel { display: grid; align-content: start; overflow: auto; padding-bottom: 8px; }
   .trail__act, .trail__break, .stop:not(.is-now), .rows small:first-child { display: none; }
   .board, .deck__panel.has-two { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1704,8 +1763,8 @@ END;
 
 EXEC ApplyCoupon @OrderId = ${LONE_ORDER}, @CouponId = ${LONE_COUPON};` },
       tables: [
-        { name: 'Orders', sub: 'after the call', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS.map(([id, coupon]) => [id, id === LONE_ORDER ? cell(LONE_COUPON, 'hit') : coupon]) },
-        { name: 'Coupons', sub: 'after the call', head: ['CouponId', 'Code', 'TimesUsed'], rows: COUPONS.map(([id, name]) => [id, name, id === LONE_COUPON ? cell(String(usedBy(id) + 1), 'hit') : String(usedBy(id))]) },
+        { name: 'Orders', sub: 'after the call', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS.map(([id, coupon]) => [id, id === LONE_ORDER ? { ...cell(LONE_COUPON, 'hit'), was: 'NULL' } : coupon]) },
+        { name: 'Coupons', sub: 'after the call', head: ['CouponId', 'Code', 'TimesUsed'], rows: COUPONS.map(([id, name]) => [id, name, id === LONE_COUPON ? { ...cell(String(usedBy(id) + 1), 'hit'), was: String(usedBy(id)) } : String(usedBy(id))]) },
       ],
       say: 'One call from the application runs both statements on the server. The SQL lives in the database, outside the application code and its pull requests.',
       note: 'A login can be allowed to run the procedure without access to the tables.',
@@ -1722,8 +1781,8 @@ WHERE i.Price <> d.Price;
 
 UPDATE Products SET Price = ${NEW_PRICE} WHERE ProductId = ${lampId};` },
       tables: [
-        { name: 'Products', sub: 'changed by the UPDATE', head: ['ProductId', 'ProductName', 'Price'], rows: PRODUCTS.map((p) => (p[0] === lampId ? [p[0], p[1], cell(NEW_PRICE, 'soft')] : p)) },
-        { name: 'PriceHistory', sub: 'written by the trigger', head: ['ProductId', 'OldPrice', 'NewPrice'], rows: [[lampId, lampPrice, NEW_PRICE].map((t) => cell(t, 'hit'))] },
+        { name: 'Products', sub: 'changed by the UPDATE', head: ['ProductId', 'ProductName', 'Price'], rows: PRODUCTS.map((p) => (p[0] === lampId ? [p[0], p[1], { ...cell(NEW_PRICE, 'soft'), was: lampPrice }] : p)) },
+        { name: 'PriceHistory', sub: 'written by the trigger', flow: true, head: ['ProductId', 'OldPrice', 'NewPrice'], rows: [[lampId, lampPrice, NEW_PRICE].map((t) => cell(t, 'hit'))] },
       ],
       say: 'The UPDATE names one table. The trigger writes to a second one in the same transaction, and nothing in the application code shows it.',
       note: `${code('deleted')} and ${code('inserted')} hold the changed rows as they were before and after.`,
@@ -2092,7 +2151,7 @@ const NORMALIZED = {
     {
       label: 'The price',
       tables: [...once(NEW, ''), {
-        name: 'Query result', sub: 'Orders joined to Customers', wide: true, head: ['OrderId', 'TotalAmount', 'FullName', 'Email'],
+        name: 'Query result', sub: 'Orders joined to Customers', wide: true, flow: true, head: ['OrderId', 'TotalAmount', 'FullName', 'Email'],
         rows: herOrders.map(([id, , total]) => [id, total, cell('Nadia Rahman', 'soft'), cell(NEW, 'soft')]),
       }],
       say: 'To show the name beside an order, the database looks it up through the key: a join.',
@@ -2993,7 +3052,7 @@ const scanAndSeek = (at) => ({
     },
     { label: '3. An index', tables: [shelf(() => ''), index(() => '')], say: 'An index is a second structure: one column, sorted, each entry pointing at its row.' },
     {
-      label: '4. Seek', tables: [shelf((customer) => (customer === WANTED ? 'hit' : 'out')), index((customer) => (customer === WANTED ? 'hit' : 'out'))],
+      label: '4. Seek', tables: [{ ...shelf((customer) => (customer === WANTED ? 'hit' : 'out')), order: 1 }, index((customer) => (customer === WANTED ? 'hit' : 'out'))],
       say: `${hits} entries read, ${hits} rows fetched. The other ${ARRIVAL.length - hits} are never touched.`,
     },
   ],
@@ -5224,19 +5283,27 @@ __m["js/deck/viz.js"] = (() => {
 // A picture can also be built up over a run of slides, one step per slide:
 //   viz.build = a name shared by the slides of the run. Between two of them the
 //               picture stays still, and only what is new on the slide moves in.
+//
+// Every part that can move carries a key (data-k: which part it is) and a state
+// (data-s: what it shows now). motion.js compares them with the picture that was
+// on screen before and moves only what changed: see the top of that file.
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmt = (n) => (typeof n === 'number' ? n.toLocaleString('en-US') : n);
 const tone = (t, base) => `${base}${t ? ` is-${t}` : ''}`;
+const plain = (s) => String(s ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const hash = (s) => { let h = 0; for (const ch of String(s ?? '')) h = (h * 31 + ch.codePointAt(0)) | 0; return (h >>> 0).toString(36); };
+const part = (k, s = '') => ` data-k="${esc(k)}" data-s="${esc(s)}"`;
 
 // ---------- Bars: a few numbers to compare ----------
 /** rows: [{ label, sub?, value, show?, tone? }], max? */
 function bars(v) {
   const max = v.max ?? Math.max(...v.rows.map((r) => r.value));
-  return `<div class="vz-bars">${v.rows.map((r) => `
+  const pct = (r) => Math.max(0.5, (r.value / max) * 100);
+  return `<div class="vz-bars">${v.rows.map((r, i) => `
     <div class="${tone(r.tone, 'vz-bar')}">
       <span class="vz-bar__label">${r.label}${r.sub ? `<small>${r.sub}</small>` : ''}</span>
-      <span class="vz-bar__track"><i style="width:${Math.max(0.5, (r.value / max) * 100)}%"></i></span>
+      <span class="vz-bar__track"><i${part(`b${i}`, `${pct(r)}|${r.value}`)} style="width:${pct(r)}%"></i></span>
       <b class="vz-bar__value">${r.show ?? fmt(r.value)}</b>
     </div>`).join('')}</div>`;
 }
@@ -5246,9 +5313,9 @@ function bars(v) {
 function columns(v) {
   const tops = v.cols.some((c) => c.top); // then every column keeps room for one, so heights compare
   return `<div class="vz-cols">
-    <div class="vz-cols__bars${v.cols.some((c) => c.stack) ? ' vz-cols__bars--stack' : ''}">${v.cols.map((c) => `
+    <div class="vz-cols__bars${v.cols.some((c) => c.stack) ? ' vz-cols__bars--stack' : ''}">${v.cols.map((c, n) => `
       <div class="${tone(c.tone, 'vz-col')}">${tops ? `<b class="vz-col__top">${c.top ?? ''}</b>` : ''}
-        <div class="vz-col__well"><div class="vz-col__body"${c.stack ? '' : ` style="height:${c.h}%"`}>${(c.stack || []).map((s, i) => `<span class="vz-chip${i === c.stack.length - 1 && c.fresh !== false && c.stack.length > 1 ? ' is-new' : ''}">${s}</span>`).join('')}</div></div>
+        <div class="vz-col__well"><div class="vz-col__body"${part(`c${n}`, `${c.stack ? '' : c.h}|${(c.stack || []).map(plain).join('+')}|${c.tone ?? ''}`)}${c.stack ? '' : ` style="height:${c.h}%"`}>${(c.stack || []).map((s, i) => `<span class="vz-chip${i === c.stack.length - 1 && c.fresh !== false && c.stack.length > 1 ? ' is-new' : ''}"${part(`c${n}k${plain(s)}`)}>${s}</span>`).join('')}</div></div>
       </div>`).join('')}</div>
     <div class="vz-cols__labels">${v.cols.map((c) => `<span class="${tone(c.tone, 'vz-col__label')}">${c.label}${c.sub ? `<small>${c.sub}</small>` : ''}</span>`).join('')}</div>
   </div>`;
@@ -5263,17 +5330,18 @@ function lanes(v) {
   const x = (t) => ((t - a) / (b - a)) * 100;
   const rows = [v.marks && '1.7em', v.ticks && '1.4em', `repeat(${v.lanes.length}, var(--lane))`, v.spans && '2.1em'].filter(Boolean).join(' ');
   const blank = '<span></span>';
+  const lane = (l, n) => plain(l.label) || `#${n}`;
   return `<div class="vz-lanes" style="--rows:${rows}">
     <div class="vz-lanes__labels">${v.marks ? blank : ''}${v.ticks ? blank : ''}${v.lanes.map((l) => `<span class="vz-lane__label">${l.label}${l.sub ? `<small>${l.sub}</small>` : ''}</span>`).join('')}${v.spans ? blank : ''}</div>
     <div class="vz-lanes__area">
       ${v.marks ? blank : ''}
       ${v.ticks ? `<div class="vz-lanes__ticks">${v.ticks.map((t) => `<span style="left:${x(t.at)}%">${t.text}</span>`).join('')}</div>` : ''}
-      ${v.lanes.map((l) => `<div class="vz-lane__track">
-        ${(l.segs || []).map((s) => `<span class="${tone(s.tone, 'vz-seg')}" style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%">${s.text ?? ''}</span>`).join('')}
-        ${(l.dots || []).map((d) => `<span class="${tone(d.tone, 'vz-dot')}" style="left:${x(d.at)}%">${d.text}</span>`).join('')}
+      ${v.lanes.map((l, n) => `<div class="vz-lane__track">
+        ${(l.segs || []).map((s) => `<span class="${tone(s.tone, 'vz-seg')}"${part(`${lane(l, n)}|s${s.from}`, `${s.to}|${s.tone ?? ''}|${plain(s.text)}`)} style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%">${s.text ?? ''}</span>`).join('')}
+        ${(l.dots || []).map((d) => `<span class="${tone(d.tone, 'vz-dot')}"${part(`${lane(l, n)}|d${d.at}`, `${d.tone ?? ''}|${plain(d.text)}`)} style="left:${x(d.at)}%">${d.text}</span>`).join('')}
       </div>`).join('')}
-      ${v.spans ? `<div class="vz-lanes__spans">${v.spans.map((s) => `<span class="vz-span${s.side ? ` vz-span--${s.side}` : ''}" style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%"><b>${s.text}</b></span>`).join('')}</div>` : ''}
-      ${(v.marks || []).map((m) => `<i class="vz-mark"${m.align ? ` data-align="${m.align}"` : ''} style="left:${x(m.at)}%"><b>${m.text}</b></i>`).join('')}
+      ${v.spans ? `<div class="vz-lanes__spans">${v.spans.map((s) => `<span class="vz-span${s.side ? ` vz-span--${s.side}` : ''}"${part(`p${s.from}`, `${s.to}|${plain(s.text)}`)} style="left:${x(s.from)}%;width:${x(s.to) - x(s.from)}%"><b>${s.text}</b></span>`).join('')}</div>` : ''}
+      ${(v.marks || []).map((m) => `<i class="vz-mark"${part(`m${m.at}`, plain(m.text))}${m.align ? ` data-align="${m.align}"` : ''} style="left:${x(m.at)}%"><b>${m.text}</b></i>`).join('')}
     </div>
   </div>`;
 }
@@ -5281,29 +5349,41 @@ function lanes(v) {
 // ---------- Cells: a grid whose cells light up ----------
 /** head?: [...]   side?: [row labels]   rows: [[cell]]   text?: true for sentences
  *  data?: true when the grid shows rows of a real table: column names are set as written
- *  cell: 'text' | { t, sub?, tone?, chips?: [{ t, hit? }] }
+ *  cell: 'text' | { t, sub?, tone?, was?, chips?: [{ t, hit? }] }
  *  tones: hit (the answer), soft (read or applied), out (not touched), gone, empty, bad
+ *  was: the value the cell held before. It is shown first, then written over.
  *  hlRow / hlCol light one row or column and fade the rest. */
-function cells(v) {
+function cells(v, p = '') {
+  // Rows of a real table are told apart by their first cell, so a row keeps its
+  // key when another is put in above it or the rows are sorted. Other grids go by position.
+  const first = v.rows.map((r) => plain(typeof r[0] === 'object' && r[0] !== null ? r[0].t : r[0]));
+  const named = Boolean(v.data && v.head) && first.every(Boolean) && new Set(first).size === first.length;
+  const row = (i) => `${p}|${named ? first[i] : `#${i}`}`;
   const cell = (c, i, j) => {
     const o = typeof c === 'object' && c !== null ? c : { t: c };
     const lit = v.hlRow != null ? (i === v.hlRow ? 'hit' : 'out') : v.hlCol != null ? (j === v.hlCol ? 'hit' : 'out') : '';
+    const t = o.tone ?? lit;
     const inner = o.chips ? o.chips.map((k) => `<span class="vz-chip${k.hit ? ' is-hit' : ''}">${k.t}</span>`).join('') : `${o.t ?? ''}${o.sub ? `<small>${o.sub}</small>` : ''}`;
-    return `<td class="${tone(o.tone ?? lit, o.chips ? 'has-chips' : '')}">${inner}</td>`;
+    const shows = o.chips ? o.chips.map((k) => `${plain(k.t)}${k.hit ? '*' : ''}`).join('+') : plain(inner);
+    return `<td class="${tone(t, o.chips ? 'has-chips' : '')}"${part(`${row(i)}|${j}`, `${t ?? ''}|${shows}`)}${o.was != null ? ` data-was="${esc(o.was)}"` : ''}>${inner}</td>`;
   };
   const head = v.head ? `<thead><tr>${v.side ? '<th></th>' : ''}${v.head.map((h, j) => `<th${v.hlCol === j ? ' class="is-hit"' : ''}>${h}</th>`).join('')}</tr></thead>` : '';
-  return `<table class="vz-grid${v.text ? ' vz-grid--text' : ''}${v.data ? ' vz-grid--data' : ''}">${head}<tbody>${v.rows.map((r, i) => `<tr>${v.side ? `<th scope="row">${v.side[i]}</th>` : ''}${r.map((c, j) => cell(c, i, j)).join('')}</tr>`).join('')}</tbody></table>`;
+  // A grid with column names is read row by row; one without is read cell by cell.
+  return `<table class="vz-grid${v.text ? ' vz-grid--text' : ''}${v.data ? ' vz-grid--data' : ''}"${v.head ? '' : ' data-seq="cell"'}>${head}<tbody>${v.rows.map((r, i) => `<tr data-row="${esc(row(i))}">${v.side ? `<th scope="row">${v.side[i]}</th>` : ''}${r.map((c, j) => cell(c, i, j)).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 // ---------- Tables: a few rows from several tables, side by side ----------
-/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim?, fresh? } | null]
+/** tables: [{ name, sub?, head?, rows, hlRow?, hlCol?, side?, wide?, dim?, fresh?, flow?, order? } | null]
  *  grid?: the column widths, such as '1fr 1.5fr 1fr' (two equal columns by default)
  *  fresh: the table arrives on this slide. A null keeps its place in the grid
- *  free, for a table that arrives on a later slide. */
+ *  free, for a table that arrives on a later slide.
+ *  flow: the table is the result of the others, so its cells fly in from the
+ *  cells they were read from (on by default for a table named Result).
+ *  order: 1 lights this table's cells after those of the others. */
 function tables(v) {
-  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t) => (t ? `
-    <div class="vz-table${t.dim ? ' is-dim' : ''}${t.fresh ? ' is-new' : ''}"${t.wide ? ' style="grid-column:1/-1"' : ''}>
-      <p class="vz-table__name">${t.name}${t.sub ? `<small>${t.sub}</small>` : ''}</p>${cells({ data: true, ...t })}
+  return `<div class="vz-tables" style="grid-template-columns:${v.grid ?? 'repeat(2, minmax(0, 1fr))'}">${v.tables.map((t, n) => (t ? `
+    <div class="vz-table${t.dim ? ' is-dim' : ''}${t.fresh ? ' is-new' : ''}"${t.flow ?? /^Result\b/.test(plain(t.name)) ? ' data-flow' : ''}${t.order ? ` data-order="${t.order}"` : ''}${t.wide ? ' style="grid-column:1/-1"' : ''}>
+      <p class="vz-table__name">${t.name}${t.sub ? `<small>${t.sub}</small>` : ''}</p>${cells({ data: true, ...t }, `${n}:${plain(t.name)}`)}
     </div>` : '<div class="vz-table vz-table--gap" aria-hidden="true"></div>')).join('')}</div>`;
 }
 
@@ -5330,8 +5410,8 @@ function plot(v) {
   const near = q ? [...v.points].sort((m, n) => far(m) - far(n)).slice(0, v.k ?? 3) : [];
   const reach = near.length ? far(near.at(-1)) + 2.2 : 0;
   return `<svg class="vz-plot" viewBox="0 0 100 62" aria-hidden="true">
-    ${q ? `<circle class="vz-plot__reach" cx="${q.x}" cy="${q.y}" r="${reach.toFixed(1)}"/>` : ''}
-    ${v.points.map((p) => `<g class="vz-plot__pt${near.includes(p) ? ' is-near' : q ? ' is-far' : ''}"><circle cx="${p.x}" cy="${p.y}" r="1.15"/><text x="${p.x + (p.left ? -2 : 2)}" y="${p.y + 0.9}"${p.left ? ' text-anchor="end"' : ''}>${esc(p.text)}</text></g>`).join('')}
+    ${q ? `<circle class="vz-plot__reach"${part('reach', `${q.x}|${q.y}|${reach.toFixed(1)}`)} cx="${q.x}" cy="${q.y}" r="${reach.toFixed(1)}"/>` : ''}
+    ${v.points.map((p, i) => `<g class="vz-plot__pt${near.includes(p) ? ' is-near' : q ? ' is-far' : ''}"${part(`pt${i}`, near.includes(p) ? 'near' : q ? 'far' : '')}><circle cx="${p.x}" cy="${p.y}" r="1.15"/><text x="${p.x + (p.left ? -2 : 2)}" y="${p.y + 0.9}"${p.left ? ' text-anchor="end"' : ''}>${esc(p.text)}</text></g>`).join('')}
     ${q ? `<g class="vz-plot__q"><path d="M${q.x} ${q.y - 2.2}l2 2.2-2 2.2-2-2.2z"/></g>` : ''}
   </svg>${q ? `<p class="vz-plot__key"><span><i class="is-q"></i>the question</span><span><i class="is-near"></i>its ${v.k ?? 3} nearest products</span><span><i></i>other products</span></p>` : ''}`;
 }
@@ -5358,9 +5438,9 @@ function slots(v) {
   const held = v.groups.flatMap((g) => Array(g.n).fill(g.tone));
   const free = Math.max(0, v.total - held.length);
   const key = [...v.groups, { n: free, tone: '', text: v.free ?? 'free' }].filter((g) => g.n > 0);
-  return `<div class="vz-slots" style="--cols:${v.cols ?? 20}">${[...held, ...Array(free).fill('')].map((t) => `<i class="${tone(t, 'vz-slot')}"></i>`).join('')}</div>
+  return `<div class="vz-slots" style="--cols:${v.cols ?? 20}">${[...held, ...Array(free).fill('')].map((t, i) => `<i class="${tone(t, 'vz-slot')}"${part(`s${i}`, t)}></i>`).join('')}</div>
     <p class="vz-slots__key">${key.map((g) => `<span><i class="${tone(g.tone, 'vz-slot')}"></i><b>${g.n}</b> ${g.text}</span>`).join('')}</p>
-    ${v.queue ? `<p class="vz-slots__queue"><span>${'<i class="vz-slot is-wait"></i>'.repeat(v.queue.n)}</span>${v.queue.text}</p>` : ''}`;
+    ${v.queue ? `<p class="vz-slots__queue"${part('queue', v.queue.n)}><span>${'<i class="vz-slot is-wait"></i>'.repeat(v.queue.n)}</span>${v.queue.text}</p>` : ''}`;
 }
 
 const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, card, sides, slots };
@@ -5369,12 +5449,14 @@ const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, ca
 function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const v = viz.views ? { ...viz, ...viz.views[at] } : viz;
   const buttons = viz.views ? `<div class="vz__switch${viz.list ? ' vz__switch--list' : ''}" role="group" aria-label="Compare">${viz.views.map((w, i) => `<button type="button" data-view="${i}" aria-pressed="${i === at}">${w.label}</button>`).join('')}</div>` : '';
-  const query = v.code && ctx.code ? `<div class="vz__code${v.code.after ? ' vz__code--after' : ''}">${ctx.code(v.code, true)}</div>` : '';
-  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}${v.code?.after ? '' : query}
+  const query = v.code && ctx.code ? `<div class="vz__code${v.code.after ? ' vz__code--after' : ''}"${part('code', hash(v.code.text))}>${ctx.code(v.code, true)}</div>` : '';
+  const main = `${v.title ? `<p class="vz__title"${part('title', hash(v.title))}>${v.title}</p>` : ''}${v.code?.after ? '' : query}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
-    ${v.code?.after ? query : ''}${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
+    ${v.code?.after ? query : ''}${v.say ? `<p class="vz__say"${part('say', hash(v.say))}>${v.say}</p>` : ''}${v.note ? `<p class="vz__note"${part('note', hash(v.note))}>${v.note}</p>` : ''}`;
   const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
-  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}${kept}" data-viz>${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
+  // Two slides show the same picture when they share its build name or its description.
+  const pic = viz.build ?? viz.label;
+  return `<figure class="vz${viz.list ? ' vz--side' : ''}${swapped ? ' is-swap' : ''}${kept}" data-viz data-pic="${pic ? hash(pic) : ''}">${buttons}${viz.list ? `<div class="vz__main">${main}</div>` : main}</figure>`;
 }
 
 /** The picture in words, for the printed handout. */
@@ -5484,6 +5566,282 @@ function panelHTML(slide, deck, { view = 0, tabs, kept } = {}) {
 }
 return { paint, codeBlock, tableBlock, mapBlock, boardBlock, tabsBlock, hasPanel, vizHTML, panelHTML };
 })();
+__m["js/deck/motion.js"] = (() => {
+// What moves when a picture appears or changes.
+//
+// viz.js draws a picture as plain markup and gives each part a key (data-k:
+// which part it is) and a state (data-s: what it shows now). Before a picture
+// is replaced, snapshot() records its parts. play() compares the new picture
+// with that record:
+//   - a part with the same key and state stays still
+//   - a changed cell lights up in reading order, the way a database reads rows:
+//     a scan takes as long as it has rows, a seek is over at once
+//   - a cell with an earlier value shows that value first, then is rewritten
+//   - a new row arrives, and a row that changed place glides there
+//   - the cells of a result table fly in from the cells they were read from
+//   - a timeline plays from left to right behind a moving line
+//   - held places are taken one after another, and bars grow to their new length
+// A picture with no record before it plays in full.
+//
+// Nothing here changes what a picture shows in the end: with motion switched
+// off, or reduced motion asked for, the picture is simply set.
+
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** `on: false` sets pictures without movement (used to check layouts). */
+const motion = { on: true };
+
+const EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+const SEQ = /\bis-(hit|soft|bad|gone)\b/; // tones that mean "read" or "changed": they light up one by one
+const text = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+const wait = (el, ms) => el.style.setProperty('--d', `${Math.round(ms)}ms`);
+const fmt = (n, decimals) => n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
+/** The parts of the picture on screen, to compare the next one with. */
+function snapshot(fig) {
+  if (!fig) return null;
+  const top = fig.getBoundingClientRect().top;
+  const parts = new Map(), rows = new Map();
+  for (const el of fig.querySelectorAll('[data-k]')) parts.set(el.dataset.k, el.dataset.s ?? '');
+  for (const tr of fig.querySelectorAll('tr[data-row]')) rows.set(tr.dataset.row, tr.getBoundingClientRect().top - top);
+  return { pic: fig.dataset.pic || '', parts, rows };
+}
+
+/** Sets a picture in motion. `same` says the picture before it was this one in another state. */
+function play(fig, before, same) {
+  if (!fig || !motion.on || reduced()) return;
+  try {
+    const diff = Boolean(before && same);
+    const was = (el) => (diff ? before.parts.get(el.dataset.k) : undefined);
+    // 'old': on screen before, unchanged. 'chg': changed. 'new': was not there.
+    const state = (el) => { const w = was(el); return w === undefined ? 'new' : w === (el.dataset.s ?? '') ? 'old' : 'chg'; };
+    const ctx = { fig, before, diff, was, state, top: fig.getBoundingClientRect().top };
+    fig.classList.add('is-live', diff ? 'is-diff' : 'is-fresh');
+    if (diff) for (const el of fig.querySelectorAll('.vz__say, .vz__note, .vz__title, .vz__code')) if (state(el) !== 'old') el.classList.add('m-fade');
+    grids(ctx); timeline(ctx); pool(ctx); barsRun(ctx); columnsRun(ctx); plotRun(ctx);
+  } catch (err) { console.warn('motion:', err); } // a picture that cannot move is still a picture
+}
+
+// ---------- Grids and tables ----------
+// The cell a result cell was read from: the same text in a table drawn before
+// it, in the row that shares the most with the result row.
+function sourceOf(td, sources) {
+  const want = text(td);
+  if (!want) return null;
+  const mine = new Set([...td.parentElement.cells].map(text));
+  let best = null, score = -1;
+  for (const s of sources) {
+    if (text(s) !== want) continue;
+    const shared = [...s.parentElement.cells].filter((c) => mine.has(text(c))).length;
+    if (shared >= score) { best = s; score = shared; }
+  }
+  return best;
+}
+
+function grids({ fig, before, diff, was, state, top }) {
+  const all = [...fig.querySelectorAll('.vz-grid')];
+  if (!all.length) return;
+  const flow = (el) => Boolean(el.closest('[data-flow]'));
+  const rows = all.flatMap((g) => [...(g.tBodies[0]?.rows ?? [])]);
+  let t = diff ? 60 : 260; // when the next thing starts, in ms
+
+  // Where the cells of a result table come from. Measured before anything moves.
+  const flights = [], sources = [];
+  for (const g of all) {
+    const tds = [...g.querySelectorAll('td[data-k]')];
+    if (flow(g)) for (const td of tds) {
+      if (state(td) === 'old') continue;
+      const src = sourceOf(td, sources);
+      flights.push({ td, src, from: src?.getBoundingClientRect(), to: td.getBoundingClientRect() });
+    }
+    sources.push(...tds);
+  }
+
+  // A grid most of whose cells show something else is another table in the same
+  // place. Its rows arrive like new ones, and nothing in it is rewritten.
+  const shown = (s) => s.slice(s.indexOf('|') + 1);
+  const replaced = new Set();
+  if (diff) for (const g of all) {
+    const tds = [...g.querySelectorAll('td[data-k]')];
+    const other = tds.filter((td) => { const w = was(td); return w === undefined || shown(w) !== shown(td.dataset.s ?? ''); }).length;
+    if (tds.length && other / tds.length > 0.5) replaced.add(g);
+  }
+  const fresh = (el) => replaced.has(el.closest('.vz-grid'));
+
+  // Rows: a new one arrives from above, one that changed place glides there.
+  const arriving = rows.filter((tr) => !flow(tr) && !(diff && !fresh(tr) && before.rows.has(tr.dataset.row)));
+  const step = Math.min(42, 520 / Math.max(1, arriving.length));
+  arriving.forEach((tr, i) => { tr.classList.add('m-row'); wait(tr, t + i * step); });
+  if (diff) for (const tr of rows) {
+    const old = before.rows.get(tr.dataset.row);
+    if (old === undefined) continue;
+    const dy = old - (tr.getBoundingClientRect().top - top);
+    if (Math.abs(dy) > 3) tr.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 560, easing: EASE });
+  }
+  if (arriving.length) t += arriving.length * step + (diff ? 120 : 280);
+
+  // Cells that changed light up in reading order. A table with column names is
+  // read row by row; a grid without them is read cell by cell. A table can ask
+  // to be read after the others (data-order).
+  const live = all.filter((g) => !flow(g)).flatMap((g) => [...g.querySelectorAll('td[data-k]')]).filter((td) => state(td) !== 'old');
+  const unit = (td) => (td.closest('.vz-grid').dataset.seq === 'cell' ? td : td.parentElement);
+  const rank = (td) => Number(td.closest('.vz-table')?.dataset.order ?? 0);
+  const seq = [];
+  for (const td of live) {
+    const prev = fresh(td) ? undefined : was(td);
+    const [tone0, shown0] = prev === undefined ? [] : [prev.slice(0, prev.indexOf('|')), shown(prev)];
+    const now = td.dataset.s ?? '';
+    const tone1 = now.slice(0, now.indexOf('|')), shown1 = shown(now);
+    if (tone1 === 'out') { if (tone0 !== 'out') { td.classList.add('m-out'); wait(td, t); } continue; }
+    const toned = SEQ.test(td.className) && tone0 !== tone1;
+    const reworded = prev !== undefined && shown0 !== shown1;
+    // The value the cell held before: named by the slide, or the one it showed a moment ago.
+    const old = td.dataset.was ?? (reworded && shown0 && !td.children.length ? shown0 : null);
+    if (toned || reworded || old != null) seq.push({ td, kind: toned ? 'm-tone' : 'm-val', old });
+  }
+  seq.sort((a, b) => rank(a.td) - rank(b.td)); // stable: reading order within a table
+  const units = [...new Set(seq.map((s) => unit(s.td)))];
+  const gap = units.length > 1 ? Math.max(40, Math.min(120, 1500 / units.length)) : 0;
+  for (const { td, kind, old } of seq) {
+    const at = t + units.indexOf(unit(td)) * gap + (old != null ? 520 : 0);
+    td.classList.add(kind);
+    wait(td, at);
+    if (old != null) rewrite(td, old, at);
+  }
+  if (units.length) t += (units.length - 1) * gap + (seq.some((s) => s.old != null) ? 900 : 360);
+
+  // A result row flies in from the cells it was read from.
+  if (!flights.length) return;
+  const accent = getComputedStyle(fig).getPropertyValue('--accent').trim() || 'currentColor';
+  const out = [...new Set(flights.map((f) => f.td.parentElement))];
+  const hop = out.length > 1 ? Math.max(80, Math.min(180, 900 / out.length)) : 0;
+  const lit = new Set();
+  for (const f of flights) {
+    const at = t + out.indexOf(f.td.parentElement) * hop;
+    if (!f.src) { f.td.animate([{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 380, delay: at + 180, easing: EASE, fill: 'backwards' }); continue; }
+    const dx = f.from.left - f.to.left, dy = f.from.top - f.to.top;
+    f.td.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }, { opacity: 1, offset: 0.18 }, { transform: 'none', opacity: 1 }], { duration: 680, delay: at, easing: EASE, fill: 'backwards' });
+    if (lit.has(f.src)) continue;
+    lit.add(f.src);
+    f.src.animate([{ boxShadow: `0 0 0 0 ${accent}` }, { boxShadow: `0 0 0 3px ${accent}`, offset: 0.35 }, { boxShadow: `0 0 0 0 transparent` }], { duration: 560, delay: Math.max(0, at - 80) });
+  }
+}
+
+// A cell that had another value: show the old one, then write the new one over it.
+function rewrite(td, old, at) {
+  const now = td.innerHTML;
+  td.textContent = old;
+  setTimeout(() => { if (td.isConnected) td.innerHTML = now; }, at);
+}
+
+// ---------- Timeline: plays from left to right ----------
+function timeline({ fig, diff, state }) {
+  const area = fig.querySelector('.vz-lanes__area');
+  if (!area) return;
+  const live = [...area.querySelectorAll('.vz-seg, .vz-dot, .vz-mark, .vz-span')].filter((el) => {
+    const old = state(el) === 'old';
+    el.classList.toggle('m-old', old);
+    return !old;
+  });
+  if (!live.length) return;
+  const left = (el) => parseFloat(el.style.left) || 0;
+  const right = (el) => left(el) + (parseFloat(el.style.width) || 0);
+  const from = Math.min(...live.map(left)), to = Math.max(...live.map(right));
+  const total = Math.max(500, Math.min(1900, (to - from) * 20)); // the whole width takes about two seconds
+  const per = total / Math.max(1, to - from);
+  const lead = diff ? 120 : 420;
+  for (const el of live) {
+    wait(el, lead + (left(el) - from) * per);
+    if (el.classList.contains('vz-seg')) el.style.setProperty('--t', `${Math.round(Math.max(220, (right(el) - left(el)) * per))}ms`);
+  }
+  const tracks = [...area.querySelectorAll('.vz-lane__track')];
+  if (!tracks.length) return;
+  const head = document.createElement('i');
+  head.className = 'vz-head';
+  head.setAttribute('aria-hidden', 'true');
+  head.style.top = `${tracks[0].offsetTop}px`;
+  head.style.height = `${tracks.at(-1).offsetTop + tracks.at(-1).offsetHeight - tracks[0].offsetTop}px`;
+  area.append(head);
+  head.animate(
+    [{ left: `${from}%`, opacity: 0 }, { left: `${from}%`, opacity: 1, offset: 0.04 }, { left: `${to}%`, opacity: 1, offset: 0.94 }, { left: `${to}%`, opacity: 0 }],
+    { duration: total / 0.9, delay: Math.max(0, lead - total * 0.045), easing: 'linear', fill: 'both' },
+  ).finished.then(() => head.remove(), () => {});
+}
+
+// ---------- Slots: places are taken one after another ----------
+function pool({ fig, diff, state }) {
+  const places = [...fig.querySelectorAll('.vz-slots > .vz-slot')];
+  if (!places.length) return;
+  const taken = places.filter((el) => state(el) !== 'old' && /\bis-/.test(el.className));
+  const lead = diff ? 80 : 380;
+  const step = Math.min(45, 1300 / Math.max(1, taken.length));
+  taken.forEach((el, i) => { el.classList.add('m-take'); wait(el, lead + i * step); });
+  const after = lead + taken.length * step + 160;
+  const queue = fig.querySelector('.vz-slots__queue');
+  if (!queue || state(queue) === 'old') return;
+  queue.classList.add('m-queue');
+  wait(queue, after);
+  [...queue.querySelectorAll('.vz-slot')].forEach((el, i) => { el.classList.add('m-in'); wait(el, after + 120 + i * 55); });
+}
+
+// ---------- Bars: grow to their length while the number counts ----------
+function count(el, from, to, duration, lead) {
+  if (!el || el.children.length || !Number.isFinite(to) || !Number.isFinite(from) || from === to) return;
+  const decimals = (String(to).split('.')[1] || '').length;
+  const whole = el.textContent, goal = fmt(to, decimals);
+  if (!whole.includes(goal)) return; // the label is not the plain number: leave it
+  const show = (n) => { el.textContent = whole.replace(goal, fmt(n, decimals)); };
+  show(from);
+  const t0 = performance.now() + lead;
+  (function tick(now) {
+    if (!el.isConnected) return;
+    const k = Math.max(0, Math.min(1, (now - t0) / duration));
+    show(k === 1 ? to : from + (to - from) * (1 - (1 - k) ** 3));
+    if (k < 1) requestAnimationFrame(tick);
+  })(performance.now());
+}
+function barsRun({ fig, was, state }) {
+  for (const bar of fig.querySelectorAll('.vz-bar__track > i[data-k]')) {
+    const st = state(bar);
+    const [w1, n1] = bar.dataset.s.split('|');
+    const value = bar.closest('.vz-bar').querySelector('.vz-bar__value');
+    if (st === 'old') { bar.classList.add('m-old'); continue; }
+    if (st === 'new') { count(value, 0, Number(n1), 800, 200); continue; }
+    const [w0, n0] = was(bar).split('|');
+    bar.classList.add('m-old'); // no growing from nothing: it grows from where it was
+    bar.animate([{ width: `${w0}%` }, { width: `${w1}%` }], { duration: 800, easing: EASE });
+    count(value, Number(n0), Number(n1), 800, 0);
+  }
+}
+
+// ---------- Columns: a level moves to its new height, a new chip drops in ----------
+function columnsRun({ fig, diff, was, state }) {
+  for (const body of fig.querySelectorAll('.vz-col__body[data-k]')) {
+    const st = state(body);
+    if (st !== 'new') body.classList.add('m-old');
+    if (st === 'chg') {
+      const h0 = was(body).split('|')[0], h1 = body.dataset.s.split('|')[0];
+      if (h0 && h1 && h0 !== h1) body.animate([{ height: `${h0}%` }, { height: `${h1}%` }], { duration: 750, easing: EASE });
+    }
+    [...body.querySelectorAll('.vz-chip[data-k]')].filter((chip) => state(chip) === 'new').forEach((chip, i) => {
+      chip.classList.add('m-chip');
+      wait(chip, (diff ? 100 : 520) + i * 90);
+    });
+  }
+}
+
+// ---------- Plot: the points appear, then the circle reaches out from the question ----------
+function plotRun({ fig, diff, state }) {
+  const svg = fig.querySelector('.vz-plot');
+  if (!svg) return;
+  const reach = svg.querySelector('.vz-plot__reach');
+  if (reach && state(reach) !== 'old') reach.classList.add('m-reach');
+  [...svg.querySelectorAll('.vz-plot__pt')].forEach((pt, i) => {
+    const st = state(pt);
+    if (!diff) { pt.classList.add('m-pt'); wait(pt, 200 + i * 28); } else if (st === 'chg') { pt.classList.add('m-pt'); wait(pt, 380); }
+  });
+}
+return { motion, snapshot, play };
+})();
 __m["js/deck/main.js"] = (() => {
 // Presentation frame: one slide at a time, the picture kept on screen for a
 // whole section and changed by each slide, big words beside it.
@@ -5497,6 +5855,7 @@ const { DECK } = __m["js/deck/slides.js"];
 const { switchTheme, paintToggle, paintFavicon } = __m["js/theme.js"];
 const { codeBlock, panelHTML, hasPanel, vizHTML } = __m["js/deck/panels.js"];
 const { vizText } = __m["js/deck/viz.js"];
+const { snapshot, play, motion } = __m["js/deck/motion.js"];
 
 const STORAGE = document.documentElement.dataset.storage || 'deck';
 const store = {
@@ -5540,6 +5899,7 @@ const ICON = {
   overview: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>',
   notes: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-6l-4 3.5v-3.5H5A1.5 1.5 0 0 1 3.5 15V6A1.5 1.5 0 0 1 5 4.5z"/><path d="M8 9h8M8 12.5h5"/></svg>',
   full: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4.6 4.4v4.2h4.2"/></svg>',
 };
 
 const root = document.getElementById('deck');
@@ -5559,6 +5919,7 @@ root.innerHTML = `
     <nav class="deck__tools" aria-label="Presentation controls">
       <button class="tool" data-act="prev" aria-label="Previous slide" title="Previous (←)">${ICON.prev}</button>
       <button class="tool" data-act="next" aria-label="Next slide" title="Next (→ or Space)">${ICON.next}</button>
+      <button class="tool" data-act="replay" aria-label="Play the picture again" title="Play the picture again (R)">${ICON.replay}</button>
       <button class="tool" data-act="overview" aria-label="All slides" title="All slides (O)">${ICON.overview}</button>
       <button class="tool" data-act="notes" aria-label="Speaker notes" aria-pressed="false" title="Speaker notes (N)">${ICON.notes}</button>
       <button class="tool theme-btn" data-act="theme" title="Theme (T)"></button>
@@ -5654,6 +6015,11 @@ function countTo(el, { value, unit = '', prefix = '', decimals = 0, roll = true 
   })(t0);
 }
 
+// A timeline reads from left to right, so it gets the whole width of the slide:
+// the words sit above it, with the slide's code beside them. `wide` on a slide
+// asks for this layout, or refuses it.
+const isWide = (slide) => slide.wide ?? Boolean(slide.viz?.kind === 'lanes' && !slide.table && !slide.board && !slide.map && !slide.tab && !(Array.isArray(slide.code) && slide.code.length > 1));
+
 // ---------- Moving between slides ----------
 function go(i) {
   i = Math.max(0, Math.min(slides.length - 1, i));
@@ -5663,8 +6029,9 @@ function go(i) {
   const { slide, section } = entry;
 
   // Set the layout first: the stage measures itself when a scene is created.
-  const layout = section.createScene ? 'scene' : hasPanel(slide) ? 'split' : 'text';
+  const layout = section.createScene ? 'scene' : hasPanel(slide) ? (isWide(slide) ? 'wide' : 'split') : 'text';
   root.dataset.layout = layout;
+  root.dataset.side = layout === 'wide' && slide.code ? 'code' : '';
   root.dataset.kind = slide.kind || '';
   panelEl.className = `deck__panel${slide.map && slide.board ? ' has-two' : ''}`;
   cur.view = slide.viz?.at ?? 0;
@@ -5672,7 +6039,11 @@ function go(i) {
   // A picture built up over a run of slides stays still from one to the next.
   const run = slides[cur.index]?.slide.viz?.build;
   const kept = run && run === slide.viz?.build && Math.abs(i - cur.index) === 1 ? (dir > 0 ? 'fwd' : 'back') : '';
-  panelEl.innerHTML = layout === 'split' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
+  // What the picture before this one showed, so that only the difference moves.
+  const before = snapshot(panelEl.querySelector('[data-viz]'));
+  panelEl.innerHTML = layout === 'split' || layout === 'wide' ? panelHTML(slide, DECK, { view: cur.view, tabs, kept }) : '';
+  const fig = panelEl.querySelector('[data-viz]');
+  play(fig, before, Boolean(fig && before?.pic && before.pic === fig.dataset.pic));
   if (section !== cur.section) {
     cur.scene?.destroy();
     cur.scene = null;
@@ -5721,7 +6092,16 @@ function setView(v) {
   const fig = panelEl.querySelector('[data-viz]');
   if (!fig || !slide.viz?.views?.[v] || v === cur.view) return;
   cur.view = v;
+  const before = snapshot(fig);
   fig.outerHTML = vizHTML(slide, v, true);
+  play(panelEl.querySelector('[data-viz]'), before, true);
+}
+// Play the picture's motion again from the start.
+function replay() {
+  const fig = panelEl.querySelector('[data-viz]');
+  if (!fig) return;
+  fig.outerHTML = vizHTML(slides[cur.index].slide, cur.view, false);
+  play(panelEl.querySelector('[data-viz]'), null, false);
 }
 const next = () => go(cur.index + 1);
 const prev = () => go(cur.index - 1);
@@ -5766,7 +6146,7 @@ function toggleFull() {
 const toggleTheme = () => store.set('theme', switchTheme($('[data-act="theme"]')));
 
 // ---------- Input ----------
-const ACT = { prev, next, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
+const ACT = { prev, next, replay, overview: openOverview, notes: toggleNotes, theme: toggleTheme, full: toggleFull };
 root.addEventListener('click', (e) => {
   const view = e.target.closest('[data-view]');
   if (view) return setView(+view.dataset.view);
@@ -5792,6 +6172,7 @@ addEventListener('keydown', (e) => {
   else if (k === 'End') go(slides.length - 1);
   else if (k === 'o' || k === 'O') openOverview();
   else if (k === 'n' || k === 'N') toggleNotes();
+  else if (k === 'r' || k === 'R') replay();
   else if (k === 't' || k === 'T') toggleTheme();
   else if (k === 'f' || k === 'F') toggleFull();
   else if (k === 'Escape') { notesEl.hidden = true; $('[data-act="notes"]').setAttribute('aria-pressed', 'false'); }
@@ -5830,7 +6211,7 @@ go(fromHash());
 
 // Handle for checking a build from the console or a test script:
 //   __deck.cur.index   __deck.go(3)   __deck.next()   __deck.slides.length
-window.__deck = { cur, slides, go, next, prev, setView };
+window.__deck = { cur, slides, go, next, prev, setView, replay, motion };
 return {  };
 })();
 </script>

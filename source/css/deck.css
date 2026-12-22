@@ -133,6 +133,30 @@
 .deck__panel > * { min-width: 0; animation: rise 0.5s var(--ease-settle) 120ms backwards; }
 .deck__panel > :nth-child(2) { animation-delay: 220ms; }
 .deck__panel.has-two { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: center; column-gap: clamp(14px, 2vw, 34px); }
+
+/* ---------- A timeline gets the whole width: words above it, its code beside the words ---------- */
+.deck[data-layout="wide"] .deck__stage { display: none; }
+.deck[data-layout="wide"] .page h1 { max-width: none; font-size: clamp(26px, 3vw, 52px); line-height: 1.05; }
+.deck[data-layout="wide"] .page .page__text, .deck[data-layout="wide"] .page .page__points { font-size: clamp(15px, 1.36vw, 24px); }
+@media (min-width: 860px) and (min-aspect-ratio: 1001/1000) {
+  .deck[data-layout="wide"] { grid-template: "top top" auto "text side" minmax(min-content, 1fr) "stage stage" auto ". ." minmax(0, 0.9fr) "bar bar" auto / minmax(0, 1fr) minmax(0, 1.1fr); }
+  .deck[data-layout="wide"] .deck__text { align-content: end; padding-bottom: clamp(10px, 1.5vw, 22px); }
+  .deck[data-layout="wide"]:not([data-side="code"]) .deck__text { grid-column: 1 / -1; }
+  .deck[data-layout="wide"] .page .page__text, .deck[data-layout="wide"] .page .page__points { max-width: 64ch; }
+  /* With no code beside them, the words share their row with the slide's number, vote or aside. */
+  .deck[data-layout="wide"]:not([data-side="code"]) .page { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(20px, 5vw, 96px); align-items: end; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > * { grid-column: 1; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__live { justify-self: start; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > :is(.figure, .page__vote, .page__aside, .page__points) { grid-column: 2; grid-row: 1 / span 8; align-self: end; margin: 0; max-width: 30ch; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__points { max-width: 44ch; }
+  .deck[data-layout="wide"]:not([data-side="code"]) .page > .page__caveat { grid-column: 2; }
+  /* The panel gives up its own box: the picture and the code are placed in the slide's grid. */
+  .deck[data-layout="wide"] .deck__panel { display: contents; }
+  .deck[data-layout="wide"] .deck__panel > .vz { grid-area: stage; margin-top: clamp(2px, 1vh, 12px); font-size: clamp(13px, 1.5vw, 26px); }
+  .deck[data-layout="wide"] .vz-lanes { --lane: 3.5em; }
+  .deck[data-layout="wide"] .deck__panel > .codefig { grid-area: side; align-self: end; margin-bottom: clamp(10px, 1.5vw, 22px); }
+  .deck[data-layout="wide"][data-side="code"] { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
+}
 .deck__panel.has-two .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .deck__panel.has-two .map { font-size: clamp(12px, 1vw, 17px); }
 .deck__panel.has-two .map em { display: none; }
@@ -423,6 +447,38 @@
   .vz-table--gap { display: none; }
   .vz-lanes, .vz-win { min-width: 44em; }
 }
+/* ---------- Motion (motion.js): what a picture does when it appears or changes ---------- */
+/* The same picture in a new state stands still; only its changed parts move. */
+.deck__panel > .vz.is-diff { animation: none; }
+.vz.is-live .m-old { animation: none !important; }
+.vz.is-diff .m-fade { animation: fade 0.45s 0.05s backwards; }
+/* Rows arrive from above. Changed cells light up in reading order. */
+.vz.is-live tr.m-row { animation: row-in 0.4s var(--ease-settle) var(--d, 0ms) backwards; }
+.vz.is-live td.m-tone { animation: tone-in 0.55s ease-out var(--d, 0ms) backwards; }
+.vz.is-live td.m-out { animation: dim-in 0.45s ease-out var(--d, 0ms) backwards; }
+.vz.is-live td.m-val { animation: val-in 0.95s ease-out var(--d, 0ms) backwards; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-0.6em); } }
+@keyframes tone-in { 0% { border-color: var(--line-strong); border-style: solid; background: var(--paper); color: var(--ink); text-decoration-color: transparent; opacity: 1; scale: 1; } 55% { scale: 1.07; } 100% { scale: 1; } }
+@keyframes dim-in { from { opacity: 1; } }
+@keyframes val-in { 30% { border-color: var(--accent); background: var(--accent); color: var(--on-accent); scale: 1.08; } }
+/* A timeline plays from left to right behind a moving line. */
+.vz.is-live .vz-seg { animation: seg-draw var(--t, 0.5s) linear var(--d, 0ms) backwards; }
+.vz.is-live .vz-dot { animation: pop 0.38s var(--ease-pop) var(--d, 0ms) backwards; }
+.vz.is-live .vz-mark, .vz.is-live .vz-span { animation: fade 0.35s var(--d, 0ms) backwards; }
+@keyframes seg-draw { from { clip-path: inset(0 100% 0 0 round 7px); } to { clip-path: inset(0 0 0 0 round 7px); } }
+.vz-head { position: absolute; z-index: 2; width: 0; border-left: 2px solid var(--accent); pointer-events: none; }
+.vz-head::before { content: ""; position: absolute; top: 0; left: -1px; translate: -50% -70%; width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--accent); }
+/* Places are taken one after another; those left outside appear once the last place is gone. */
+.vz.is-live .vz-slot.m-take { animation: slot-take 0.34s ease-out var(--d, 0ms) backwards; }
+.vz.is-live .m-queue { animation: fade 0.4s var(--d, 0ms) backwards; }
+.vz.is-live .vz-slot.m-in { animation: pop 0.3s var(--ease-pop) var(--d, 0ms) backwards; }
+@keyframes slot-take { 0% { border-color: var(--line-strong); background: var(--paper); scale: 1; } 55% { scale: 1.35; } 100% { scale: 1; } }
+/* A new item drops into its column. The circle reaches out from the question. */
+.vz.is-live .vz-chip.m-chip { animation: chip-in 0.42s var(--ease-pop) var(--d, 0ms) backwards; }
+@keyframes chip-in { from { opacity: 0; transform: translateY(-1.4em); } }
+.vz.is-live .vz-plot__pt.m-pt { animation: fade 0.4s var(--d, 0ms) backwards; }
+.vz.is-live .vz-plot__reach.m-reach { transform-box: fill-box; transform-origin: center; animation: reach-in 0.7s var(--ease-settle) 0.45s backwards; }
+@keyframes reach-in { from { opacity: 0; transform: scale(0.05); } }
 @media (prefers-reduced-motion: reduce) { .vz *, .vz { animation: none !important; } }
 
 /* ---------- Keyframes ---------- */
@@ -440,6 +496,9 @@
   .deck[data-layout="split"] { grid-template: "top" auto "text" auto "stage" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
   .deck[data-layout="split"] .deck__text { align-content: start; max-height: 44dvh; overflow-y: auto; padding: 12px 0; }
   .deck[data-layout="split"] .deck__panel { align-content: start; overflow: auto; padding-bottom: 8px; }
+  .deck[data-layout="wide"] { grid-template: "top" auto "text" auto "stage" minmax(0, 1fr) "bar" auto / minmax(0, 1fr); }
+  .deck[data-layout="wide"] .deck__text { align-content: start; max-height: 44dvh; overflow-y: auto; padding: 12px 0; }
+  .deck[data-layout="wide"] .deck__panel { display: grid; align-content: start; overflow: auto; padding-bottom: 8px; }
   .trail__act, .trail__break, .stop:not(.is-now), .rows small:first-child { display: none; }
   .board, .deck__panel.has-two { grid-template-columns: minmax(0, 1fr); }
 }

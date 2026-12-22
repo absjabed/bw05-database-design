@@ -426,8 +426,8 @@ END;
 
 EXEC ApplyCoupon @OrderId = ${LONE_ORDER}, @CouponId = ${LONE_COUPON};` },
       tables: [
-        { name: 'Orders', sub: 'after the call', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS.map(([id, coupon]) => [id, id === LONE_ORDER ? cell(LONE_COUPON, 'hit') : coupon]) },
-        { name: 'Coupons', sub: 'after the call', head: ['CouponId', 'Code', 'TimesUsed'], rows: COUPONS.map(([id, name]) => [id, name, id === LONE_COUPON ? cell(String(usedBy(id) + 1), 'hit') : String(usedBy(id))]) },
+        { name: 'Orders', sub: 'after the call', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS.map(([id, coupon]) => [id, id === LONE_ORDER ? { ...cell(LONE_COUPON, 'hit'), was: 'NULL' } : coupon]) },
+        { name: 'Coupons', sub: 'after the call', head: ['CouponId', 'Code', 'TimesUsed'], rows: COUPONS.map(([id, name]) => [id, name, id === LONE_COUPON ? { ...cell(String(usedBy(id) + 1), 'hit'), was: String(usedBy(id)) } : String(usedBy(id))]) },
       ],
       say: 'One call from the application runs both statements on the server. The SQL lives in the database, outside the application code and its pull requests.',
       note: 'A login can be allowed to run the procedure without access to the tables.',
@@ -444,8 +444,8 @@ WHERE i.Price <> d.Price;
 
 UPDATE Products SET Price = ${NEW_PRICE} WHERE ProductId = ${lampId};` },
       tables: [
-        { name: 'Products', sub: 'changed by the UPDATE', head: ['ProductId', 'ProductName', 'Price'], rows: PRODUCTS.map((p) => (p[0] === lampId ? [p[0], p[1], cell(NEW_PRICE, 'soft')] : p)) },
-        { name: 'PriceHistory', sub: 'written by the trigger', head: ['ProductId', 'OldPrice', 'NewPrice'], rows: [[lampId, lampPrice, NEW_PRICE].map((t) => cell(t, 'hit'))] },
+        { name: 'Products', sub: 'changed by the UPDATE', head: ['ProductId', 'ProductName', 'Price'], rows: PRODUCTS.map((p) => (p[0] === lampId ? [p[0], p[1], { ...cell(NEW_PRICE, 'soft'), was: lampPrice }] : p)) },
+        { name: 'PriceHistory', sub: 'written by the trigger', flow: true, head: ['ProductId', 'OldPrice', 'NewPrice'], rows: [[lampId, lampPrice, NEW_PRICE].map((t) => cell(t, 'hit'))] },
       ],
       say: 'The UPDATE names one table. The trigger writes to a second one in the same transaction, and nothing in the application code shows it.',
       note: `${code('deleted')} and ${code('inserted')} hold the changed rows as they were before and after.`,
