@@ -171,7 +171,7 @@ export const ch8 = [
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:26. The remaining minutes are for questions.',
+        notes: 'Planned clock: 2:28. The remaining minutes are for questions.',
       },
       {
         kind: 'statement', title: 'Questions',

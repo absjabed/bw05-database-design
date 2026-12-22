@@ -11,7 +11,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // Light colouring only: comments, strings and keywords. Enough to read a
 // ten-line snippet from the back of a call.
 const WORDS = {
-  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END',
+  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|IS|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END',
   cs: 'var|await|async|public|private|class|record|new|return|foreach|for|in|if|else|try|catch|using|int|long|string|decimal|bool|void|null|true|false|get|set|byte|throw|static|readonly|this|const|let|def|import|from|select|where|function',
 };
 export function paint(src, lang = 'sql') {

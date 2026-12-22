@@ -748,6 +748,11 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .vz__note { margin: 0.65em 0.2em 0; font-size: 0.84em; color: var(--ink-3); }
 .vz code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.9em var(--font-mono); }
 .deck__panel > .vz.is-swap { animation: swap 0.22s ease-out; }
+.vz-keep { white-space: nowrap; }
+/* The query a view of the picture shows the result of. */
+.vz__code { margin: 0 0 0.7em; }
+.vz__code .codefig--compact { margin-top: 0; }
+.vz__code .codeblock { font-size: 0.86em; }
 
 /* Buttons that switch the view, and tabs that lead to sibling slides. */
 .vz__switch { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 0.75em; font-size: clamp(12px, 1.14vw, 20px); }
@@ -998,14 +1003,14 @@ __m["js/deck/case.js"] = (() => {
 // the title of the chapter's own first slide.
 const CHAPTERS = [
   { n: 0, act: 1, short: 'Case file', title: 'Where we are, and the case file', rows: '', ends: '0:05' },
-  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:15', question: 'What is in the database, and how do we ask it?' },
-  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:33', question: 'Were the tables designed well?' },
-  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:53', question: 'What happens when two people change the same row at once?' },
-  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:16', question: 'Why does one query read the whole table?' },
-  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:48', question: 'How does the fix reach production, and how is it undone?' },
-  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '1:58', question: 'What happens when one server is not enough?' },
-  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:16', question: 'When does a system need a second kind of database?' },
-  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:26', question: 'What does this change in your job?' },
+  { n: 1, act: 1, short: 'Basics', title: 'Relational basics', rows: '1K', ends: '0:17', question: 'What is in the database, and how do we ask it?' },
+  { n: 2, act: 1, short: 'Design', title: 'Designing tables', rows: '10K', ends: '0:35', question: 'Were the tables designed well?' },
+  { n: 3, act: 1, short: 'Transactions', title: 'Transactions and concurrency', rows: '100K', ends: '0:55', question: 'What happens when two people change the same row at once?' },
+  { n: 4, act: 1, short: 'Indexes', title: 'Indexes, plans and debugging', rows: '10M', ends: '1:18', question: 'Why does one query read the whole table?' },
+  { n: 5, act: 2, short: 'EF Core', title: 'From code to database: EF Core', rows: '10M', ends: '1:50', question: 'How does the fix reach production, and how is it undone?' },
+  { n: 6, act: 2, short: 'Scale', title: 'When data outgrows one server', rows: '1B', ends: '2:00', question: 'What happens when one server is not enough?' },
+  { n: 7, act: 2, short: 'Stores', title: 'Search, and choosing a database', rows: '1B', ends: '2:18', question: 'When does a system need a second kind of database?' },
+  { n: 8, act: 2, short: 'Your job', title: 'How this shows up in your job', rows: '1B', ends: '2:28', question: 'What does this change in your job?' },
 ];
 
 // ---------- The case file ----------
@@ -1254,11 +1259,12 @@ const ch0 = [
 return { ch0 };
 })();
 __m["js/deck/ch1.js"] = (() => {
-// Chapter 1. Relational basics (10 minutes, 1K rows).
+// Chapter 1. Relational basics (12 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
-// rows, the top five customers as bars, and the SSMS window.
+// rows, the top five customers as bars, the SSMS window, and three slides on
+// joins: what each join type returns, a join that counts a row twice, and NULL.
 
 const { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } = __m["js/deck/case.js"];
 
@@ -1421,6 +1427,82 @@ const SSMS = {
   ],
 };
 
+// ---------- Join types: the same two tables, five results ----------
+// A coupon is optional, so Orders.CouponId may be NULL. Order 1004 used none
+// and coupon 3 was never used: one row without a partner on each side.
+const none = () => cell('NULL', 'empty');
+const COUPON_ORDERS = [['1003', '1'], ['1004', none()], ['1005', '2']];
+const COUPONS = [['1', 'WELCOME10'], ['2', 'EID25'], ['3', 'FREESHIP']];
+const LONE_ORDER = '1004', LONE_COUPON = '3';
+const fade = (rows, id) => rows.map((r) => (r[0] === id ? r.map((c) => cell(c.t ?? c, 'out')) : r));
+const PAIRS = [['1003', 'WELCOME10'], ['1005', 'EID25']];
+const kept = (id) => cell(id, 'hit');
+const joinSql = (kind) => `
+SELECT o.OrderId, c.Code
+FROM Orders AS o
+${kind} Coupons AS c${kind.startsWith('CROSS') ? '' : ' ON c.CouponId = o.CouponId'};`;
+const join = (label, kind, { lost = [], rows, say }) => ({
+  label, say,
+  code: { text: joinSql(kind), hl: [3] },
+  tables: [
+    { name: 'Orders', sub: 'left table', head: ['OrderId', 'CouponId'], rows: lost.includes('order') ? fade(COUPON_ORDERS, LONE_ORDER) : COUPON_ORDERS },
+    { name: 'Coupons', sub: 'right table', head: ['CouponId', 'Code'], rows: lost.includes('coupon') ? fade(COUPONS, LONE_COUPON) : COUPONS },
+    { name: 'Result', head: ['OrderId', 'Code'], rows },
+  ],
+});
+const JOINS = {
+  kind: 'tables', grid: '0.85fr 1fr 1fr',
+  label: 'Orders and Coupons with three rows each. Order 1004 used no coupon, and the coupon FREESHIP was never used. Five join types return different rows from the same two tables.',
+  views: [
+    join('INNER', 'INNER JOIN', { lost: ['order', 'coupon'], rows: PAIRS, say: 'Only the pairs that match. Order 1004 and the coupon FREESHIP have no partner, so neither is in the result.' }),
+    join('LEFT', 'LEFT JOIN', { lost: ['coupon'], rows: [PAIRS[0], [kept('1004'), none()], PAIRS[1]], say: 'Every row of the left table. Order 1004 is kept, and its coupon columns are NULL.' }),
+    join('RIGHT', 'RIGHT JOIN', { lost: ['order'], rows: [...PAIRS, [none(), kept('FREESHIP')]], say: 'Every row of the right table. FREESHIP is kept, and its order columns are NULL.' }),
+    join('FULL', 'FULL JOIN', { rows: [PAIRS[0], [kept('1004'), none()], PAIRS[1], [none(), kept('FREESHIP')]], say: 'Every row of both tables, paired where a pair exists.' }),
+    join('CROSS', 'CROSS JOIN', { rows: COUPON_ORDERS.flatMap(([order]) => COUPONS.map(([, name]) => [order, name])), say: 'Every order with every coupon: 3 × 3 = 9 rows. There is no ON condition.' }),
+  ],
+};
+
+// ---------- A join that counts a row twice ----------
+const TWO_ORDERS = ORDERS.filter((r) => r[0] === '1003' || r[0] === '1004').map(([id, , , total]) => [id, total]);
+const THEIR_LINES = LINES.filter((r) => r[0] === '1003' || r[0] === '1004');
+const money = (n) => n.toFixed(2);
+const TRUE_TOTAL = TWO_ORDERS.reduce((sum, [, total]) => sum + +total, 0);
+const JOINED_TOTAL = THEIR_LINES.reduce((sum, [order]) => sum + +TWO_ORDERS.find(([id]) => id === order)[1], 0);
+const twice = (order) => THEIR_LINES.filter((l) => l[0] === order).length > 1;
+const FANOUT = {
+  kind: 'tables', grid: '0.8fr 1fr 1.2fr',
+  label: 'Orders 1003 and 1004 and their three order lines. Joined, order 1003 comes back twice, once per line, so a sum of the order totals counts it twice.',
+  tables: [
+    { name: 'Orders', head: ['OrderId', 'TotalAmount'], rows: TWO_ORDERS },
+    { name: 'OrderLines', head: ['OrderId', 'ProductId', 'Qty'], rows: THEIR_LINES.map((l) => l.slice(0, 3)) },
+    { name: 'Result', sub: 'one row per line', head: ['OrderId', 'TotalAmount', 'ProductId'], rows: THEIR_LINES.map(([order, product]) => [order, twice(order) ? cell(TWO_ORDERS.find(([id]) => id === order)[1], 'bad') : TWO_ORDERS.find(([id]) => id === order)[1], product]) },
+  ],
+  say: `The two orders are worth ${money(TRUE_TOTAL)}. Order 1003 has two lines, so its total is counted twice and the query reports ${money(JOINED_TOTAL)}.`,
+  note: `Add up the lines with ${code('SUM(l.Qty * l.UnitPrice)')}, or total the orders before joining.`,
+};
+
+// ---------- NULL: five tests on three rows ----------
+const test = (sql) => `<span class="vz-keep">${code(sql)}</span>`;   // a test stays on one line
+const NULLS = {
+  kind: 'tables', grid: '0.5fr 2fr',
+  label: 'Three orders, one with no coupon, and five tests on the CouponId column. Not equal to 1 leaves out the order with no coupon, equal to NULL finds nothing, IS NULL finds it, and COUNT of the column skips it.',
+  tables: [
+    { name: 'Orders', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS },
+    {
+      name: 'Five tests on CouponId', text: true, head: ['Test', 'Returns', 'Why'],
+      rows: [
+        [test('WHERE CouponId = 1'), '1003', 'Order 1003 used coupon 1.'],
+        [test('WHERE CouponId &lt;&gt; 1'), cell('1005', 'bad'), 'Order 1004 is left out: NULL compared with 1 is unknown.'],
+        [test('WHERE CouponId = NULL'), cell('none', 'bad'), 'Nothing equals NULL, NULL included.'],
+        [test('WHERE CouponId IS NULL'), cell('1004', 'hit'), 'The test made for a missing value.'],
+        [test('COUNT(CouponId)'), '2', `Aggregates skip NULL. ${code('COUNT(*)')} gives 3.`],
+      ],
+    },
+  ],
+  say: 'A filter keeps a row only when its test is true. Unknown is not true, so the row is dropped.',
+  note: 'A left join puts NULL in the right table’s columns wherever nothing matched.',
+};
+
 const ch1 = [
   {
     chapter: 1, title: 'Tables and keys',
@@ -1503,10 +1585,44 @@ ORDER BY OrderCount DESC;`,
         viz: SSMS,
         notes: 'Keys 1 to 5 light the five places; point at the same ones on the real SSMS window if it is still on screen. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears as a third tab with the next query that runs. The Messages text is what L3 prints in chapter 4. Messages and the plan button are used there. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
+    ],
+  },
+  {
+    chapter: 1, title: 'Joins and NULL',
+    slides: [
+      {
+        title: 'The join type decides which rows come back',
+        term: 'Join types: inner, outer, cross',
+        define: 'An inner join returns only the pairs of rows that match. An outer join (left, right or full) also keeps the rows that have no match and fills the missing side with NULL. A cross join pairs every row with every row.',
+        text: 'The tour used the plain join, which is an inner join. The types differ in what happens to a row with no match.',
+        viz: JOINS,
+        notes: 'About a minute. A coupon is optional, so Orders.CouponId may be empty: order 1004 used none, and the coupon FREESHIP was never used. Each side has one row without a partner, and the five buttons show what each join does with it. The faded rows are the ones that do not come back. INNER is what a plain JOIN means: the order without a coupon disappears. That is the usual cause of "this row is missing from the list". LEFT keeps every order, and is the one to use when the other table is optional. RIGHT is LEFT with the tables swapped, and is rarely written. FULL keeps both sides and is used to compare two lists, such as payments against orders. CROSS has no ON condition and pairs every row with every row: a forgotten join condition turns 1,000 rows and 1,000 rows into a million. If asked about a self join: it is a table joined to itself, such as a category and its parent category.',
+      },
+      {
+        title: 'A join can count a row twice',
+        term: 'Join fan-out',
+        define: 'A join to the many side of a relationship returns the row once per match. Sums and counts taken after the join then count it several times.',
+        text: 'An order joined to its lines comes back once per line. A total taken after the join counts it once per line as well.',
+        codeFirst: true,
+        code: { text: `
+SELECT SUM(o.TotalAmount) AS Revenue    -- ${money(JOINED_TOTAL)}
+FROM Orders AS o
+JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
+        viz: FANOUT,
+        notes: 'Thirty seconds. This is the most common reason a report shows a number that is too high. The join is correct: order 1003 has two lines, so there are two result rows. The mistake is summing a column of the one side after the join. Two repairs: add up the lines, or total the orders before joining. For counts the repair is COUNT(DISTINCT o.OrderId). A sign to look for in a pull request: SUM or COUNT over a column of one table, in a query that also joins a table with many rows per key.',
+      },
+      {
+        title: 'NULL means unknown',
+        term: 'NULL: three-valued logic',
+        define: 'NULL marks a missing value. A comparison with NULL is neither true nor false: it is unknown, and WHERE keeps only the rows where the test is true. Test for a missing value with IS NULL.',
+        text: 'Order 1004 has no coupon, so its CouponId is NULL: a missing value. Comparing anything with it gives unknown.',
+        viz: NULLS,
+        notes: 'About 40 seconds. NULL is a missing value, and it is different from 0 and from an empty string. Any comparison with it gives unknown, and WHERE keeps a row only when the test is true. Read rows 2 and 3: asking for "not coupon 1" leaves out the order that has no coupon, and "= NULL" matches nothing. IS NULL and IS NOT NULL are the tests that work. Aggregates skip NULL: COUNT of a column counts only the rows where it has a value. If asked: NOT IN with a list that contains a NULL returns no rows at all. Frontend: a null in a JSON response usually starts here, and the API should say whether it means "none" or "not known".',
+      },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
-        know: `Data lives in tables linked by keys, and four SQL moves answer most questions. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:15.',
+        know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:17.',
       },
     ],
   },
@@ -2064,7 +2180,7 @@ CREATE TABLE ProductCategories (
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
         know: 'How a design is made, in six questions, and how to read one: relationships, normalization (each fact stored once), and copies made on purpose.',
         board: { turned: 1 },
-        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:33.',
+        notes: 'One card turned: the table design is a partner in crime. For both roles, if there is time: when an API returns a stale or duplicated value, ask which table owns that fact. Bridge: the design holds on paper. Now two people touch the same row at the same moment. Planned clock: 0:35.',
       },
     ],
   },
@@ -2528,7 +2644,7 @@ WHERE ProductId = 1001 AND Qty > 0;
         know: 'Changes are all or nothing. A clash is either detected (optimistic) or locked out (pessimistic). A lock makes others wait.',
         board: { turned: 2 },
         refs: ['BW-06'],
-        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:53.',
+        notes: 'For the roles, if there is time. Frontend: handle 409, and do not blindly retry writes; BW-06 returns to retried writes with duplicate orders. DevOps: look for the head blocker before restarting. Bridge: with nobody blocking, the page is still slow. Planned clock: 0:55.',
       },
     ],
   },
@@ -3122,7 +3238,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
         know: 'Why a query is slow, and how to prove it: the index, the plan, the routine.',
         board: { turned: 5 },
-        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:16. Then the break.',
+        notes: 'For the roles, if there is time. Frontend: check the Network tab for N calls where one would do, and ask for paged endpoints. DevOps: next time a database is “slow”, run the routine before scaling up. Bridge: the fix is a schema change, and it has to reach production. Planned clock: 1:18. Then the break.',
       },
       {
         title: 'Break: 10 minutes',
@@ -3699,7 +3815,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:48.',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:50.',
       },
     ],
   },
@@ -3968,7 +4084,7 @@ const ch6 = [
         kind: 'checkpoint', title: 'Every step has a price',
         know: 'The steps: partition, replicate, shard, and what each one costs.',
         board: { turned: 6 },
-        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 1:58.',
+        notes: 'Six of six suspects are turned. For the roles, if there is time. Frontend: design for lag after a save. DevOps: know which step each system you run is on. Bridge: some questions do not fit a relational database at any size. Planned clock: 2:00.',
       },
     ],
   },
@@ -4458,7 +4574,7 @@ GET /products/_search
       {
         kind: 'checkpoint', title: 'Start with one. Make the rest earn it.',
         know: 'Choose a store by the question. Start with one; every extra store must earn its place.',
-        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:16.',
+        notes: 'No suspect card in this chapter: the board stays at six of six. For the roles, if there is time. Frontend: when someone proposes a new database, ask which question it answers that the current one cannot. DevOps: ask the same, and who will run it. Planned clock: 2:18.',
       },
     ],
   },
@@ -4639,7 +4755,7 @@ const ch8 = [
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:26. The remaining minutes are for questions.',
+        notes: 'Planned clock: 2:28. The remaining minutes are for questions.',
       },
       {
         kind: 'statement', title: 'Questions',
@@ -4796,6 +4912,8 @@ __m["js/deck/viz.js"] = (() => {
 // them (with `list: true` they form a list beside it), and so do the number keys:
 //   viz.views = [{ label, …data that replaces the base data }]
 //   viz.at    = the view shown when the slide opens (0 by default)
+// A view may bring its own code, drawn above the picture:
+//   code: { text, title?, lang?, hl? }
 //
 // A picture can also be built up over a run of slides, one step per slide:
 //   viz.build = a name shared by the slides of the run. Between two of them the
@@ -4933,7 +5051,7 @@ const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, ca
 function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const v = viz.views ? { ...viz, ...viz.views[at] } : viz;
   const buttons = viz.views ? `<div class="vz__switch${viz.list ? ' vz__switch--list' : ''}" role="group" aria-label="Compare">${viz.views.map((w, i) => `<button type="button" data-view="${i}" aria-pressed="${i === at}">${w.label}</button>`).join('')}</div>` : '';
-  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}
+  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}${v.code && ctx.code ? `<div class="vz__code">${ctx.code(v.code, true)}</div>` : ''}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
     ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
   const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
@@ -4961,7 +5079,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 // Light colouring only: comments, strings and keywords. Enough to read a
 // ten-line snippet from the back of a call.
 const WORDS = {
-  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END',
+  sql: 'SELECT|FROM|WHERE|JOIN|INNER|LEFT|RIGHT|FULL|CROSS|OUTER|IS|ON|GROUP BY|ORDER BY|TOP|AS|AND|OR|NOT|IN|LIKE|BEGIN|TRAN|TRANSACTION|COMMIT|ROLLBACK|UPDATE|SET|INSERT|INTO|VALUES|DELETE|CREATE|ALTER|DROP|ADD|TABLE|INDEX|COLUMN|WITH|OFFSET|ROWS|FETCH|NEXT|ONLY|DESC|ASC|COUNT|SUM|YEAR|INCLUDE|PRIMARY KEY|REFERENCES|NULL|IF|DECLARE|BETWEEN|HAVING|DISTINCT|UNIQUE|EXISTS|THEN|ELSE|END',
   cs: 'var|await|async|public|private|class|record|new|return|foreach|for|in|if|else|try|catch|using|int|long|string|decimal|bool|void|null|true|false|get|set|byte|throw|static|readonly|this|const|let|def|import|from|select|where|function',
 };
 function paint(src, lang = 'sql') {

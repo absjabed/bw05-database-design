@@ -1,8 +1,9 @@
-// Chapter 1. Relational basics (10 minutes, 1K rows).
+// Chapter 1. Relational basics (12 minutes, 1K rows).
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
-// rows, the top five customers as bars, and the SSMS window.
+// rows, the top five customers as bars, the SSMS window, and three slides on
+// joins: what each join type returns, a join that counts a row twice, and NULL.
 
 import { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } from './case.js';
 
@@ -165,6 +166,82 @@ const SSMS = {
   ],
 };
 
+// ---------- Join types: the same two tables, five results ----------
+// A coupon is optional, so Orders.CouponId may be NULL. Order 1004 used none
+// and coupon 3 was never used: one row without a partner on each side.
+const none = () => cell('NULL', 'empty');
+const COUPON_ORDERS = [['1003', '1'], ['1004', none()], ['1005', '2']];
+const COUPONS = [['1', 'WELCOME10'], ['2', 'EID25'], ['3', 'FREESHIP']];
+const LONE_ORDER = '1004', LONE_COUPON = '3';
+const fade = (rows, id) => rows.map((r) => (r[0] === id ? r.map((c) => cell(c.t ?? c, 'out')) : r));
+const PAIRS = [['1003', 'WELCOME10'], ['1005', 'EID25']];
+const kept = (id) => cell(id, 'hit');
+const joinSql = (kind) => `
+SELECT o.OrderId, c.Code
+FROM Orders AS o
+${kind} Coupons AS c${kind.startsWith('CROSS') ? '' : ' ON c.CouponId = o.CouponId'};`;
+const join = (label, kind, { lost = [], rows, say }) => ({
+  label, say,
+  code: { text: joinSql(kind), hl: [3] },
+  tables: [
+    { name: 'Orders', sub: 'left table', head: ['OrderId', 'CouponId'], rows: lost.includes('order') ? fade(COUPON_ORDERS, LONE_ORDER) : COUPON_ORDERS },
+    { name: 'Coupons', sub: 'right table', head: ['CouponId', 'Code'], rows: lost.includes('coupon') ? fade(COUPONS, LONE_COUPON) : COUPONS },
+    { name: 'Result', head: ['OrderId', 'Code'], rows },
+  ],
+});
+const JOINS = {
+  kind: 'tables', grid: '0.85fr 1fr 1fr',
+  label: 'Orders and Coupons with three rows each. Order 1004 used no coupon, and the coupon FREESHIP was never used. Five join types return different rows from the same two tables.',
+  views: [
+    join('INNER', 'INNER JOIN', { lost: ['order', 'coupon'], rows: PAIRS, say: 'Only the pairs that match. Order 1004 and the coupon FREESHIP have no partner, so neither is in the result.' }),
+    join('LEFT', 'LEFT JOIN', { lost: ['coupon'], rows: [PAIRS[0], [kept('1004'), none()], PAIRS[1]], say: 'Every row of the left table. Order 1004 is kept, and its coupon columns are NULL.' }),
+    join('RIGHT', 'RIGHT JOIN', { lost: ['order'], rows: [...PAIRS, [none(), kept('FREESHIP')]], say: 'Every row of the right table. FREESHIP is kept, and its order columns are NULL.' }),
+    join('FULL', 'FULL JOIN', { rows: [PAIRS[0], [kept('1004'), none()], PAIRS[1], [none(), kept('FREESHIP')]], say: 'Every row of both tables, paired where a pair exists.' }),
+    join('CROSS', 'CROSS JOIN', { rows: COUPON_ORDERS.flatMap(([order]) => COUPONS.map(([, name]) => [order, name])), say: 'Every order with every coupon: 3 × 3 = 9 rows. There is no ON condition.' }),
+  ],
+};
+
+// ---------- A join that counts a row twice ----------
+const TWO_ORDERS = ORDERS.filter((r) => r[0] === '1003' || r[0] === '1004').map(([id, , , total]) => [id, total]);
+const THEIR_LINES = LINES.filter((r) => r[0] === '1003' || r[0] === '1004');
+const money = (n) => n.toFixed(2);
+const TRUE_TOTAL = TWO_ORDERS.reduce((sum, [, total]) => sum + +total, 0);
+const JOINED_TOTAL = THEIR_LINES.reduce((sum, [order]) => sum + +TWO_ORDERS.find(([id]) => id === order)[1], 0);
+const twice = (order) => THEIR_LINES.filter((l) => l[0] === order).length > 1;
+const FANOUT = {
+  kind: 'tables', grid: '0.8fr 1fr 1.2fr',
+  label: 'Orders 1003 and 1004 and their three order lines. Joined, order 1003 comes back twice, once per line, so a sum of the order totals counts it twice.',
+  tables: [
+    { name: 'Orders', head: ['OrderId', 'TotalAmount'], rows: TWO_ORDERS },
+    { name: 'OrderLines', head: ['OrderId', 'ProductId', 'Qty'], rows: THEIR_LINES.map((l) => l.slice(0, 3)) },
+    { name: 'Result', sub: 'one row per line', head: ['OrderId', 'TotalAmount', 'ProductId'], rows: THEIR_LINES.map(([order, product]) => [order, twice(order) ? cell(TWO_ORDERS.find(([id]) => id === order)[1], 'bad') : TWO_ORDERS.find(([id]) => id === order)[1], product]) },
+  ],
+  say: `The two orders are worth ${money(TRUE_TOTAL)}. Order 1003 has two lines, so its total is counted twice and the query reports ${money(JOINED_TOTAL)}.`,
+  note: `Add up the lines with ${code('SUM(l.Qty * l.UnitPrice)')}, or total the orders before joining.`,
+};
+
+// ---------- NULL: five tests on three rows ----------
+const test = (sql) => `<span class="vz-keep">${code(sql)}</span>`;   // a test stays on one line
+const NULLS = {
+  kind: 'tables', grid: '0.5fr 2fr',
+  label: 'Three orders, one with no coupon, and five tests on the CouponId column. Not equal to 1 leaves out the order with no coupon, equal to NULL finds nothing, IS NULL finds it, and COUNT of the column skips it.',
+  tables: [
+    { name: 'Orders', head: ['OrderId', 'CouponId'], rows: COUPON_ORDERS },
+    {
+      name: 'Five tests on CouponId', text: true, head: ['Test', 'Returns', 'Why'],
+      rows: [
+        [test('WHERE CouponId = 1'), '1003', 'Order 1003 used coupon 1.'],
+        [test('WHERE CouponId &lt;&gt; 1'), cell('1005', 'bad'), 'Order 1004 is left out: NULL compared with 1 is unknown.'],
+        [test('WHERE CouponId = NULL'), cell('none', 'bad'), 'Nothing equals NULL, NULL included.'],
+        [test('WHERE CouponId IS NULL'), cell('1004', 'hit'), 'The test made for a missing value.'],
+        [test('COUNT(CouponId)'), '2', `Aggregates skip NULL. ${code('COUNT(*)')} gives 3.`],
+      ],
+    },
+  ],
+  say: 'A filter keeps a row only when its test is true. Unknown is not true, so the row is dropped.',
+  note: 'A left join puts NULL in the right table’s columns wherever nothing matched.',
+};
+
 export const ch1 = [
   {
     chapter: 1, title: 'Tables and keys',
@@ -247,10 +324,44 @@ ORDER BY OrderCount DESC;`,
         viz: SSMS,
         notes: 'Keys 1 to 5 light the five places; point at the same ones on the real SSMS window if it is still on screen. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears as a third tab with the next query that runs. The Messages text is what L3 prints in chapter 4. Messages and the plan button are used there. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
+    ],
+  },
+  {
+    chapter: 1, title: 'Joins and NULL',
+    slides: [
+      {
+        title: 'The join type decides which rows come back',
+        term: 'Join types: inner, outer, cross',
+        define: 'An inner join returns only the pairs of rows that match. An outer join (left, right or full) also keeps the rows that have no match and fills the missing side with NULL. A cross join pairs every row with every row.',
+        text: 'The tour used the plain join, which is an inner join. The types differ in what happens to a row with no match.',
+        viz: JOINS,
+        notes: 'About a minute. A coupon is optional, so Orders.CouponId may be empty: order 1004 used none, and the coupon FREESHIP was never used. Each side has one row without a partner, and the five buttons show what each join does with it. The faded rows are the ones that do not come back. INNER is what a plain JOIN means: the order without a coupon disappears. That is the usual cause of "this row is missing from the list". LEFT keeps every order, and is the one to use when the other table is optional. RIGHT is LEFT with the tables swapped, and is rarely written. FULL keeps both sides and is used to compare two lists, such as payments against orders. CROSS has no ON condition and pairs every row with every row: a forgotten join condition turns 1,000 rows and 1,000 rows into a million. If asked about a self join: it is a table joined to itself, such as a category and its parent category.',
+      },
+      {
+        title: 'A join can count a row twice',
+        term: 'Join fan-out',
+        define: 'A join to the many side of a relationship returns the row once per match. Sums and counts taken after the join then count it several times.',
+        text: 'An order joined to its lines comes back once per line. A total taken after the join counts it once per line as well.',
+        codeFirst: true,
+        code: { text: `
+SELECT SUM(o.TotalAmount) AS Revenue    -- ${money(JOINED_TOTAL)}
+FROM Orders AS o
+JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
+        viz: FANOUT,
+        notes: 'Thirty seconds. This is the most common reason a report shows a number that is too high. The join is correct: order 1003 has two lines, so there are two result rows. The mistake is summing a column of the one side after the join. Two repairs: add up the lines, or total the orders before joining. For counts the repair is COUNT(DISTINCT o.OrderId). A sign to look for in a pull request: SUM or COUNT over a column of one table, in a query that also joins a table with many rows per key.',
+      },
+      {
+        title: 'NULL means unknown',
+        term: 'NULL: three-valued logic',
+        define: 'NULL marks a missing value. A comparison with NULL is neither true nor false: it is unknown, and WHERE keeps only the rows where the test is true. Test for a missing value with IS NULL.',
+        text: 'Order 1004 has no coupon, so its CouponId is NULL: a missing value. Comparing anything with it gives unknown.',
+        viz: NULLS,
+        notes: 'About 40 seconds. NULL is a missing value, and it is different from 0 and from an empty string. Any comparison with it gives unknown, and WHERE keeps a row only when the test is true. Read rows 2 and 3: asking for "not coupon 1" leaves out the order that has no coupon, and "= NULL" matches nothing. IS NULL and IS NOT NULL are the tests that work. Aggregates skip NULL: COUNT of a column counts only the rows where it has a value. If asked: NOT IN with a list that contains a NULL returns no rows at all. Frontend: a null in a JSON response usually starts here, and the API should say whether it means "none" or "not known".',
+      },
       {
         kind: 'checkpoint', title: 'Tables, keys and four SQL moves',
-        know: `Data lives in tables linked by keys, and four SQL moves answer most questions. One customer has ${fmt(CASE.bigCustomer)} orders.`,
-        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:15.',
+        know: `Data lives in tables linked by keys. Four SQL moves answer most questions, and the join type decides which rows come back. One customer has ${fmt(CASE.bigCustomer)} orders.`,
+        notes: 'No suspect card yet: we have a clue, not a verdict. For the roles, if there is time. Frontend: for any screen, ask which tables and columns feed it. DevOps: connect read-only and look at the tables behind the service you deploy. Bridge: somebody decided the tables look like this. Did they decide well? Planned clock: 0:17.',
       },
     ],
   },

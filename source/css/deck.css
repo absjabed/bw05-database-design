@@ -207,6 +207,11 @@
 .vz__note { margin: 0.65em 0.2em 0; font-size: 0.84em; color: var(--ink-3); }
 .vz code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.9em var(--font-mono); }
 .deck__panel > .vz.is-swap { animation: swap 0.22s ease-out; }
+.vz-keep { white-space: nowrap; }
+/* The query a view of the picture shows the result of. */
+.vz__code { margin: 0 0 0.7em; }
+.vz__code .codefig--compact { margin-top: 0; }
+.vz__code .codeblock { font-size: 0.86em; }
 
 /* Buttons that switch the view, and tabs that lead to sibling slides. */
 .vz__switch { display: flex; flex-wrap: wrap; gap: 0.4em; margin: 0 0 0.75em; font-size: clamp(12px, 1.14vw, 20px); }

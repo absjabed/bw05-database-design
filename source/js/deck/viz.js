@@ -13,6 +13,8 @@
 // them (with `list: true` they form a list beside it), and so do the number keys:
 //   viz.views = [{ label, …data that replaces the base data }]
 //   viz.at    = the view shown when the slide opens (0 by default)
+// A view may bring its own code, drawn above the picture:
+//   code: { text, title?, lang?, hl? }
 //
 // A picture can also be built up over a run of slides, one step per slide:
 //   viz.build = a name shared by the slides of the run. Between two of them the
@@ -150,7 +152,7 @@ const KIND = { bars, columns, lanes, cells, tables, window: windowPane, plot, ca
 export function vizBlock(viz, at = viz.at ?? 0, ctx = {}, swapped = false) {
   const v = viz.views ? { ...viz, ...viz.views[at] } : viz;
   const buttons = viz.views ? `<div class="vz__switch${viz.list ? ' vz__switch--list' : ''}" role="group" aria-label="Compare">${viz.views.map((w, i) => `<button type="button" data-view="${i}" aria-pressed="${i === at}">${w.label}</button>`).join('')}</div>` : '';
-  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}
+  const main = `${v.title ? `<p class="vz__title">${v.title}</p>` : ''}${v.code && ctx.code ? `<div class="vz__code">${ctx.code(v.code, true)}</div>` : ''}
     <div class="vz__body vz__body--${v.kind}"${v.label ? ` role="group" aria-label="${esc(v.label)}"` : ''}>${KIND[v.kind](v, ctx)}</div>
     ${v.say ? `<p class="vz__say">${v.say}</p>` : ''}${v.note ? `<p class="vz__note">${v.note}</p>` : ''}`;
   const kept = ctx.kept ? ` is-kept${ctx.kept === 'back' ? ' is-back' : ''}` : '';
