@@ -3638,7 +3638,8 @@ return { ch4 };
 })();
 __m["js/deck/ch5.js"] = (() => {
 // Chapter 5. From code to database: EF Core and migrations (21 minutes, planned without
-// "Two contexts, two transactions", which is marked skip if late; 10M rows).
+// "Two contexts, two transactions" and "Other stacks, the same decisions", which are
+// both marked skip if late; 10M rows).
 //
 // One change is followed through the whole chapter: the index that Act 1 found
 // missing. The pictures are a timeline of its release, a grid of which database
@@ -3778,6 +3779,60 @@ const RENAME = {
       ],
       say: 'Each release can be rolled back by itself. Release 3 can wait for weeks.',
     },
+  ],
+};
+
+// ---------- Six EF Core calls worth knowing by name ----------
+// One line of code each, with what it does and when to use it. The notes say which
+// slide of the session shows each problem. All six exist in EF Core 7 and later.
+const tip = (label, head, sub, text, does, when) => ({ label, head: c(head), sub, code: { lang: 'cs', after: true, text }, rows: [['What it does', does], ['Use it when', when]] });
+const TIPS = {
+  kind: 'card', list: true,
+  label: 'Six EF Core calls, each with one line of code, what it does and when to use it: see the SQL, label a query, change many rows, include two lists, hide deleted rows, survive a failover.',
+  views: [
+    tip('1. See the SQL', 'ToQueryString()', 'the SQL of a query, before it runs', `
+var sql = db.Orders
+    .Where(o => o.CustomerId == id)
+    .OrderByDescending(o => o.OrderDate)
+    .Take(20)
+    .ToQueryString();`,
+    'Returns the SQL that EF Core would send for this query, without sending it. Paste it into SSMS and read its plan.',
+    'A page is slow and nobody knows which statement it sends.'),
+    tip('2. Label a query', 'TagWith()', 'a comment in front of the SQL', `
+var orders = await db.Orders
+    .TagWith("Order history page")
+    .Where(o => o.CustomerId == id)
+    .ToListAsync();
+// The SQL now starts with
+//   -- Order history page`,
+    'Puts a comment at the top of the generated SQL. A statement seen in a log, or in the list of running requests, then names the screen it came from.',
+    'A statement is slow or stuck, and nobody knows which screen sent it.'),
+    tip('3. Change many rows', 'ExecuteUpdateAsync()', 'one UPDATE, no rows loaded', `
+await db.Orders
+    .Where(o => o.OrderDate < cutoff)
+    .ExecuteUpdateAsync(s => s
+        .SetProperty(o => o.Status,
+                     "Archived"));`,
+    'Sends one UPDATE statement. No row travels to the app and nothing is tracked. It runs when the line is reached and does not wait for SaveChanges. ExecuteDeleteAsync does the same for DELETE.',
+    'A job changes thousands of rows. On a big table, change them in batches so that each lock is short.'),
+    tip('4. Include two lists', 'AsSplitQuery()', 'one statement per included list', `
+var orders = await db.Orders
+    .Include(o => o.Lines)
+    .Include(o => o.Shipments)
+    .AsSplitQuery()
+    .ToListAsync();`,
+    'Joined in one statement, an order with 5 lines and 3 shipments comes back as 15 rows. Split, EF Core sends one statement for the orders and one for each list.',
+    'One query includes two lists, and the joined result repeats every row.'),
+    tip('5. Hide deleted rows', 'HasQueryFilter()', 'a condition added to every query', `
+modelBuilder.Entity<Product>()
+    .HasQueryFilter(p => !p.IsDeleted);`,
+    'Written once, in the model. EF Core adds the condition to every query on Products, so no query can forget it. IgnoreQueryFilters() switches it off for one query.',
+    'Rows are soft deleted with a flag, and a query forgot the filter.'),
+    tip('6. Survive a failover', 'EnableRetryOnFailure()', 'try again when the connection drops', `
+options.UseSqlServer(connectionString,
+    sql => sql.EnableRetryOnFailure());`,
+    'A cloud database drops connections during a failover or maintenance. With this setting EF Core waits a moment and runs the command again, for errors known to be temporary.',
+    'The database runs in the cloud, or has a replica that can take over.'),
   ],
 };
 
@@ -3930,6 +3985,13 @@ var rows = await db.Orders
           },
         ],
         notes: `Include is the fix for the ${CASE.statements} statements of chapter 4: orders and their lines arrive in one statement. Tracking: by default the context keeps a copy of every row it loads, so that SaveChanges can spot changes. A page that only displays never needs that copy. The second query is what the case-file page needs: the order and its number of lines, counted by the database, with no lines loaded at all. Paging is left out to keep the slide short.`,
+      },
+      {
+        title: 'Six EF Core calls worth knowing by name',
+        term: 'EF Core: tips',
+        text: 'One line of code each, for six problems that keep coming back.',
+        viz: TIPS,
+        notes: 'About one minute: click two or three, and leave the rest for people to read later. Each one goes with a slide of this session: 1 and 2 with the debugging routine of chapter 4 (find the query, who waits on whom), 3 with the archive job of chapter 3, 4 with the join that counts a row twice in chapter 1, 5 with the soft delete of chapter 2, and 6 with the failover of chapter 6, which is still to come. For this audience the first two matter most, because they connect a line of C# to a statement in SSMS. In development the log already shows every command EF Core runs, at the Information level. ToQueryString prints the parameter values too, so the text can be pasted into SSMS as it is. A tag shows in logs, traces and the list of running requests. Query Store drops a comment that comes before the statement, so the tag does not appear there. ExecuteUpdate and ExecuteDelete arrived in EF Core 7; the other four are older. A split query reads its lists in separate statements, so another change can land between them: put it in a transaction when that matters. With retries switched on, a transaction that the code opens by hand has to run inside the execution strategy, or EF Core refuses it.',
       },
     ],
   },
@@ -4201,7 +4263,7 @@ var orders = await connection.QueryAsync<OrderRow>(
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes, without "Two contexts, two transactions".',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes, without "Two contexts, two transactions" and "Other stacks, the same decisions".',
       },
     ],
   },
