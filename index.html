@@ -3232,7 +3232,7 @@ SELECT TOP (50) OrderId, OrderDate, TotalAmount
 FROM dbo.Orders
 WHERE CustomerId = 7
 ORDER BY OrderDate DESC;` },
-        notes: `Customer 7 is the large customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Every index entry needs a trip back to the table for the other columns, called a key lookup, and with this many trips a scan is cheaper, so the database scans. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads), and forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse. The share of rows a filter keeps is called selectivity: the smaller it is, the more an index helps. Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
+        notes: `Customer 7 is the large customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Every index entry needs a trip back to the table for the other columns, called a key lookup, and with this many trips a scan is cheaper, so the database scans. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads), and forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse. The share of rows a filter keeps is called selectivity: the smaller it is, the more an index helps. Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}.`,
       },
       {
         title: 'Indexes are not free',
@@ -3312,7 +3312,7 @@ FETCH NEXT ${CASE.page} ROWS ONLY;` },
         text: 'Each step is a question the database can answer.',
         refs: ['BW-06'],
         viz: ROUTINE,
-        notes: 'This one slide is the whole of Act 1 as a procedure. Click through the steps: each shows where to look and what it found in the case file. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. In rehearsal it listed a blocked reader at 23 seconds with 3 page reads: long duration with few reads means waiting, not working. The same routine for PostgreSQL, MongoDB, Cassandra and Redis is in the handout.',
+        notes: 'This one slide is the whole of Act 1 as a procedure. Click through the steps: each shows where to look and what it found in the case file. "Nothing was deployed" does not mean nothing changed: the data did. Query Store is on by default in Azure SQL and in SQL Server 2022 for new databases; demo script X8 reads it. In rehearsal it listed a blocked reader at 23 seconds with 3 page reads: long duration with few reads means waiting, not working.',
       },
       {
         kind: 'checkpoint', title: 'Act 1 is done: we know why it is slow',
@@ -4339,7 +4339,7 @@ const ch7 = [
           hl: 1,
           note: '20 GB of orders and five reports need one of the first two steps. A lake nobody looks after becomes a swamp.',
         },
-        notes: 'The read replica is the one from chapter 6. The highlighted row is the column store from the previous slide, built into SQL Server and Azure SQL; PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages. The line under the table is the when-not-to: the size of the data and the number of questions decide. Handout, part B: never point dashboards at the live orders database, and give every dataset an owner and a description.',
+        notes: 'The read replica is the one from chapter 6. The highlighted row is the column store from the previous slide, built into SQL Server and Azure SQL; PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages. The line under the table is the when-not-to: the size of the data and the number of questions decide. Two rules for any of these steps: never point dashboards at the live orders database, and give every dataset an owner and a description.',
       },
     ],
   },

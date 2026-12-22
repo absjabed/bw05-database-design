@@ -264,7 +264,7 @@ export const ch7 = [
           hl: 1,
           note: '20 GB of orders and five reports need one of the first two steps. A lake nobody looks after becomes a swamp.',
         },
-        notes: 'The read replica is the one from chapter 6. The highlighted row is the column store from the previous slide, built into SQL Server and Azure SQL; PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages. The line under the table is the when-not-to: the size of the data and the number of questions decide. Handout, part B: never point dashboards at the live orders database, and give every dataset an owner and a description.',
+        notes: 'The read replica is the one from chapter 6. The highlighted row is the column store from the previous slide, built into SQL Server and Azure SQL; PostgreSQL has none built in. A warehouse arranges data as facts (orders) and dimensions (customer, product, date). A lake holds files: exports, logs, JSON, images. How data gets there: it is copied out of the operational databases, nightly or continuously, landed raw, then cleaned and shaped in stages. The line under the table is the when-not-to: the size of the data and the number of questions decide. Two rules for any of these steps: never point dashboards at the live orders database, and give every dataset an owner and a description.',
       },
     ],
   },
