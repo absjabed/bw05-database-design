@@ -277,27 +277,6 @@ const LANDING = {
   ],
 };
 
-// ---------- One instant, three clocks ----------
-const clock = (label, sub, text, tone) => ({ label, sub, dots: [{ at: 50, text, tone }] });
-const CLOCKS = {
-  kind: 'lanes',
-  label: 'One stored instant shown to viewers in Dhaka, London and New York. Stored in UTC, each sees the right local time. Stored as local time, all three see the same clock reading and two are wrong.',
-  views: [
-    {
-      label: 'Stored in UTC',
-      lanes: [clock('Stored', 'UTC', '22 Dec 04:00', 'accent'), clock('Dhaka', 'UTC+6', '22 Dec 10:00'), clock('London', 'UTC+0', '22 Dec 04:00'), clock('New York', 'UTC-5', '21 Dec 23:00')],
-      marks: [{ at: 50, text: 'one instant' }],
-      say: 'One stored instant, shown in each viewer’s own time. In New York it is still the day before.',
-    },
-    {
-      label: 'Stored as local time',
-      lanes: [clock('Stored', 'server in Dhaka', '22 Dec 10:00', 'accent'), clock('Dhaka', 'UTC+6', '22 Dec 10:00'), clock('London', 'UTC+0', '22 Dec 10:00', 'bad'), clock('New York', 'UTC-5', '22 Dec 10:00', 'bad')],
-      marks: [{ at: 50, text: 'no zone stored' }],
-      say: 'Every viewer sees 10:00. For London that is six hours wrong, and for New York eleven.',
-    },
-  ],
-};
-
 // ---------- A flag in place of a delete ----------
 const SHELF = [['501', 'Desk Lamp', '0'], ['502', 'Notebook', '0'], ['503', 'Glass Teapot', '1']];
 const FLAG = {
@@ -365,7 +344,7 @@ export const ch2 = [
         step: stepOf(4), eyebrow: '', title: ask(4),
         text: 'Take the tables two at a time and count both sides. Many on one side: that side stores the other’s key. Many on both sides: a table in between holds one row per pair.',
         viz: build(4),
-        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The relationships section names these shapes and shows each on sample rows.',
+        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The slide on relationships shows each of these shapes on sample rows.',
       },
       {
         step: stepOf(5), eyebrow: '', title: ask(5),
@@ -409,25 +388,9 @@ export const ch2 = [
     chapter: 2, title: 'Relationships', step: stepOf(4),
     slides: [
       {
-        title: 'One-to-one: one table split in two',
-        term: 'One-to-one relationship',
-        define: 'How many rows may stand on each side of a relationship is its cardinality: one-to-one, one-to-many or many-to-many. One-to-one: a row matches at most one row in the other table, which reuses the same primary key.',
-        text: 'Every profile row belongs to exactly one customer. Split a table like this when columns are optional, rarely read or sensitive.',
-        viz: relationship(0),
-        notes: 'To tell the three relationships apart, count how often one key appears on each side. CustomerProfiles uses the customer key as its own: its primary key is also its foreign key, so a customer has at most one profile. Three honest reasons to split: columns most customers leave empty, columns few screens read, and columns that need tighter access, such as a date of birth. Without one of those reasons, keep one table.',
-      },
-      {
-        title: 'One-to-many: key on the many side',
-        term: 'One-to-many relationship',
-        define: 'One row on one side, many on the other: one customer, many orders. The foreign key sits on the many side. This is the most common relationship in any database.',
-        text: `A customer has many orders. Each order carries one ${code('CustomerId')}, and the customer row carries nothing.`,
-        viz: relationship(1),
-        notes: 'This is the shape of most of any database. The order knows its customer; the customer row does not list its orders. To get them, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file.',
-      },
-      {
         title: 'Many-to-many needs a table in between',
         term: 'Many-to-many: junction table',
-        define: 'Many rows on both sides. One foreign key cannot store it, so a third table holds one row per pair. That table is called a junction table; link, bridge and join table mean the same.',
+        define: 'Relationships come in three kinds: one-to-one, one-to-many and many-to-many. One foreign key cannot store many-to-many, so a third table holds one row per pair: a junction table, also called a link, bridge or join table.',
         text: `A product sits in many categories, and a category holds many products. One row per pair goes in ${code('ProductCategories')}.`,
         viz: relationship(2),
         code: { text: `
@@ -435,15 +398,7 @@ CREATE TABLE ProductCategories (
   ProductId  int REFERENCES Products,
   CategoryId int REFERENCES Categories,
   PRIMARY KEY (ProductId, CategoryId) );` },
-        notes: 'Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice.',
-      },
-      {
-        title: 'OrderLines is the same shape', skip: true,
-        term: 'Junction table with data',
-        define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
-        text: 'An order holds many products, and a product is on many orders. This link table also carries data.',
-        viz: relationship(3),
-        notes: 'Same shape as the slide before: a table in the middle with two foreign keys. The difference is that this link has facts of its own: how many, and at what price. That unit price gets its own line in a moment. Reading tip: a table with two foreign keys and little else is a many-to-many.',
+        notes: 'The buttons show the three kinds on sample rows. To tell them apart, count how often one key appears on each side. Button 1, one-to-one: a profile row reuses the customer key, so a customer has at most one profile. Split a table that way for columns that are optional, rarely read or sensitive, and otherwise keep one table. Button 2, one-to-many, is the shape of most of any database: each order carries one CustomerId and the customer row lists nothing. To get a customer’s orders, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file. The view on screen is many-to-many. Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice. Button 4: OrderLines has the same shape, and adds facts about the pair: how many, and at what price. Reading tip: a table with two foreign keys and little else is a many-to-many.',
       },
     ],
   },
@@ -492,14 +447,6 @@ CREATE TABLE ProductCategories (
   {
     chapter: 2, title: 'Design choices', step: stepOf(6),
     slides: [
-      {
-        title: 'Store UTC. Convert in the UI.',
-        term: 'Audit columns, stored in UTC',
-        define: 'CreatedAt and UpdatedAt record when a row was written. Store them in UTC, set them in one place, and convert to local time only when showing them.',
-        text: `${code('CreatedAt')} and ${code('UpdatedAt')}: one stored instant, shown in each viewer’s time. Set them in one place, never by hand in each endpoint.`,
-        viz: CLOCKS,
-        notes: 'Applies to every created and updated column. First view: one instant in UTC, converted at the last moment, in the UI, to the viewer’s zone. In the example New York is still on the previous day. Second view: the server’s local clock stored with no zone. Every viewer now sees 10:00, and the value changes meaning when the server moves region or the clocks change. One place means a column default or one save hook for the whole application, so no endpoint can forget it or use its own clock. Frontend: most "wrong time" bugs, and most "wrong day" bugs near midnight, start here.',
-      },
       {
         title: 'Soft delete: flag it, do not remove it',
         term: 'Soft delete',

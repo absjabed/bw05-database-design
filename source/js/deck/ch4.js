@@ -107,18 +107,6 @@ const PLAN = {
   ],
 };
 
-// ---------- The large customer ----------
-const BIG = {
-  kind: 'bars', title: 'Pages read to fetch all of customer 7’s orders',
-  label: `For the large customer, a scan of the table reads ${fmt(DEMO.scanReads)} pages. Forcing the index on CustomerId reads ${fmt(DEMO.bigForcedReads)}.`,
-  rows: [
-    { label: 'Scan the whole table', value: DEMO.scanReads },
-    { label: 'Forced through the index', sub: `${fmt(CASE.bigCustomer)} trips back to the table`, value: DEMO.bigForcedReads, tone: 'accent' },
-  ],
-  say: 'With this many matches the index costs about six times more than a scan, so the database scans.',
-  note: MEASURED,
-};
-
 // ---------- The order of index entries ----------
 const entries = (list) => [list.map(([customer, date, tone]) => cell(customer, tone, date))];
 const ORDER_OF_ENTRIES = {
@@ -222,18 +210,12 @@ export const ch4 = [
     chapter: 4, title: 'Scan and seek',
     slides: [
       {
-        title: 'Ten million orders, in the order they arrived',
-        text: 'We want customer 42’s orders. Nothing says where they are.',
-        viz: scanAndSeek(0),
-        notes: 'Sixteen cells stand for ten million rows. The number in each cell is the CustomerId. Ask people to spot the 42s: easy with sixteen, not with ten million.',
-      },
-      {
         title: 'No index: read every row',
         term: 'Table scan',
         define: 'Reading every row of a table to find the ones that match. The cost grows with the size of the table.',
-        text: 'To be sure it has them all, the database reads the whole table. This is a scan.',
+        text: 'We want customer 42’s orders, and nothing says where they are. To be sure it has them all, the database reads the whole table. This is a scan.',
         viz: scanAndSeek(1),
-        notes: 'Like finding every mention of "Kestrel" in a book by reading every page. And the cost grows with the table, not with the answer: this is the case file. 40 ms in January, 9 seconds in December, same query.',
+        notes: 'Sixteen cells stand for ten million rows, in the order they arrived, and the number in each cell is the CustomerId. Button 1 shows them before the scan starts. Like finding every mention of "Kestrel" in a book by reading every page. And the cost grows with the table, not with the answer: this is the case file. 40 ms in January, 9 seconds in December, same query.',
       },
       {
         title: 'An index is a sorted copy',
@@ -260,18 +242,10 @@ export const ch4 = [
         title: 'An index is a tree',
         term: 'B-tree',
         define: 'The structure of an index: a balanced tree of pages. The top page points at pages below it, down to the leaf pages that hold the entries. Every lookup walks the same small number of levels.',
-        text: 'Each level narrows the search. Three page reads find one order among ten million.',
+        text: `Each level narrows the search. Three page reads find one order among ten million, and a billion rows adds one level. This is why ${code('GET /orders/{id}')} still takes 2 ms: the primary key is an index.`,
         figure: { value: 3, label: 'page reads to find one order' },
         viz: tree(0),
-        notes: `Picture level only: no page internals. Read it top to bottom: the root page says which branch page covers the key, the branch page says which leaf page, and the leaf page holds the order. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads.`,
-        caveat: 'Round numbers. Real trees are three to four levels at this size.',
-      },
-      {
-        title: 'A billion rows adds one level',
-        text: `This is why ${code('GET /orders/{id}')} still takes 2 ms. The primary key is an index. Half the case file is answered.`,
-        figure: { value: 4, label: 'page reads at a billion rows' },
-        viz: tree(1),
-        notes: `One endpoint walks a tree: ${CASE.fastMs} ms in January, ${CASE.fastMs} ms in December. The other reads the whole table, and the table grew. Now prove it live.`,
+        notes: `Picture level only: no page internals. Read it top to bottom: the root page says which branch page covers the key, the branch page says which leaf page, and the leaf page holds the order. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads. Press 2 for a billion rows: one more level, four page reads. One endpoint walks a tree: ${CASE.fastMs} ms in January, ${CASE.fastMs} ms in December. The other reads the whole table, and the table grew. Half the case file is answered. Now prove it live.`,
         caveat: 'Round numbers. Real trees are three to four levels at this size.',
       },
     ],
@@ -317,17 +291,10 @@ ON dbo.Orders (CustomerId);` },
     chapter: 4, title: 'Execution plans',
     slides: [
       {
-        kind: 'statement', title: 'An execution plan is a route',
-        term: 'Execution plan',
-        define: 'The steps the database chose for a query: which indexes, in what order, joined how. The query optimizer picks them using statistics, its estimates of how the data is distributed.',
-        text: 'The database chooses how to answer a query the way a maps app chooses a road: from statistics about the data. A wrong estimate gives a bad route.',
-        notes: 'Statistics are its traffic data: how many rows it expects at each step. Stale or missing statistics are the usual reason for a bad plan.',
-      },
-      {
-        title: 'Two plans: before and after driving',
-        term: 'Estimated and actual plan',
-        define: 'The estimated plan is the choice made before running. The actual plan adds what really happened, with true row counts. A large gap between estimated and actual rows means the optimizer guessed wrongly.',
-        text: 'Every database has this under another name.',
+        title: 'An execution plan is a route',
+        term: 'Execution plan: estimated and actual',
+        define: 'The steps the database chose for a query: which indexes, in what order, joined how. The estimated plan is the choice made before running. The actual plan adds what really happened, with true row counts.',
+        text: 'The database picks a route the way a maps app does: from statistics about the data. A wrong estimate gives a bad route.',
         table: {
           head: ['Plan', 'What it shows', 'How to get it'],
           rows: [
@@ -338,7 +305,7 @@ ON dbo.Orders (CustomerId);` },
           ],
           hl: 1,
         },
-        notes: 'Use the actual plan when it is safe to run the query, because the gap between guessed and real row counts is the most useful thing on it.',
+        notes: 'The part of the database that chooses is the query optimizer, and statistics are its traffic data: how many rows it expects at each step. Stale or missing statistics are the usual reason for a bad plan. The table shows the two plans, one from before driving and one from after, and the last two rows show that every database has this under another name. A large gap between estimated and actual rows means the optimizer guessed wrongly. Use the actual plan when it is safe to run the query, because the gap between guessed and real row counts is the most useful thing on it.',
       },
       {
         title: 'Five things to look for',
@@ -352,20 +319,11 @@ ON dbo.Orders (CustomerId);` },
     chapter: 4, title: 'Index design',
     slides: [
       {
-        title: 'The big customer breaks the fix',
-        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
-        term: 'Selectivity and key lookups',
-        define: 'Selectivity is the share of rows a filter keeps: the smaller, the more an index helps. Each index entry needs a key lookup, a trip back to the table for the other columns. With very many matches a scan is cheaper, and the optimizer chooses it.',
-        text: 'Every index hit is a trip back to the table. With this many trips the database decides a scan is cheaper.',
-        figure: { value: CASE.bigCustomer, label: 'orders for one customer' },
-        viz: BIG,
-        notes: `This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads). Forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse than the scan.`,
-      },
-      {
         title: 'Sort the index the way the page reads',
+        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
         term: 'Composite and covering index',
         define: 'A composite index has several columns: sorted by the first, then by the next, so column order matters. A covering index also contains every column the query returns, so no trip back to the table is needed.',
-        text: 'Customer, then date: the newest orders sit next to each other. The query asks for one page of 50.',
+        text: `Customer 7 holds ${fmt(CASE.bigCustomer)} orders, and an index on the customer alone does not help with that many. Sorted by customer, then date, the newest orders sit next to each other, and the query reads one page of 50.`,
         viz: ORDER_OF_ENTRIES,
         code: { title: 'T-SQL', hl: [2, 4], text: `
 CREATE INDEX IX_Orders_Customer_Date
@@ -375,7 +333,7 @@ SELECT TOP (50) OrderId, OrderDate, TotalAmount
 FROM dbo.Orders
 WHERE CustomerId = 7
 ORDER BY OrderDate DESC;` },
-        notes: `Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
+        notes: `Customer 7 is the large customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Every index entry needs a trip back to the table for the other columns, called a key lookup, and with this many trips a scan is cheaper, so the database scans. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads), and forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse. The share of rows a filter keeps is called selectivity: the smaller it is, the more an index helps. Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
       },
       {
         title: 'Indexes are not free',
@@ -399,7 +357,7 @@ ORDER BY OrderDate DESC;` },
         script: 'X4-n-plus-one.sql', steps: 'steps 1, 2', expect: 'Switch the execution plan off first (Ctrl+M). 51 statements, then 1, with the same 50 rows.',
         term: 'N+1 query problem',
         define: 'One query fetches a list of N rows, then one more query runs for each row. The fix is to fetch the related data in the same query.',
-        text: 'One query for the page, then one more per order for its lines. Each is a network round trip.',
+        text: `One query for the page, then one more per order for its lines. Each is a network round trip. Frontend: calling ${code('/orders/{id}')} fifty times from the UI is the same mistake.`,
         refs: ['BW-01'],
         figure: { value: CASE.statements, label: 'statements for one page' },
         viz: trips(0),
@@ -412,22 +370,7 @@ var orders = await db.Orders
 foreach (var o in orders)
     o.LineCount = await db.OrderLines
         .CountAsync(l => l.OrderId == o.OrderId);   // + 1 each` },
-        notes: 'Each tick on the second lane is one trip to the database. Each statement is fast. Fifty-one of them are not, and anything that slows one statement now costs 51 times as much. The application log shows it as the same SELECT repeated with a different id. Demo script X4 shows 51 against 1.',
-      },
-      {
-        title: 'Ask once',
-        text: `One statement brings the page and its line counts. Frontend: calling ${code('/orders/{id}')} fifty times from the UI is the same mistake.`,
-        viz: trips(1),
-        code: { title: 'C# · EF Core', lang: 'cs', hl: [5, 6, 7], text: `
-var page = await db.Orders
-    .Where(o => o.CustomerId == id)
-    .OrderByDescending(o => o.OrderDate)
-    .Take(50)
-    .Select(o => new {
-        o.OrderId, o.OrderDate, o.TotalAmount,
-        LineCount = o.Lines.Count() })
-    .ToListAsync();                            // 1 statement` },
-        notes: 'N+1 did not cause the growth: it was there in January too. It is a partner in crime because it multiplies every other delay.',
+        notes: 'Each tick on the second lane is one trip to the database. Each statement is fast. Fifty-one of them are not, and anything that slows one statement now costs 51 times as much. The application log shows it as the same SELECT repeated with a different id. Demo script X4 shows 51 against 1. Press 2 for the fix: one statement brings the page and its line counts. In EF Core that is a Select with o.Lines.Count() inside the query, in place of the loop. N+1 did not cause the growth: it was there in January too. It is a partner in crime because it multiplies every other delay.',
       },
     ],
   },
@@ -435,16 +378,10 @@ var page = await db.Orders
     chapter: 4, title: 'Pagination',
     slides: [
       {
-        title: 'A page is a slice of a sorted list',
-        text: 'The history page shows 50 orders at a time, newest first.',
-        refs: ['BW-03'],
-        viz: paging(0),
-        notes: 'BW-03 showed paging in the API. This is what it costs inside the database. Ten cells stand for the large customer\'s 3,600 pages.',
-      },
-      {
         title: 'OFFSET reads rows to throw them away',
         script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: 'Page 1 costs 3 page reads and the deep page 1,103. Step 3 is the keyset query: the same 50 rows in 4 page reads.',
         term: 'Offset pagination',
+        refs: ['BW-03'],
         define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
         viz: paging(1),
@@ -452,7 +389,7 @@ var page = await db.Orders
 ORDER BY OrderDate DESC
 OFFSET ${DEEP} ROWS
 FETCH NEXT ${CASE.page} ROWS ONLY;` },
-        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}. If asked for the fix: keyset pagination. The client sends the last date it saw and the query continues after it with an index seek, so every page costs the same, ${DEMO.keysetReads} page reads here. It suits "load more" and infinite scroll, and it cannot jump to page 37.`,
+        notes: `BW-03 showed paging in the API. This is what it costs inside the database. Ten cells stand for the large customer’s 3,600 pages, and button 1 shows page 1: the first 50 entries of the sorted list. The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}. If asked for the fix: keyset pagination. The client sends the last date it saw and the query continues after it with an index seek, so every page costs the same, ${DEMO.keysetReads} page reads here. It suits "load more" and infinite scroll, and it cannot jump to page 37.`,
       },
     ],
   },
@@ -472,7 +409,7 @@ FETCH NEXT ${CASE.page} ROWS ONLY;` },
     slides: [
       {
         title: 'A database is “slow”: seven steps',
-        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3, X1 and X2 are at the top of both lists.',
+        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3 and X2 are at the top of both lists.',
         text: 'Each step is a question the database can answer.',
         refs: ['BW-06'],
         viz: ROUTINE,

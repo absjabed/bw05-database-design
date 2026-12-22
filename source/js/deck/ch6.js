@@ -154,7 +154,7 @@ export const ch6 = [
         define: 'One table stored as several pieces, split by a key such as the month. A query that filters on the key touches only the matching pieces (partition elimination), and a whole piece can be archived or dropped at once.',
         text: `${c('Orders')} is split by month. To the application it is still one table.`,
         viz: DRAWERS,
-        notes: 'Three views: press 1, 2, 3. First, a query with no date in it: the database has to open every drawer. Second, the same query with a date range: one drawer. The date filter is what lets the database leave the others shut, so the queries must carry one, written as a range the way chapter 4 showed. Third, removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
+        notes: 'Three views: press 1, 2, 3. First, a query with no date in it: the database has to open every drawer. Second, the same query with a date range: one drawer. The date filter is what lets the database leave the others shut, so the queries must carry one, written as a range on the date column itself, with no function wrapped around it. Third, removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
       },
       {
         title: 'Sixth suspect: nothing was archived',
@@ -215,17 +215,9 @@ export const ch6 = [
         title: 'Shard: split the rows by a key',
         term: 'Sharding',
         define: 'Also called horizontal partitioning across servers. The rows are split over several independent databases by a shard key. This is the step that adds write capacity.',
-        text: 'Several databases, each holding some customers’ rows. A router in front sends each request to the right one.',
+        text: 'Several databases, each holding some customers’ rows. A router in front sends each request to the right one. A question across all customers has to ask every shard.',
         viz: shards(0),
-        notes: 'Each column is a separate database, and its height is the rows it holds. Each one is smaller, and writes spread out: this is the step that adds write capacity, which replicas could not. The key here is the customer; a tenant is another common choice. A public example: Notion split PostgreSQL by workspace, as described in its 2021 engineering post.',
-      },
-      {
-        title: 'Some questions must ask every shard',
-        term: 'Cross-shard query',
-        define: 'A query that is not limited to one shard key goes to every shard and the results are merged (scatter and gather). There are no joins and no transactions across shards.',
-        text: 'A question about one customer is as fast as before. A question across all customers goes to each shard.',
-        viz: shards(1),
-        notes: 'Revenue per category waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
+        notes: 'Each column is a separate database, and its height is the rows it holds. Each one is smaller, and writes spread out: this is the step that adds write capacity, which replicas could not. The key here is the customer; a tenant is another common choice. A public example: Notion split PostgreSQL by workspace, as described in its 2021 engineering post. Press 2: a question that is not limited to one customer goes to every shard and the answers are merged, which is called a cross-shard query, or scatter and gather. Revenue per category waits for the slowest shard and then for the merge. There are no joins and no transactions across shards: the all or nothing of chapter 3 holds inside one shard only.',
       },
       {
         title: 'One big customer makes a shard hot',
@@ -234,26 +226,7 @@ export const ch6 = [
         text: 'Moving data between shards later is painful, so the key is the least reversible decision in this chapter.',
         aside: 'A shard key is like a house’s foundation: easy to choose, very hard to change once people live upstairs.',
         viz: shards(2),
-        notes: `The clue from chapter 1 comes back: one customer holds ${fmt(CASE.bigCustomer)} orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the last step. The joke is optional.`,
-      },
-    ],
-  },
-  {
-    chapter: 6, title: 'Sharding, built in',
-    slides: [
-      {
-        title: 'Some databases shard for you',
-        term: 'Distributed database',
-        define: 'A database that spreads data over many machines by a key, as a built-in feature. Many of them trade strict consistency for availability: two nodes may briefly disagree.',
-        skip: true,
-        text: 'MongoDB and Cassandra spread data across machines by a key, as a built-in feature.',
-        points: [
-          'Cassandra: every node accepts writes, so there is no single primary to lose.',
-          'The price: two nodes can briefly disagree.',
-          'Caching, queues and scaling services: BW-06.',
-        ],
-        refs: ['BW-06'],
-        notes: 'This is one of the main reasons to choose them, and it leads into chapter 7. Cassandra has no primary at all: any node takes a write and passes it on, so for a moment two nodes can give different answers. Today was the database side of scaling. BW-06 picks up the rest: caching, queues and scaling the services.',
+        notes: `The clue from chapter 1 comes back: one customer holds ${fmt(CASE.bigCustomer)} orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the last step. MongoDB and Cassandra spread data across machines by a key as a built-in feature, which is one reason teams choose them, and chapter 7 names both. Caching, queues and scaling the services are BW-06. The joke is optional.`,
       },
       {
         kind: 'checkpoint', title: 'Every step has a price',

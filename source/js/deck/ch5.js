@@ -1,6 +1,4 @@
-// Chapter 5. From code to database: EF Core and migrations (21 minutes, planned without
-// "Two contexts, two transactions" and "Other stacks, the same decisions", which are
-// both marked skip if late; 10M rows).
+// Chapter 5. From code to database: EF Core and migrations (21 minutes, 10M rows).
 //
 // One change is followed through the whole chapter: the index that Act 1 found
 // missing. The pictures are a timeline of its release, a grid of which database
@@ -246,31 +244,6 @@ ORDER BY [o].[OrderDate] DESC`,
         notes: 'An object-relational mapper, or ORM. You met it twice already: the row version check in chapter 3 and the N+1 queries in chapter 4. The upper block is the newest 20 orders of customer 42, written in C#. The lower block is the one statement EF Core sends for it: the filter, the sort and the TOP are all done by the database, and @__p_0 is the 20. Lines one to four only describe the query. Nothing is sent until something asks for the results, here ToListAsync. BW-04: of the four projects in the sample solution, only Orders.Infrastructure knows a database exists. The SQL is the expected output until the real log has been captured from the console project.',
       },
       {
-        title: 'A class is a table, a property is a column',
-        term: 'Entity and DbSet',
-        define: 'An entity is a class mapped to a table. A DbSet stands for that table in code. Names are matched by convention unless configured otherwise.',
-        text: 'The names do the matching. No SQL and no mapping file are written by hand.',
-        codeFirst: true,
-        code: {
-          title: 'C#', lang: 'cs',
-          text: `
-public class Order
-{
-    public long OrderId { get; set; }
-    public int CustomerId { get; set; }
-    public DateTime OrderDate { get; set; }
-    public decimal TotalAmount { get; set; }
-}`,
-        },
-        viz: {
-          kind: 'cells', title: 'Table Orders',
-          label: 'The Orders table with the same four names as its columns, and two sample rows.',
-          head: [c('OrderId'), c('CustomerId'), c('OrderDate'), c('TotalAmount')],
-          rows: [['1001', '42', '2026-12-01', '1,250.00'], ['1002', '42', '2026-12-09', '480.00']],
-        },
-        notes: 'Class to table, property to column, OrderId to the primary key. All by naming convention, so do not explain the conventions. One object of this class is one row of the grid below it. Whether the class or the table comes first is a decision, and it is three slides away.',
-      },
-      {
         title: 'One SaveChanges, one transaction',
         term: 'Unit of Work: DbContext',
         define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
@@ -415,20 +388,6 @@ dotnet ef database update`,
         notes: 'The third file is the chapter 4 fix, on purpose: this is how that index travels in a code-first project. Each row of the grid is one database, and each cell says whether that database has run that file. EF Core keeps this list in a table called __EFMigrationsHistory. Press 2 for the state after the release: only the missing file is run. The first shell command writes the file with the change and its reverse. It goes through a pull request like any other code. The second compares the files with the history table and runs what is missing. Database-first teams do the same with plain SQL files and another tool.',
       },
       {
-        title: 'Migrations live with the schema’s owner',
-        text: 'One database, one owner. The files sit wherever that owner works.',
-        refs: ['BW-06'],
-        table: {
-          head: ['Place', 'Fits when', 'Cost'],
-          rows: [
-            ['Inside the app’s own project', 'One service owns its database', 'App release and schema release are tied together'],
-            ['A separate project, same repository', 'Same owner, but a dedicated job applies the changes', 'A little more structure'],
-            ['A separate repository', 'Several apps share the database, or another team owns it', 'Someone coordinates app and schema versions by hand'],
-          ],
-        },
-        notes: 'Three places, each one step further from the app. The first is the default when a service owns its database: one pull request carries code and schema. The third is where a shared or DBA-owned database ends up, and the price is coordination: someone must know which app version needs which schema version. BW-06 returns to this with microservices, where each service owns its own database.',
-      },
-      {
         title: 'Three reasons for a second DbContext',
         term: 'Multiple DbContexts',
         define: 'A DbContext is one model of one database. A second one is justified by a second database, by separate modules (bounded contexts), or by a read-only model pointed at a replica.',
@@ -443,23 +402,6 @@ dotnet ef database update`,
           note: 'For DevOps: each context has its own migrations, so the pipeline runs one migration step per context.',
         },
         notes: 'Open a real solution and there are often two or three contexts. These are the usual reasons. Row three comes back in chapter 6: a read-only context pointed at a replica, with the write context on the primary, is how reads are scaled. The line under the table is the DevOps takeaway: count the contexts and you have counted the migration steps.',
-      },
-      {
-        title: 'Two contexts, two transactions',
-        term: 'No shared transaction',
-        define: 'Each SaveChanges is its own transaction. Two contexts do not commit together by default, so one can succeed while the other fails.',
-        skip: true,
-        text: 'Save through both, and one can succeed while the other fails. All-or-nothing holds inside one context only.',
-        refs: ['BW-06'],
-        code: {
-          title: 'C#', lang: 'cs', hl: [2],
-          text: `
-await ordersDb.SaveChangesAsync();      // transaction 1: committed
-await catalogueDb.SaveChangesAsync();   // transaction 2: fails
-
-// The order exists. The stock was never reduced.`,
-        },
-        notes: 'By default each SaveChanges is its own transaction on its own connection. If the second one fails, the first is already committed and nothing undoes it. Here the order is saved and the stock is never reduced: the chapter 3 problem by another route. The cheap answer is to keep changes that must succeed together in one context. When that is not possible, BW-06 shows how messaging deals with it.',
       },
     ],
   },
@@ -481,7 +423,7 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
           ],
           hl: 1,
         },
-        notes: 'Startup is fine with one instance and nothing to lose. In production several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The next four slides walk through it on a timeline.',
+        notes: 'Startup is fine with one instance and nothing to lose. In production several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The next three slides walk through it.',
       },
       {
         title: 'The build writes one SQL script',
@@ -509,15 +451,9 @@ END;`,
         title: 'The schema changes first, under its own account',
         term: 'Least privilege',
         define: 'Each account gets only the rights it needs. The migration account may change the schema. The account the app runs under may only read and write rows.',
-        text: 'One pipeline step runs the script while version 1 keeps serving customers.',
+        text: 'One pipeline step runs the script while version 1 keeps serving customers. The new app is deployed after it: new code may need the new index or column, so that must exist first.',
         viz: release(0),
-        notes: 'Read the picture left to right: time. The top lane is the database, the middle lane is the app version that is live. At the dashed line the script runs: once, in one place, and never from every app instance at startup. Its own account: the migration login may change tables, and the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Version 1 is serving traffic the whole time, while the schema changes under it.',
-      },
-      {
-        title: 'Then the new app is deployed',
-        text: 'Schema first, app second. New code may need the new index or column, so it must exist before that code starts.',
-        viz: release(1),
-        notes: 'The order is the point. Version 2 appears on the bottom lane only after the database lane has changed. A failed script stops the release while only the old version is running, which is the safest moment to fail. An approval gate for risky changes sits just before the script.',
+        notes: 'Read the picture left to right: time. The top lane is the database, the middle lane is the app version that is live. At the dashed line the script runs: once, in one place, and never from every app instance at startup. Its own account: the migration login may change tables, and the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Version 1 is serving traffic the whole time, while the schema changes under it. Press 2 for the deploy: version 2 appears on the bottom lane only after the database lane has changed. A failed script stops the release while only the old version is running, which is the safest moment to fail. An approval gate for risky changes sits just before the script.',
       },
       {
         title: 'For a while, old and new share one database',
@@ -548,83 +484,12 @@ END;`,
         text: 'A migration must never break the version already running. Replacing a column therefore takes three releases.',
         refs: ['BW-02'],
         viz: RENAME,
-        notes: 'The example replaces the column Phone with Mobile. The first view is the tempting one: rename it in one release. The version still running asks for Phone and breaks, and so does a rollback. Press 2 for the three releases. Each one on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases.',
-      },
-      {
-        title: 'Dangerous when done in one step',
-        skip: true,
-        text: 'Test migrations on production-sized data. Two seconds on a laptop can be forty minutes on a billion rows.',
-        table: {
-          head: ['In one step', 'Why it hurts'],
-          rows: [
-            ['Renaming a column', 'The version still running asks for the old name'],
-            ['Adding a required column to a large table', 'Every existing row needs a value at once'],
-            ['Building an index on a very large table at peak time', 'Writes to that table wait while it builds'],
-          ],
-        },
-        notes: 'The chapter 4 fix is on this list: an index on ten million rows, built at midday, makes writes wait. Build it off-peak, or online where the edition allows. A required column is add first, remove later again: add it as optional, fill it in batches, then make it required. Rehearse every migration on a copy with production-sized data. The laptop database tells you nothing about duration.',
-      },
-    ],
-  },
-  {
-    chapter: 5, title: 'Beyond EF Core',
-    slides: [
-      {
-        title: 'Other stacks, the same decisions',
-        skip: true,
-        text: 'Who owns the schema, where migrations live, how they are applied: every stack has to answer these.',
-        code: [
-          {
-            title: 'EF Core · .NET', lang: 'cs',
-            text: `
-var orders = await db.Orders
-    .Where(o => o.CustomerId == 42)
-    .OrderByDescending(o => o.OrderDate).Take(20).ToListAsync();`,
-          },
-          {
-            title: 'Prisma · Node.js', lang: 'js',
-            text: `
-const orders = await prisma.order.findMany({
-  where: { customerId: 42 }, orderBy: { orderDate: 'desc' }, take: 20,
-});`,
-          },
-          {
-            title: 'SQLAlchemy · Python', lang: 'py',
-            text: `
-orders = session.scalars(
-    select(Order).where(Order.customer_id == 42)
-    .order_by(Order.order_date.desc()).limit(20)).all()`,
-          },
-        ],
-        notes: 'The same question three times: newest 20 orders for customer 42. Do not read the code aloud. Prisma keeps its schema in one file and has its own migrate command. SQLAlchemy uses a companion tool, Alembic. The decisions of this chapter are the same in every stack, so the questions you ask a .NET team work for a Node.js or Python team too. If the next slide is skipped, say its one rule here: hand-written SQL always takes its values as parameters.',
-      },
-      {
-        title: 'When EF Core is the wrong tool',
-        term: 'Raw SQL and SQL injection',
-        define: 'Hand-written SQL must pass values as parameters. Building SQL by joining strings lets user input become part of the command: that is SQL injection.',
-        text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Values always travel as parameters.',
-        refs: ['BW-03', 'BW-04'],
-        skip: true,
-        code: {
-          title: 'Dapper', lang: 'cs', hl: [5, 10],
-          text: `
-// Commands go through EF Core. This read goes through Dapper.
-const string sql = """
-    SELECT TOP (20) OrderId, OrderDate, TotalAmount
-    FROM Orders
-    WHERE CustomerId = @customerId
-    ORDER BY OrderDate DESC
-    """;
-
-var orders = await connection.QueryAsync<OrderRow>(
-    sql, new { customerId });    // a parameter, never "..." + id`,
-        },
-        notes: 'Skip if late. BW-04’s simple CQRS: commands go through EF Core, and reads that need hand-written SQL go through Dapper, a thin library that runs SQL and fills objects. One rule, on the highlighted lines: values travel as parameters. Building SQL by joining strings with user input is SQL injection, from the security part of BW-03. EF Core does this for you. With raw SQL it is your job.',
+        notes: 'The example replaces the column Phone with Mobile. The first view is the tempting one: rename it in one release. The version still running asks for Phone and breaks, and so does a rollback. Press 2 for the three releases. Each one on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases. If asked about large tables: the chapter 4 fix needs the same care. An index on ten million rows, built at midday, makes writes wait, so build it off-peak, or online where the edition allows, and rehearse every migration on a copy with production-sized data.',
       },
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes, without "Two contexts, two transactions" and "Other stacks, the same decisions".',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes.',
       },
     ],
   },

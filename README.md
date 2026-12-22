@@ -23,7 +23,7 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 
 - Nine chapters, 0 to 8, in two acts. Act 1 asks why a query is slow; Act 2 is about changing, growing and placing data.
 - A case file with six suspects. Cards on the suspect board turn as the evidence comes in.
-- Join types on one pair of tables: the query for each of inner, left, right, full and cross, and the rows it returns. Then a join that counts an order twice, and five tests that show how NULL behaves.
+- Join types on one pair of tables: the query for each of inner, left, right, full and cross, and the rows it returns. Then five tests that show how NULL behaves.
 - Pictures that move to show what the database does: result rows travel from the rows they were read from, a scan lights the rows one at a time, an UPDATE shows the old value before the new one, and timelines play from left to right. Only what changed moves, and R plays the picture again.
 - Timelines use the full width of the slide, with the words above them.
 - Queries that take two steps, each with the rows it returns: groups filtered with HAVING, a subquery and UNION ALL, then a CTE in three shapes (basic, chained and recursive).
@@ -32,7 +32,7 @@ The strip at the top shows where the session is: finished chapters are ticked, t
 - How a design is made, as six questions in order. Six slides then answer them for the Orders shop, one question per slide, and its tables are built up on screen from one slide to the next.
 - In Act 1, pictures made of sample rows and timelines: the response times of two endpoints on one scale, four small tables joined by their keys, a normalized table before and after a change, two buyers and the last mug in stock on a timeline, readers queueing behind one long job, sixteen orders read with and without an index, a walk down an index tree, an execution plan written as a table, and the debugging routine as seven steps.
 - In Act 2, pictures drawn from the data itself: a release on a timeline, a grid of which database has run which migration, the scaling steps as a staircase, shards as columns that fill, a sorted index and an index of words, a map of meanings, backups and a restore on a timeline. Most have buttons that switch between cases, such as the four ways a release can fail.
-- Seven things an Orders shop has to do, each with the kind of database that fits and what to try first in the database already there. Each of the six stores is then shown with a sample of its data.
+- Seven things an Orders shop has to do, each with the kind of database that fits and what to try first in the database already there. Then a realistic growth path: how many stores a system ends up running.
 - The standard name of each concept (normalization, optimistic locking, B-tree, execution plan, and so on) above the slide's title, with one line about it in the speaker notes.
 - A checkpoint slide at the end of every chapter: what we now know, and the question the next chapter checks. That chapter's first slide shows the same question above its title.
 

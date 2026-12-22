@@ -1,8 +1,7 @@
-// Chapter 8. How this shows up in your job (9 minutes, planned without
-// "Where to go next", which is marked skip if late).
+// Chapter 8. How this shows up in your job (9 minutes).
 //
-// Backup and restore are drawn on timelines: what is kept, how a restore is put
-// together, and what the two recovery numbers measure.
+// Backup and restore are drawn on a timeline: what is kept, and how a restore
+// is put together.
 
 const seg = (from, to, text, tone) => ({ from, to, text, tone });
 
@@ -34,26 +33,6 @@ const RESTORE = {
       marks: [{ at: 86, text: '3. log replayed to 14:32', align: 'right' }],
       say: 'The last full backup, then the last differential, then the log replayed to one minute before the DELETE.',
     },
-  ],
-};
-
-// ---------- The two recovery numbers ----------
-const recovery = (earlier, last, text) => ({
-  lanes: [
-    { label: 'Backups', dots: [...earlier.map((x) => ({ at: x, text: earlier.length > 1 ? '' : 'backup', tone: 'dim' })), { at: last, text: earlier.length > 1 ? 'last' : 'last backup', tone: 'soft' }] },
-    { label: 'Database', segs: [seg(0, 54, 'running'), seg(54, 80, 'down', 'bad'), seg(80, 100, 'running again')] },
-  ],
-  marks: [{ at: 54, text: 'failure' }],
-  spans: [{ from: last, to: 54, text: 'RPO: data lost', side: 'left' }, { from: 54, to: 80, text: 'RTO: time down' }],
-  say: text,
-});
-const RPO_RTO = {
-  kind: 'lanes',
-  label: 'A failure on a timeline. The time from the last backup to the failure is the data lost, the RPO. The time from the failure until the database runs again is the RTO.',
-  note: 'Each system gets its own two numbers. If nobody can state them, that is the finding.',
-  views: [
-    { label: 'A backup every night', ...recovery([6], 30, 'RPO: how much recent data may be lost. RTO: how long until the system is back.') },
-    { label: 'A log backup every 15 minutes', ...recovery([9, 16, 23, 30, 37, 44], 51, 'More frequent backups shrink the RPO. The RTO shrinks only when the restore has been practised.') },
   ],
 };
 
@@ -106,20 +85,12 @@ export const ch8 = [
         term: 'Point-in-time restore',
         define: 'Bringing a database back to its state at a chosen moment: the last full backup, then the last differential, then log backups replayed up to that minute.',
         text: 'Someone runs a bad DELETE on Wednesday at 14:33. The database can be brought back as it was at 14:32.',
-        viz: RESTORE,
-        notes: 'First view: what is taken, all week, before anything goes wrong. A full backup is everything. A differential is what changed since the full one. The striped lane is the transaction log again, the same log that made a commit durable in chapter 3, backed up every few minutes. Press 2 for the restore: three pieces, in order, stopping one minute before the DELETE. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back. The weekly schedule on screen is an example.',
-      },
-      {
-        title: 'Two numbers to know for every system',
-        term: 'RPO and RTO',
-        define: 'Recovery point objective: how much recent data may be lost. Recovery time objective: how long recovery may take.',
-        text: 'Every database and every extra store needs its own answers.',
         points: [
-          'Azure SQL: backups are automatic, kept for days to weeks.',
-          'SQL Server: we schedule them, and we watch that they ran.',
+          'RPO, recovery point objective: how much recent data may be lost.',
+          'RTO, recovery time objective: how long recovery may take.',
         ],
-        viz: RPO_RTO,
-        notes: 'RPO is recovery point objective: "we may lose the last five minutes". RTO is recovery time objective: "we are back within one hour". The left bracket is the RPO, the right one the RTO. Press 2: with a log backup every 15 minutes the left bracket almost disappears, and the right one has not moved, because restoring takes as long as it takes. Redis, MongoDB, Cassandra and the search index each have a different answer.',
+        viz: RESTORE,
+        notes: 'First view: what is taken, all week, before anything goes wrong. A full backup is everything. A differential is what changed since the full one. The striped lane is the transaction log again, the same log that made a commit durable in chapter 3, backed up every few minutes. Press 2 for the restore: three pieces, in order, stopping one minute before the DELETE. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back. The weekly schedule on screen is an example. The two numbers under the text belong to every restore plan. RPO: "we may lose the last five minutes". How often backups are taken sets it, so a log backup every 15 minutes means at most 15 minutes lost. RTO: "we are back within one hour". More frequent backups do not shorten it, because restoring takes as long as it takes. Every database and every extra store needs its own two numbers, and if nobody can state them, that is the finding.',
       },
       {
         title: 'A replica is not a backup',
@@ -155,29 +126,16 @@ export const ch8 = [
         vote: 'Which one will you check first?',
       },
       {
-        title: 'Where to go next',
-        skip: true,
-        table: {
-          rows: [
-            ['Field guide', 'Debugging commands and expert tips for every database we run.'],
-            ['Videos', '“Primary Key vs Secondary Key” and “backend leaking Postgres database connections”'],
-            ['Practice', 'SQL Noir and SQL Murder Mystery: detective cases solved with queries'],
-            ['Next session', 'BW-06, Architecture Design: caching, queues and scaling the services around this data'],
-          ],
-        },
-        notes: 'Say when and where the field guide will be shared. It also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
-      },
-      {
         kind: 'checkpoint', title: 'The full map',
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes, without "Where to go next". No minutes are spare: leave out slides marked skip if late to make room for questions.',
+        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes. The plan has no spare minutes: time for questions comes from chapters that finish early.',
       },
       {
         kind: 'statement', title: 'Questions',
         text: 'The demo database stays up: ask for any query, plan or lock you want to see.',
-        notes: 'Spare time. Extra demo scripts ready to run: X5 blocking with three windows, X6 row version, X7 deadlock, X8 Query Store.',
+        notes: 'Spare time. Extra demo scripts ready to run: X5 blocking with three windows, X6 row version, X7 deadlock, X8 Query Store. For practice after the session: SQL Noir and SQL Murder Mystery, detective cases solved with queries.',
       },
     ],
   },

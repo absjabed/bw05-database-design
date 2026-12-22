@@ -1344,12 +1344,12 @@ __m["js/deck/ch1.js"] = (() => {
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
-// rows, the top five customers as bars, the SSMS window, and two slides on
+// rows, the top five customers as bars, two slides on
 // joins (what each join type returns, and NULL),
 // four queries that take two steps (HAVING, a subquery, a CTE, UNION), and
 // one example each of a view, a stored procedure and a trigger.
 
-const { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } = __m["js/deck/case.js"];
+const { CASE, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } = __m["js/deck/case.js"];
 
 const cell = (t, tone, sub) => ({ t, tone, sub });
 
@@ -1486,28 +1486,6 @@ const TOP = {
   rows: TOP_FIVE.map(([id, n], i) => ({ label: `Customer ${id}`, value: n, tone: i === 0 ? 'accent' : '' })),
   say: 'Every other customer holds 48 to 50 orders.',
   note: MEASURED,
-};
-
-// ---------- The SSMS window ----------
-const SSMS = {
-  kind: 'window',
-  toolbar: ['New Query', 'Execute · F5', 'Include Actual Execution Plan · Ctrl+M'],
-  tree: ['BW05Demo', '  Tables', '    dbo.Customers', '    dbo.Orders', '      Columns', '      Keys', '      Indexes', '    dbo.OrderLines', '  Views', '  Programmability'],
-  query: 'SELECT OrderId, OrderDate, TotalAmount\nFROM dbo.Orders\nWHERE CustomerId = 4242;',
-  tabs: ['Results', 'Messages'],
-  out: [
-    'OrderId    OrderDate    TotalAmount\n  …          …            …\n  …          …            …',
-    `(${CASE.ordinary} rows affected)\nTable 'Orders'. Scan count 1, logical reads ${DEMO.scanReads}`,
-    'The plan is drawn here after the next query runs.',
-  ],
-  label: 'The SSMS window in five parts: the Object Explorer tree on the left, the query window, the Results and Messages tabs under it, and the execution plan button on the toolbar.',
-  views: [
-    { label: '1. Object Explorer', lit: 'tree', say: 'The tree on the left: databases, tables, columns, keys and indexes.' },
-    { label: '2. Query window', lit: 'query', say: 'Where the SQL is. Select one statement, press F5, and only that runs.' },
-    { label: '3. Results', lit: 'out', tab: 0, say: 'The rows that came back, as a grid.' },
-    { label: '4. Messages', lit: 'out', tab: 1, say: 'Row counts, errors, and how many pages the query read.' },
-    { label: '5. Plan button', lit: 'bar:2', tabs: ['Results', 'Messages', 'Execution plan'], tab: 2, say: 'Shows the route the database took. Press it once, then run a query.' },
-  ],
 };
 
 // ---------- Join types: the same two tables, five results ----------
@@ -1846,17 +1824,6 @@ ORDER BY OrderCount DESC;`,
         },
         viz: TOP,
         notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. The bars are the real result from the demo database: every other customer holds 48 to 50 orders (customer 4242, used in chapter 4, holds ${CASE.ordinary}); customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
-      },
-    ],
-  },
-  {
-    chapter: 1, title: 'SSMS in one picture',
-    slides: [
-      {
-        title: 'Five places to look in SSMS',
-        text: 'PostgreSQL runs almost the same SQL. Its tool, pgAdmin, has the same five places.',
-        viz: SSMS,
-        notes: 'Keys 1 to 5 light the five places; point at the same ones on the real SSMS window if it is still on screen. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears as a third tab with the next query that runs. The Messages text is what L3 prints in chapter 4. Messages and the plan button are used there. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
     ],
   },
@@ -2208,27 +2175,6 @@ const LANDING = {
   ],
 };
 
-// ---------- One instant, three clocks ----------
-const clock = (label, sub, text, tone) => ({ label, sub, dots: [{ at: 50, text, tone }] });
-const CLOCKS = {
-  kind: 'lanes',
-  label: 'One stored instant shown to viewers in Dhaka, London and New York. Stored in UTC, each sees the right local time. Stored as local time, all three see the same clock reading and two are wrong.',
-  views: [
-    {
-      label: 'Stored in UTC',
-      lanes: [clock('Stored', 'UTC', '22 Dec 04:00', 'accent'), clock('Dhaka', 'UTC+6', '22 Dec 10:00'), clock('London', 'UTC+0', '22 Dec 04:00'), clock('New York', 'UTC-5', '21 Dec 23:00')],
-      marks: [{ at: 50, text: 'one instant' }],
-      say: 'One stored instant, shown in each viewer’s own time. In New York it is still the day before.',
-    },
-    {
-      label: 'Stored as local time',
-      lanes: [clock('Stored', 'server in Dhaka', '22 Dec 10:00', 'accent'), clock('Dhaka', 'UTC+6', '22 Dec 10:00'), clock('London', 'UTC+0', '22 Dec 10:00', 'bad'), clock('New York', 'UTC-5', '22 Dec 10:00', 'bad')],
-      marks: [{ at: 50, text: 'no zone stored' }],
-      say: 'Every viewer sees 10:00. For London that is six hours wrong, and for New York eleven.',
-    },
-  ],
-};
-
 // ---------- A flag in place of a delete ----------
 const SHELF = [['501', 'Desk Lamp', '0'], ['502', 'Notebook', '0'], ['503', 'Glass Teapot', '1']];
 const FLAG = {
@@ -2296,7 +2242,7 @@ const ch2 = [
         step: stepOf(4), eyebrow: '', title: ask(4),
         text: 'Take the tables two at a time and count both sides. Many on one side: that side stores the other’s key. Many on both sides: a table in between holds one row per pair.',
         viz: build(4),
-        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The relationships section names these shapes and shows each on sample rows.',
+        notes: 'For each pair of tables ask both ways: for one row here, how many rows there? Customer and order: one customer, many orders, so the key goes on the order. Order and product: many on both sides, so OrderLines holds one row per pair, with the quantity. Product and category: the same shape, ProductCategories. The dark cells are the keys that were added, and the light ones are the rows they point at. The slide on relationships shows each of these shapes on sample rows.',
       },
       {
         step: stepOf(5), eyebrow: '', title: ask(5),
@@ -2340,25 +2286,9 @@ const ch2 = [
     chapter: 2, title: 'Relationships', step: stepOf(4),
     slides: [
       {
-        title: 'One-to-one: one table split in two',
-        term: 'One-to-one relationship',
-        define: 'How many rows may stand on each side of a relationship is its cardinality: one-to-one, one-to-many or many-to-many. One-to-one: a row matches at most one row in the other table, which reuses the same primary key.',
-        text: 'Every profile row belongs to exactly one customer. Split a table like this when columns are optional, rarely read or sensitive.',
-        viz: relationship(0),
-        notes: 'To tell the three relationships apart, count how often one key appears on each side. CustomerProfiles uses the customer key as its own: its primary key is also its foreign key, so a customer has at most one profile. Three honest reasons to split: columns most customers leave empty, columns few screens read, and columns that need tighter access, such as a date of birth. Without one of those reasons, keep one table.',
-      },
-      {
-        title: 'One-to-many: key on the many side',
-        term: 'One-to-many relationship',
-        define: 'One row on one side, many on the other: one customer, many orders. The foreign key sits on the many side. This is the most common relationship in any database.',
-        text: `A customer has many orders. Each order carries one ${code('CustomerId')}, and the customer row carries nothing.`,
-        viz: relationship(1),
-        notes: 'This is the shape of most of any database. The order knows its customer; the customer row does not list its orders. To get them, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file.',
-      },
-      {
         title: 'Many-to-many needs a table in between',
         term: 'Many-to-many: junction table',
-        define: 'Many rows on both sides. One foreign key cannot store it, so a third table holds one row per pair. That table is called a junction table; link, bridge and join table mean the same.',
+        define: 'Relationships come in three kinds: one-to-one, one-to-many and many-to-many. One foreign key cannot store many-to-many, so a third table holds one row per pair: a junction table, also called a link, bridge or join table.',
         text: `A product sits in many categories, and a category holds many products. One row per pair goes in ${code('ProductCategories')}.`,
         viz: relationship(2),
         code: { text: `
@@ -2366,15 +2296,7 @@ CREATE TABLE ProductCategories (
   ProductId  int REFERENCES Products,
   CategoryId int REFERENCES Categories,
   PRIMARY KEY (ProductId, CategoryId) );` },
-        notes: 'Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice.',
-      },
-      {
-        title: 'OrderLines is the same shape', skip: true,
-        term: 'Junction table with data',
-        define: 'A junction table can hold facts about the pair itself. OrderLines joins Orders and Products and adds quantity and unit price.',
-        text: 'An order holds many products, and a product is on many orders. This link table also carries data.',
-        viz: relationship(3),
-        notes: 'Same shape as the slide before: a table in the middle with two foreign keys. The difference is that this link has facts of its own: how many, and at what price. That unit price gets its own line in a moment. Reading tip: a table with two foreign keys and little else is a many-to-many.',
+        notes: 'The buttons show the three kinds on sample rows. To tell them apart, count how often one key appears on each side. Button 1, one-to-one: a profile row reuses the customer key, so a customer has at most one profile. Split a table that way for columns that are optional, rarely read or sensitive, and otherwise keep one table. Button 2, one-to-many, is the shape of most of any database: each order carries one CustomerId and the customer row lists nothing. To get a customer’s orders, the database has to find every order row with that CustomerId. Hold on to that sentence: it is the slow query of the case file. The view on screen is many-to-many. Neither side can hold the key, because either would need a list of ids in one column. So a third table holds the pairs: one row says "this product is in this category". Its primary key is the two foreign keys together, so the same pair cannot be entered twice. Button 4: OrderLines has the same shape, and adds facts about the pair: how many, and at what price. Reading tip: a table with two foreign keys and little else is a many-to-many.',
       },
     ],
   },
@@ -2423,14 +2345,6 @@ CREATE TABLE ProductCategories (
   {
     chapter: 2, title: 'Design choices', step: stepOf(6),
     slides: [
-      {
-        title: 'Store UTC. Convert in the UI.',
-        term: 'Audit columns, stored in UTC',
-        define: 'CreatedAt and UpdatedAt record when a row was written. Store them in UTC, set them in one place, and convert to local time only when showing them.',
-        text: `${code('CreatedAt')} and ${code('UpdatedAt')}: one stored instant, shown in each viewer’s time. Set them in one place, never by hand in each endpoint.`,
-        viz: CLOCKS,
-        notes: 'Applies to every created and updated column. First view: one instant in UTC, converted at the last moment, in the UI, to the viewer’s zone. In the example New York is still on the previous day. Second view: the server’s local clock stored with no zone. Every viewer now sees 10:00, and the value changes meaning when the server moves region or the clocks change. One place means a column default or one save hook for the whole application, so no endpoint can forget it or use its own clock. Frontend: most "wrong time" bugs, and most "wrong day" bugs near midnight, start here.',
-      },
       {
         title: 'Soft delete: flag it, do not remove it',
         term: 'Soft delete',
@@ -2805,20 +2719,14 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
         text: 'Two checkout requests arrive in the same second.',
         live: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 1',
         viz: race(0),
-        notes: 'LIVE L2, part one. Read the picture left to right: one lane per buyer, and the stock row under them. Then switch to SSMS: two query windows side by side, A on the left, B on the right. Run reset first if unsure. Follow the step order in the scripts: A1, B1, A2, B2. Come back here after the result. If it does not work within 30 seconds, step through these four slides.',
+        notes: 'LIVE L2, part one. Read the picture left to right: one lane per buyer, and the stock row under them. Then switch to SSMS: two query windows side by side, A on the left, B on the right. Run A0 to reset, then A1 and B1: both buyers read a stock of 1. Stop there and go to the next slide for the chat vote. If SSMS does not work within 30 seconds, tell it from the picture: buttons 1 to 4 show the four moments.',
       },
       {
         title: 'Both read the stock: 1',
         text: 'Each request asks first, then decides. Both see one mug.',
         vote: 'Who gets the mug: A, B, both or neither?',
         viz: race(1),
-        notes: 'Stop here and ask for the chat vote before running step 2 in either window. Read out a few answers.',
-      },
-      {
-        title: 'Both write: one less',
-        text: 'Each sets the stock to what it read, minus one.',
-        viz: race(2),
-        notes: 'The second write does not fail. It overwrites 0 with 0. Nothing looks wrong from inside either request.',
+        notes: 'Ask for the chat vote here, before step 2 runs in either window, and read out a few answers. Then run A2 and B2, and A3 for the result. Button 3 shows both writes: each sets the stock to what it read, minus one. The second write does not fail. It puts 0 over 0, and nothing looks wrong from inside either request.',
       },
       {
         title: 'Two orders, one mug',
@@ -2953,19 +2861,11 @@ WHERE ProductId = 1001 AND Qty > 0;
         title: 'Deadlock: each holds what the other wants',
         script: 'X7-deadlock-A.sql · X7-deadlock-B.sql', steps: 'A1, B1, A2, B2', expect: 'Two windows side by side. B2 fails with error 1205 after about 4 seconds, then A2 finishes.',
         term: 'Deadlock',
-        define: 'Two transactions each hold a lock the other needs, so neither can continue. Ordinary blocking ends when the blocker commits. A deadlock never ends by itself.',
-        text: 'A holds row 1 and wants row 2. B holds row 2 and wants row 1.',
+        define: 'Two transactions each hold a lock the other needs, so neither can continue. The database detects the cycle and rolls one of them back, the deadlock victim (error 1205 in SQL Server). The application retries the victim.',
+        text: 'A holds row 1 and wants row 2. B holds row 2 and wants row 1. The database rolls one of them back so the other can finish.',
         aside: 'Two developers, each waiting for the other to approve their pull request first.',
         viz: deadlock(0),
-        notes: 'The top two lanes are the sessions, the bottom two are the rows and who holds them. Ordinary blocking ends when the blocker commits. This never ends by itself. The joke is optional.',
-      },
-      {
-        title: 'The database picks a victim',
-        term: 'Deadlock victim',
-        define: 'The database detects the cycle and rolls one transaction back (error 1205 in SQL Server) so the other can finish. The application retries the victim.',
-        text: 'One session gets error 1205 and is rolled back. The other continues.',
-        viz: deadlock(1),
-        notes: 'SQL Server checks for these cycles every few seconds. Press 3 for the prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show a deadlock live, if asked: in rehearsal the victim got error 1205 four seconds after the cycle closed.',
+        notes: 'The top two lanes are the sessions, the bottom two are the rows and who holds them. Ordinary blocking ends when the blocker commits. This never ends by itself, so SQL Server checks for these cycles every few seconds. Press 2: one session gets error 1205 and is rolled back, and the other continues. Press 3 for the prevention: touch rows in the same order everywhere, and keep transactions short. Demo scripts X7 A and B show a deadlock live, if asked: in rehearsal the victim got error 1205 four seconds after the cycle closed. The joke is optional.',
       },
     ],
   },
@@ -3106,18 +3006,6 @@ const PLAN = {
   ],
 };
 
-// ---------- The large customer ----------
-const BIG = {
-  kind: 'bars', title: 'Pages read to fetch all of customer 7’s orders',
-  label: `For the large customer, a scan of the table reads ${fmt(DEMO.scanReads)} pages. Forcing the index on CustomerId reads ${fmt(DEMO.bigForcedReads)}.`,
-  rows: [
-    { label: 'Scan the whole table', value: DEMO.scanReads },
-    { label: 'Forced through the index', sub: `${fmt(CASE.bigCustomer)} trips back to the table`, value: DEMO.bigForcedReads, tone: 'accent' },
-  ],
-  say: 'With this many matches the index costs about six times more than a scan, so the database scans.',
-  note: MEASURED,
-};
-
 // ---------- The order of index entries ----------
 const entries = (list) => [list.map(([customer, date, tone]) => cell(customer, tone, date))];
 const ORDER_OF_ENTRIES = {
@@ -3221,18 +3109,12 @@ const ch4 = [
     chapter: 4, title: 'Scan and seek',
     slides: [
       {
-        title: 'Ten million orders, in the order they arrived',
-        text: 'We want customer 42’s orders. Nothing says where they are.',
-        viz: scanAndSeek(0),
-        notes: 'Sixteen cells stand for ten million rows. The number in each cell is the CustomerId. Ask people to spot the 42s: easy with sixteen, not with ten million.',
-      },
-      {
         title: 'No index: read every row',
         term: 'Table scan',
         define: 'Reading every row of a table to find the ones that match. The cost grows with the size of the table.',
-        text: 'To be sure it has them all, the database reads the whole table. This is a scan.',
+        text: 'We want customer 42’s orders, and nothing says where they are. To be sure it has them all, the database reads the whole table. This is a scan.',
         viz: scanAndSeek(1),
-        notes: 'Like finding every mention of "Kestrel" in a book by reading every page. And the cost grows with the table, not with the answer: this is the case file. 40 ms in January, 9 seconds in December, same query.',
+        notes: 'Sixteen cells stand for ten million rows, in the order they arrived, and the number in each cell is the CustomerId. Button 1 shows them before the scan starts. Like finding every mention of "Kestrel" in a book by reading every page. And the cost grows with the table, not with the answer: this is the case file. 40 ms in January, 9 seconds in December, same query.',
       },
       {
         title: 'An index is a sorted copy',
@@ -3259,18 +3141,10 @@ const ch4 = [
         title: 'An index is a tree',
         term: 'B-tree',
         define: 'The structure of an index: a balanced tree of pages. The top page points at pages below it, down to the leaf pages that hold the entries. Every lookup walks the same small number of levels.',
-        text: 'Each level narrows the search. Three page reads find one order among ten million.',
+        text: `Each level narrows the search. Three page reads find one order among ten million, and a billion rows adds one level. This is why ${code('GET /orders/{id}')} still takes 2 ms: the primary key is an index.`,
         figure: { value: 3, label: 'page reads to find one order' },
         viz: tree(0),
-        notes: `Picture level only: no page internals. Read it top to bottom: the root page says which branch page covers the key, the branch page says which leaf page, and the leaf page holds the order. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads.`,
-        caveat: 'Round numbers. Real trees are three to four levels at this size.',
-      },
-      {
-        title: 'A billion rows adds one level',
-        text: `This is why ${code('GET /orders/{id}')} still takes 2 ms. The primary key is an index. Half the case file is answered.`,
-        figure: { value: 4, label: 'page reads at a billion rows' },
-        viz: tree(1),
-        notes: `One endpoint walks a tree: ${CASE.fastMs} ms in January, ${CASE.fastMs} ms in December. The other reads the whole table, and the table grew. Now prove it live.`,
+        notes: `Picture level only: no page internals. Read it top to bottom: the root page says which branch page covers the key, the branch page says which leaf page, and the leaf page holds the order. Each page holds a few hundred keys, so each level multiplies the reach by a few hundred. Measured: the demo database’s ${fmt(DEMO.rows)} orders sit in a three-level tree, and the last block of L3 reads one order in ${DEMO.pkReads} page reads. Press 2 for a billion rows: one more level, four page reads. One endpoint walks a tree: ${CASE.fastMs} ms in January, ${CASE.fastMs} ms in December. The other reads the whole table, and the table grew. Half the case file is answered. Now prove it live.`,
         caveat: 'Round numbers. Real trees are three to four levels at this size.',
       },
     ],
@@ -3316,17 +3190,10 @@ ON dbo.Orders (CustomerId);` },
     chapter: 4, title: 'Execution plans',
     slides: [
       {
-        kind: 'statement', title: 'An execution plan is a route',
-        term: 'Execution plan',
-        define: 'The steps the database chose for a query: which indexes, in what order, joined how. The query optimizer picks them using statistics, its estimates of how the data is distributed.',
-        text: 'The database chooses how to answer a query the way a maps app chooses a road: from statistics about the data. A wrong estimate gives a bad route.',
-        notes: 'Statistics are its traffic data: how many rows it expects at each step. Stale or missing statistics are the usual reason for a bad plan.',
-      },
-      {
-        title: 'Two plans: before and after driving',
-        term: 'Estimated and actual plan',
-        define: 'The estimated plan is the choice made before running. The actual plan adds what really happened, with true row counts. A large gap between estimated and actual rows means the optimizer guessed wrongly.',
-        text: 'Every database has this under another name.',
+        title: 'An execution plan is a route',
+        term: 'Execution plan: estimated and actual',
+        define: 'The steps the database chose for a query: which indexes, in what order, joined how. The estimated plan is the choice made before running. The actual plan adds what really happened, with true row counts.',
+        text: 'The database picks a route the way a maps app does: from statistics about the data. A wrong estimate gives a bad route.',
         table: {
           head: ['Plan', 'What it shows', 'How to get it'],
           rows: [
@@ -3337,7 +3204,7 @@ ON dbo.Orders (CustomerId);` },
           ],
           hl: 1,
         },
-        notes: 'Use the actual plan when it is safe to run the query, because the gap between guessed and real row counts is the most useful thing on it.',
+        notes: 'The part of the database that chooses is the query optimizer, and statistics are its traffic data: how many rows it expects at each step. Stale or missing statistics are the usual reason for a bad plan. The table shows the two plans, one from before driving and one from after, and the last two rows show that every database has this under another name. A large gap between estimated and actual rows means the optimizer guessed wrongly. Use the actual plan when it is safe to run the query, because the gap between guessed and real row counts is the most useful thing on it.',
       },
       {
         title: 'Five things to look for',
@@ -3351,20 +3218,11 @@ ON dbo.Orders (CustomerId);` },
     chapter: 4, title: 'Index design',
     slides: [
       {
-        title: 'The big customer breaks the fix',
-        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
-        term: 'Selectivity and key lookups',
-        define: 'Selectivity is the share of rows a filter keeps: the smaller, the more an index helps. Each index entry needs a key lookup, a trip back to the table for the other columns. With very many matches a scan is cheaper, and the optimizer chooses it.',
-        text: 'Every index hit is a trip back to the table. With this many trips the database decides a scan is cheaper.',
-        figure: { value: CASE.bigCustomer, label: 'orders for one customer' },
-        viz: BIG,
-        notes: `This is the customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads). Forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse than the scan.`,
-      },
-      {
         title: 'Sort the index the way the page reads',
+        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
         term: 'Composite and covering index',
         define: 'A composite index has several columns: sorted by the first, then by the next, so column order matters. A covering index also contains every column the query returns, so no trip back to the table is needed.',
-        text: 'Customer, then date: the newest orders sit next to each other. The query asks for one page of 50.',
+        text: `Customer 7 holds ${fmt(CASE.bigCustomer)} orders, and an index on the customer alone does not help with that many. Sorted by customer, then date, the newest orders sit next to each other, and the query reads one page of 50.`,
         viz: ORDER_OF_ENTRIES,
         code: { title: 'T-SQL', hl: [2, 4], text: `
 CREATE INDEX IX_Orders_Customer_Date
@@ -3374,7 +3232,7 @@ SELECT TOP (50) OrderId, OrderDate, TotalAmount
 FROM dbo.Orders
 WHERE CustomerId = 7
 ORDER BY OrderDate DESC;` },
-        notes: `Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
+        notes: `Customer 7 is the large customer the SQL tour found in chapter 1. An index on CustomerId alone is not enough for them. Every index entry needs a trip back to the table for the other columns, called a key lookup, and with this many trips a scan is cheaper, so the database scans. Demo script X2 shows it. Measured: with that index in place SQL Server still scans the table (${fmt(DEMO.scanReads)} page reads), and forced to use the index it reads ${fmt(DEMO.bigForcedReads)} pages, about six times worse. The share of rows a filter keeps is called selectivity: the smaller it is, the more an index helps. Three buttons. First: an index on the customer alone knows nothing about dates. Second: with the date as the second column, the index answers the filter and the sort together, so the database reads 50 entries and stops. Third, measured in X2: ${DEMO.bigPageReads} page reads for the newest 50 orders of the large customer, down from ${fmt(DEMO.scanReads)}. A covering index, which also holds the displayed columns, brings it to ${DEMO.bigCoveringReads}. Covering indexes are in the handout.`,
       },
       {
         title: 'Indexes are not free',
@@ -3398,7 +3256,7 @@ ORDER BY OrderDate DESC;` },
         script: 'X4-n-plus-one.sql', steps: 'steps 1, 2', expect: 'Switch the execution plan off first (Ctrl+M). 51 statements, then 1, with the same 50 rows.',
         term: 'N+1 query problem',
         define: 'One query fetches a list of N rows, then one more query runs for each row. The fix is to fetch the related data in the same query.',
-        text: 'One query for the page, then one more per order for its lines. Each is a network round trip.',
+        text: `One query for the page, then one more per order for its lines. Each is a network round trip. Frontend: calling ${code('/orders/{id}')} fifty times from the UI is the same mistake.`,
         refs: ['BW-01'],
         figure: { value: CASE.statements, label: 'statements for one page' },
         viz: trips(0),
@@ -3411,22 +3269,7 @@ var orders = await db.Orders
 foreach (var o in orders)
     o.LineCount = await db.OrderLines
         .CountAsync(l => l.OrderId == o.OrderId);   // + 1 each` },
-        notes: 'Each tick on the second lane is one trip to the database. Each statement is fast. Fifty-one of them are not, and anything that slows one statement now costs 51 times as much. The application log shows it as the same SELECT repeated with a different id. Demo script X4 shows 51 against 1.',
-      },
-      {
-        title: 'Ask once',
-        text: `One statement brings the page and its line counts. Frontend: calling ${code('/orders/{id}')} fifty times from the UI is the same mistake.`,
-        viz: trips(1),
-        code: { title: 'C# · EF Core', lang: 'cs', hl: [5, 6, 7], text: `
-var page = await db.Orders
-    .Where(o => o.CustomerId == id)
-    .OrderByDescending(o => o.OrderDate)
-    .Take(50)
-    .Select(o => new {
-        o.OrderId, o.OrderDate, o.TotalAmount,
-        LineCount = o.Lines.Count() })
-    .ToListAsync();                            // 1 statement` },
-        notes: 'N+1 did not cause the growth: it was there in January too. It is a partner in crime because it multiplies every other delay.',
+        notes: 'Each tick on the second lane is one trip to the database. Each statement is fast. Fifty-one of them are not, and anything that slows one statement now costs 51 times as much. The application log shows it as the same SELECT repeated with a different id. Demo script X4 shows 51 against 1. Press 2 for the fix: one statement brings the page and its line counts. In EF Core that is a Select with o.Lines.Count() inside the query, in place of the loop. N+1 did not cause the growth: it was there in January too. It is a partner in crime because it multiplies every other delay.',
       },
     ],
   },
@@ -3434,16 +3277,10 @@ var page = await db.Orders
     chapter: 4, title: 'Pagination',
     slides: [
       {
-        title: 'A page is a slice of a sorted list',
-        text: 'The history page shows 50 orders at a time, newest first.',
-        refs: ['BW-03'],
-        viz: paging(0),
-        notes: 'BW-03 showed paging in the API. This is what it costs inside the database. Ten cells stand for the large customer\'s 3,600 pages.',
-      },
-      {
         title: 'OFFSET reads rows to throw them away',
         script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: 'Page 1 costs 3 page reads and the deep page 1,103. Step 3 is the keyset query: the same 50 rows in 4 page reads.',
         term: 'Offset pagination',
+        refs: ['BW-03'],
         define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
         viz: paging(1),
@@ -3451,7 +3288,7 @@ var page = await db.Orders
 ORDER BY OrderDate DESC
 OFFSET ${DEEP} ROWS
 FETCH NEXT ${CASE.page} ROWS ONLY;` },
-        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}. If asked for the fix: keyset pagination. The client sends the last date it saw and the query continues after it with an index seek, so every page costs the same, ${DEMO.keysetReads} page reads here. It suits "load more" and infinite scroll, and it cannot jump to page 37.`,
+        notes: `BW-03 showed paging in the API. This is what it costs inside the database. Ten cells stand for the large customer’s 3,600 pages, and button 1 shows page 1: the first 50 entries of the sorted list. The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}. If asked for the fix: keyset pagination. The client sends the last date it saw and the query continues after it with an index seek, so every page costs the same, ${DEMO.keysetReads} page reads here. It suits "load more" and infinite scroll, and it cannot jump to page 37.`,
       },
     ],
   },
@@ -3471,7 +3308,7 @@ FETCH NEXT ${CASE.page} ROWS ONLY;` },
     slides: [
       {
         title: 'A database is “slow”: seven steps',
-        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3, X1 and X2 are at the top of both lists.',
+        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3 and X2 are at the top of both lists.',
         text: 'Each step is a question the database can answer.',
         refs: ['BW-06'],
         viz: ROUTINE,
@@ -3495,9 +3332,7 @@ FETCH NEXT ${CASE.page} ROWS ONLY;` },
 return { ch4 };
 })();
 __m["js/deck/ch5.js"] = (() => {
-// Chapter 5. From code to database: EF Core and migrations (21 minutes, planned without
-// "Two contexts, two transactions" and "Other stacks, the same decisions", which are
-// both marked skip if late; 10M rows).
+// Chapter 5. From code to database: EF Core and migrations (21 minutes, 10M rows).
 //
 // One change is followed through the whole chapter: the index that Act 1 found
 // missing. The pictures are a timeline of its release, a grid of which database
@@ -3743,31 +3578,6 @@ ORDER BY [o].[OrderDate] DESC`,
         notes: 'An object-relational mapper, or ORM. You met it twice already: the row version check in chapter 3 and the N+1 queries in chapter 4. The upper block is the newest 20 orders of customer 42, written in C#. The lower block is the one statement EF Core sends for it: the filter, the sort and the TOP are all done by the database, and @__p_0 is the 20. Lines one to four only describe the query. Nothing is sent until something asks for the results, here ToListAsync. BW-04: of the four projects in the sample solution, only Orders.Infrastructure knows a database exists. The SQL is the expected output until the real log has been captured from the console project.',
       },
       {
-        title: 'A class is a table, a property is a column',
-        term: 'Entity and DbSet',
-        define: 'An entity is a class mapped to a table. A DbSet stands for that table in code. Names are matched by convention unless configured otherwise.',
-        text: 'The names do the matching. No SQL and no mapping file are written by hand.',
-        codeFirst: true,
-        code: {
-          title: 'C#', lang: 'cs',
-          text: `
-public class Order
-{
-    public long OrderId { get; set; }
-    public int CustomerId { get; set; }
-    public DateTime OrderDate { get; set; }
-    public decimal TotalAmount { get; set; }
-}`,
-        },
-        viz: {
-          kind: 'cells', title: 'Table Orders',
-          label: 'The Orders table with the same four names as its columns, and two sample rows.',
-          head: [c('OrderId'), c('CustomerId'), c('OrderDate'), c('TotalAmount')],
-          rows: [['1001', '42', '2026-12-01', '1,250.00'], ['1002', '42', '2026-12-09', '480.00']],
-        },
-        notes: 'Class to table, property to column, OrderId to the primary key. All by naming convention, so do not explain the conventions. One object of this class is one row of the grid below it. Whether the class or the table comes first is a decision, and it is three slides away.',
-      },
-      {
         title: 'One SaveChanges, one transaction',
         term: 'Unit of Work: DbContext',
         define: 'The DbContext tracks every object it loaded or was given (change tracking). SaveChanges writes all pending changes in one transaction.',
@@ -3912,20 +3722,6 @@ dotnet ef database update`,
         notes: 'The third file is the chapter 4 fix, on purpose: this is how that index travels in a code-first project. Each row of the grid is one database, and each cell says whether that database has run that file. EF Core keeps this list in a table called __EFMigrationsHistory. Press 2 for the state after the release: only the missing file is run. The first shell command writes the file with the change and its reverse. It goes through a pull request like any other code. The second compares the files with the history table and runs what is missing. Database-first teams do the same with plain SQL files and another tool.',
       },
       {
-        title: 'Migrations live with the schema’s owner',
-        text: 'One database, one owner. The files sit wherever that owner works.',
-        refs: ['BW-06'],
-        table: {
-          head: ['Place', 'Fits when', 'Cost'],
-          rows: [
-            ['Inside the app’s own project', 'One service owns its database', 'App release and schema release are tied together'],
-            ['A separate project, same repository', 'Same owner, but a dedicated job applies the changes', 'A little more structure'],
-            ['A separate repository', 'Several apps share the database, or another team owns it', 'Someone coordinates app and schema versions by hand'],
-          ],
-        },
-        notes: 'Three places, each one step further from the app. The first is the default when a service owns its database: one pull request carries code and schema. The third is where a shared or DBA-owned database ends up, and the price is coordination: someone must know which app version needs which schema version. BW-06 returns to this with microservices, where each service owns its own database.',
-      },
-      {
         title: 'Three reasons for a second DbContext',
         term: 'Multiple DbContexts',
         define: 'A DbContext is one model of one database. A second one is justified by a second database, by separate modules (bounded contexts), or by a read-only model pointed at a replica.',
@@ -3940,23 +3736,6 @@ dotnet ef database update`,
           note: 'For DevOps: each context has its own migrations, so the pipeline runs one migration step per context.',
         },
         notes: 'Open a real solution and there are often two or three contexts. These are the usual reasons. Row three comes back in chapter 6: a read-only context pointed at a replica, with the write context on the primary, is how reads are scaled. The line under the table is the DevOps takeaway: count the contexts and you have counted the migration steps.',
-      },
-      {
-        title: 'Two contexts, two transactions',
-        term: 'No shared transaction',
-        define: 'Each SaveChanges is its own transaction. Two contexts do not commit together by default, so one can succeed while the other fails.',
-        skip: true,
-        text: 'Save through both, and one can succeed while the other fails. All-or-nothing holds inside one context only.',
-        refs: ['BW-06'],
-        code: {
-          title: 'C#', lang: 'cs', hl: [2],
-          text: `
-await ordersDb.SaveChangesAsync();      // transaction 1: committed
-await catalogueDb.SaveChangesAsync();   // transaction 2: fails
-
-// The order exists. The stock was never reduced.`,
-        },
-        notes: 'By default each SaveChanges is its own transaction on its own connection. If the second one fails, the first is already committed and nothing undoes it. Here the order is saved and the stock is never reduced: the chapter 3 problem by another route. The cheap answer is to keep changes that must succeed together in one context. When that is not possible, BW-06 shows how messaging deals with it.',
       },
     ],
   },
@@ -3978,7 +3757,7 @@ await catalogueDb.SaveChangesAsync();   // transaction 2: fails
           ],
           hl: 1,
         },
-        notes: 'Startup is fine with one instance and nothing to lose. In production several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The next four slides walk through it on a timeline.',
+        notes: 'Startup is fine with one instance and nothing to lose. In production several instances start together and all try to migrate, the app’s login needs the right to change the schema, and a migration that fails means the app crashes on start, is restarted, and crashes again: the restart loop from BW-02. The highlighted row is the recommendation. The next three slides walk through it.',
       },
       {
         title: 'The build writes one SQL script',
@@ -4006,15 +3785,9 @@ END;`,
         title: 'The schema changes first, under its own account',
         term: 'Least privilege',
         define: 'Each account gets only the rights it needs. The migration account may change the schema. The account the app runs under may only read and write rows.',
-        text: 'One pipeline step runs the script while version 1 keeps serving customers.',
+        text: 'One pipeline step runs the script while version 1 keeps serving customers. The new app is deployed after it: new code may need the new index or column, so that must exist first.',
         viz: release(0),
-        notes: 'Read the picture left to right: time. The top lane is the database, the middle lane is the app version that is live. At the dashed line the script runs: once, in one place, and never from every app instance at startup. Its own account: the migration login may change tables, and the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Version 1 is serving traffic the whole time, while the schema changes under it.',
-      },
-      {
-        title: 'Then the new app is deployed',
-        text: 'Schema first, app second. New code may need the new index or column, so it must exist before that code starts.',
-        viz: release(1),
-        notes: 'The order is the point. Version 2 appears on the bottom lane only after the database lane has changed. A failed script stops the release while only the old version is running, which is the safest moment to fail. An approval gate for risky changes sits just before the script.',
+        notes: 'Read the picture left to right: time. The top lane is the database, the middle lane is the app version that is live. At the dashed line the script runs: once, in one place, and never from every app instance at startup. Its own account: the migration login may change tables, and the login the app runs under may only read and write rows. A bug or an intruder in the app cannot drop a table. DevOps: this is the account to find in your own pipeline. Version 1 is serving traffic the whole time, while the schema changes under it. Press 2 for the deploy: version 2 appears on the bottom lane only after the database lane has changed. A failed script stops the release while only the old version is running, which is the safest moment to fail. An approval gate for risky changes sits just before the script.',
       },
       {
         title: 'For a while, old and new share one database',
@@ -4045,83 +3818,12 @@ END;`,
         text: 'A migration must never break the version already running. Replacing a column therefore takes three releases.',
         refs: ['BW-02'],
         viz: RENAME,
-        notes: 'The example replaces the column Phone with Mobile. The first view is the tempting one: rename it in one release. The version still running asks for Phone and breaks, and so does a rollback. Press 2 for the three releases. Each one on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases.',
-      },
-      {
-        title: 'Dangerous when done in one step',
-        skip: true,
-        text: 'Test migrations on production-sized data. Two seconds on a laptop can be forty minutes on a billion rows.',
-        table: {
-          head: ['In one step', 'Why it hurts'],
-          rows: [
-            ['Renaming a column', 'The version still running asks for the old name'],
-            ['Adding a required column to a large table', 'Every existing row needs a value at once'],
-            ['Building an index on a very large table at peak time', 'Writes to that table wait while it builds'],
-          ],
-        },
-        notes: 'The chapter 4 fix is on this list: an index on ten million rows, built at midday, makes writes wait. Build it off-peak, or online where the edition allows. A required column is add first, remove later again: add it as optional, fill it in batches, then make it required. Rehearse every migration on a copy with production-sized data. The laptop database tells you nothing about duration.',
-      },
-    ],
-  },
-  {
-    chapter: 5, title: 'Beyond EF Core',
-    slides: [
-      {
-        title: 'Other stacks, the same decisions',
-        skip: true,
-        text: 'Who owns the schema, where migrations live, how they are applied: every stack has to answer these.',
-        code: [
-          {
-            title: 'EF Core · .NET', lang: 'cs',
-            text: `
-var orders = await db.Orders
-    .Where(o => o.CustomerId == 42)
-    .OrderByDescending(o => o.OrderDate).Take(20).ToListAsync();`,
-          },
-          {
-            title: 'Prisma · Node.js', lang: 'js',
-            text: `
-const orders = await prisma.order.findMany({
-  where: { customerId: 42 }, orderBy: { orderDate: 'desc' }, take: 20,
-});`,
-          },
-          {
-            title: 'SQLAlchemy · Python', lang: 'py',
-            text: `
-orders = session.scalars(
-    select(Order).where(Order.customer_id == 42)
-    .order_by(Order.order_date.desc()).limit(20)).all()`,
-          },
-        ],
-        notes: 'The same question three times: newest 20 orders for customer 42. Do not read the code aloud. Prisma keeps its schema in one file and has its own migrate command. SQLAlchemy uses a companion tool, Alembic. The decisions of this chapter are the same in every stack, so the questions you ask a .NET team work for a Node.js or Python team too. If the next slide is skipped, say its one rule here: hand-written SQL always takes its values as parameters.',
-      },
-      {
-        title: 'When EF Core is the wrong tool',
-        term: 'Raw SQL and SQL injection',
-        define: 'Hand-written SQL must pass values as parameters. Building SQL by joining strings lets user input become part of the command: that is SQL injection.',
-        text: 'Complex reports, bulk changes, hand-tuned queries: write the SQL yourself. Values always travel as parameters.',
-        refs: ['BW-03', 'BW-04'],
-        skip: true,
-        code: {
-          title: 'Dapper', lang: 'cs', hl: [5, 10],
-          text: `
-// Commands go through EF Core. This read goes through Dapper.
-const string sql = """
-    SELECT TOP (20) OrderId, OrderDate, TotalAmount
-    FROM Orders
-    WHERE CustomerId = @customerId
-    ORDER BY OrderDate DESC
-    """;
-
-var orders = await connection.QueryAsync<OrderRow>(
-    sql, new { customerId });    // a parameter, never "..." + id`,
-        },
-        notes: 'Skip if late. BW-04’s simple CQRS: commands go through EF Core, and reads that need hand-written SQL go through Dapper, a thin library that runs SQL and fills objects. One rule, on the highlighted lines: values travel as parameters. Building SQL by joining strings with user input is SQL injection, from the security part of BW-03. EF Core does this for you. With raw SQL it is your job.',
+        notes: 'The example replaces the column Phone with Mobile. The first view is the tempting one: rename it in one release. The version still running asks for Phone and breaks, and so does a rollback. Press 2 for the three releases. Each one on its own can be rolled back. Release 2 is the delicate one: while both versions are live, careful teams write to both columns. Release 3 can wait for weeks. Frontend: this is why a backend colleague says a rename takes three releases. If asked about large tables: the chapter 4 fix needs the same care. An index on ten million rows, built at midday, makes writes wait, so build it off-peak, or online where the edition allows, and rehearse every migration on a copy with production-sized data.',
       },
       {
         kind: 'checkpoint', title: 'A schema change ships like code',
         know: 'How code maps to tables, who owns the schema, how a change is released and how it is undone.',
-        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes, without "Two contexts, two transactions" and "Other stacks, the same decisions".',
+        notes: 'No suspect card in this chapter: five of six are turned, and the sixth turns in chapter 6. For the roles, if there is time. Frontend: in a backend pull request, a query inside a loop, or a renamed column, is worth a comment. DevOps: find the migration step in your pipeline, learn which account runs it, and ask what the rollback plan is. Bridge: the fixes are live and the table keeps growing. Planned clock: 1:53. This chapter is planned at 21 minutes.',
       },
     ],
   },
@@ -4285,7 +3987,7 @@ const ch6 = [
         define: 'One table stored as several pieces, split by a key such as the month. A query that filters on the key touches only the matching pieces (partition elimination), and a whole piece can be archived or dropped at once.',
         text: `${c('Orders')} is split by month. To the application it is still one table.`,
         viz: DRAWERS,
-        notes: 'Three views: press 1, 2, 3. First, a query with no date in it: the database has to open every drawer. Second, the same query with a date range: one drawer. The date filter is what lets the database leave the others shut, so the queries must carry one, written as a range the way chapter 4 showed. Third, removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
+        notes: 'Three views: press 1, 2, 3. First, a query with no date in it: the database has to open every drawer. Second, the same query with a date range: one drawer. The date filter is what lets the database leave the others shut, so the queries must carry one, written as a range on the date column itself, with no function wrapped around it. Third, removing a whole drawer is a quick change to the table’s bookkeeping. Deleting a hundred million rows is one long job that holds locks, and chapter 3 showed what a long change does to every reader.',
       },
       {
         title: 'Sixth suspect: nothing was archived',
@@ -4346,17 +4048,9 @@ const ch6 = [
         title: 'Shard: split the rows by a key',
         term: 'Sharding',
         define: 'Also called horizontal partitioning across servers. The rows are split over several independent databases by a shard key. This is the step that adds write capacity.',
-        text: 'Several databases, each holding some customers’ rows. A router in front sends each request to the right one.',
+        text: 'Several databases, each holding some customers’ rows. A router in front sends each request to the right one. A question across all customers has to ask every shard.',
         viz: shards(0),
-        notes: 'Each column is a separate database, and its height is the rows it holds. Each one is smaller, and writes spread out: this is the step that adds write capacity, which replicas could not. The key here is the customer; a tenant is another common choice. A public example: Notion split PostgreSQL by workspace, as described in its 2021 engineering post.',
-      },
-      {
-        title: 'Some questions must ask every shard',
-        term: 'Cross-shard query',
-        define: 'A query that is not limited to one shard key goes to every shard and the results are merged (scatter and gather). There are no joins and no transactions across shards.',
-        text: 'A question about one customer is as fast as before. A question across all customers goes to each shard.',
-        viz: shards(1),
-        notes: 'Revenue per category waits for the slowest shard and then for the merge. The all or nothing of chapter 3 holds inside one shard only.',
+        notes: 'Each column is a separate database, and its height is the rows it holds. Each one is smaller, and writes spread out: this is the step that adds write capacity, which replicas could not. The key here is the customer; a tenant is another common choice. A public example: Notion split PostgreSQL by workspace, as described in its 2021 engineering post. Press 2: a question that is not limited to one customer goes to every shard and the answers are merged, which is called a cross-shard query, or scatter and gather. Revenue per category waits for the slowest shard and then for the merge. There are no joins and no transactions across shards: the all or nothing of chapter 3 holds inside one shard only.',
       },
       {
         title: 'One big customer makes a shard hot',
@@ -4365,26 +4059,7 @@ const ch6 = [
         text: 'Moving data between shards later is painful, so the key is the least reversible decision in this chapter.',
         aside: 'A shard key is like a house’s foundation: easy to choose, very hard to change once people live upstairs.',
         viz: shards(2),
-        notes: `The clue from chapter 1 comes back: one customer holds ${fmt(CASE.bigCustomer)} orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the last step. The joke is optional.`,
-      },
-    ],
-  },
-  {
-    chapter: 6, title: 'Sharding, built in',
-    slides: [
-      {
-        title: 'Some databases shard for you',
-        term: 'Distributed database',
-        define: 'A database that spreads data over many machines by a key, as a built-in feature. Many of them trade strict consistency for availability: two nodes may briefly disagree.',
-        skip: true,
-        text: 'MongoDB and Cassandra spread data across machines by a key, as a built-in feature.',
-        points: [
-          'Cassandra: every node accepts writes, so there is no single primary to lose.',
-          'The price: two nodes can briefly disagree.',
-          'Caching, queues and scaling services: BW-06.',
-        ],
-        refs: ['BW-06'],
-        notes: 'This is one of the main reasons to choose them, and it leads into chapter 7. Cassandra has no primary at all: any node takes a write and passes it on, so for a moment two nodes can give different answers. Today was the database side of scaling. BW-06 picks up the rest: caching, queues and scaling the services.',
+        notes: `The clue from chapter 1 comes back: one customer holds ${fmt(CASE.bigCustomer)} orders, so splitting by customer spreads the rows unevenly. The costs together: questions that ask every shard, no joins or transactions across shards, painful moves, hot shards. That is why this is the last step. MongoDB and Cassandra spread data across machines by a key as a built-in feature, which is one reason teams choose them, and chapter 7 names both. Caching, queues and scaling the services are BW-06. The joke is optional.`,
       },
       {
         kind: 'checkpoint', title: 'Every step has a price',
@@ -4402,7 +4077,7 @@ __m["js/deck/ch7.js"] = (() => {
 //
 // Search is shown on the data itself: a sorted list, a list of words, a map of
 // meanings. The choice of a database starts from seven things the Orders shop
-// has to do, and each of the six stores is shown with a sample of its data.
+// has to do, then shows how many stores a system really runs.
 
 const c = (s) => `<code>${s}</code>`;
 
@@ -4514,10 +4189,6 @@ const GROWTH = {
   say: 'Each stage adds one store, for one reason.',
   note: 'Stack Overflow, one of the busiest developer sites, has served from three: SQL Server, Redis and Elasticsearch.',
 };
-
-// ---------- Six stores: a sample of the data, then three facts ----------
-const tab = (label) => ({ group: 'stores', label });
-const facts = (fits, wrong, tip, note) => ({ rows: [['Fits', fits], ['Wrong pick', wrong], ['Tip', tip]], ...(note ? { note } : {}) });
 
 // ---------- The same table, read by row and by column ----------
 const ORDERS_GRID = {
@@ -4641,147 +4312,6 @@ const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Six stores',
-    slides: [
-      {
-        title: 'SQL Server, Azure SQL: start here',
-        term: 'Relational database',
-        define: 'Tables, keys, SQL and ACID transactions. Also written RDBMS. The default choice for business data.',
-        text: 'Six stores we run, each in a system where it fits. Most systems need only this first one.',
-        tab: tab('Relational'),
-        code: {
-          title: 'What the data looks like: related tables, changed together', lang: 'sql',
-          text: `
-BEGIN TRANSACTION;
-  INSERT INTO Orders (OrderId, CustomerId, Total)
-  VALUES (1001, 42, 1250.00);
-  UPDATE Stock SET Qty = Qty - 1
-  WHERE ProductId = 7 AND Qty > 0;
-COMMIT;`,
-        },
-        table: facts(
-          'Orders, billing, bookings, HR or ERP: anything with money and related records.',
-          'Keeping logs or click events for ever in the same database.',
-          'Measure page reads, not seconds. Keep Query Store on.',
-        ),
-        notes: 'Six slides, about 45 seconds each: a sample of the data, where it fits, the wrong pick, one tip. The tabs above the sample jump between them. They are six different systems; no single product here runs all six. Where a project of our own uses a store, name it in place of the generic example. This first one is Act 1 on one slide. The longer list of tips for every store is in the field guide handout, part B.',
-      },
-      {
-        title: 'Redis: fast, and allowed to forget',
-        term: 'In-memory key-value store',
-        define: 'Data is kept in memory and fetched by one key. Extremely fast, with expiry built in. Used as a cache, for sessions and for counters.',
-        text: 'What needs an answer in under a millisecond, and can be lost without harm?',
-        refs: ['BW-03'],
-        tab: tab('Redis'),
-        code: {
-          title: 'What the data looks like: a key, a value, an expiry', lang: 'sh',
-          text: `
-SET login-code:42 "918273" EX 300    # gone after 300 seconds
-GET login-code:42                    # "918273"
-INCR calls:42:14:32                  # 17 calls this minute`,
-        },
-        table: facts(
-          'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
-          'The only copy of anything that matters: a restart can empty it.',
-          `Give every key an expiry. Never run ${c('KEYS *')} in production: one slow command blocks everyone.`,
-        ),
-        notes: 'Rate limiting was in BW-03. The headline is the whole design: it is fast because the data is in memory, and what is in memory can vanish on a restart. Redis runs one command at a time, which is why one slow command blocks everyone. Caching strategies belong to BW-06. Handout: SCAN in place of KEYS; a memory limit and an eviction policy chosen on purpose.',
-      },
-      {
-        title: 'MongoDB: one document, any shape',
-        term: 'Document database',
-        define: 'Stores each record as one JSON-like document, and documents in one collection may have different fields. One of the NoSQL families.',
-        text: 'What if each record has its own shape, and is read whole?',
-        tab: tab('MongoDB'),
-        code: {
-          title: 'What the data looks like: two products, different fields', lang: 'js',
-          text: `
-{ _id: 7,  name: "Thermal mug", price: 18.5,
-  capacityMl: 450, lid: "screw" }
-
-{ _id: 12, name: "Rain jacket", price: 64.0,
-  sizes: ["S", "M", "L"], waterproof: true }`,
-        },
-        table: facts(
-          'A catalogue where a mug and a jacket have different fields. Forms that all differ. Content management.',
-          'Heavily related data that needs reports across many collections.',
-          `Store together what is read together. Use ${c('explain()')} and look for a collection scan.`,
-        ),
-        notes: 'A mug has a capacity and a jacket has sizes. In tables that is many empty columns or many small tables; a document simply holds the fields it has. The wrong pick is the mirror image: data that is mostly relationships. explain() is the execution plan from chapter 4 under another name, and a collection scan is the table scan. From chapter 6: it can spread data across machines by a shard key.',
-      },
-      {
-        title: 'Cassandra: built for endless writes',
-        term: 'Wide-column database',
-        define: 'Rows are grouped by a partition key and spread over many machines. Built for very high write volume, read back by key.',
-        text: 'What if writes never stop, and every read goes by one key?',
-        tab: tab('Cassandra'),
-        code: {
-          title: 'What the data looks like: one table for one question', lang: 'sql', hl: [5],
-          text: `
-CREATE TABLE van_positions (
-  van_id int,
-  at     timestamp,
-  lat    double,  lon double,
-  PRIMARY KEY (van_id, at)     -- one van together, sorted by time
-) WITH CLUSTERING ORDER BY (at DESC);
-
-SELECT * FROM van_positions WHERE van_id = 12 LIMIT 100;`,
-        },
-        table: facts(
-          'Chat history, delivery tracking pings, sensor readings, audit trails.',
-          'Small data, ad hoc reports, anything that needs joins.',
-          `One table per query. Keep partitions bounded. Needing ${c('ALLOW FILTERING')} means the table is wrong.`,
-          'Discord kept billions of messages in it.',
-        ),
-        notes: 'The highlighted line is the design: all positions of one van are stored together, newest first, so "the last 100 positions of van 12" is one read from one place. Discord: its 2017 engineering post; it has since moved to another store of the same family, so "kept" is deliberate. From chapter 6: every node accepts writes and there is no single primary. A table is designed backwards from the one query it serves, and the partition key decides where a row lives. ALLOW FILTERING is Cassandra warning that it must read across partitions: the full scan of chapter 4.',
-      },
-      {
-        title: 'Vector search: Pinecone is one of several',
-        term: 'Vector database',
-        define: 'Stores embeddings and finds the nearest ones to a query. It can be a dedicated service or an extension of a relational database.',
-        text: 'What is nearest in meaning? PostgreSQL (with pgvector) and Azure SQL hold vectors too.',
-        tab: tab('Vector'),
-        code: {
-          title: 'What a query looks like: pgvector inside PostgreSQL', lang: 'sql', hl: [2],
-          text: `
-SELECT name
-FROM products
-ORDER BY embedding <=> $1    -- $1: the question, as numbers
-LIMIT 3;`,
-        },
-        table: facts(
-          '“Ask our documents” assistants for support or HR policy. Duplicate tickets. Search by meaning.',
-          'Exact lookups and filters. Being the home of the documents themselves.',
-          'Already on PostgreSQL with up to a few million vectors? pgvector keeps data and vectors in one database.',
-          'A dedicated service such as Pinecone earns its place at larger scale, or when nobody should have to run it.',
-        ),
-        notes: 'The map of meanings from the start of this chapter, as a query. The highlighted line sorts products by distance from the question and keeps the nearest three. pgvector is an extension to PostgreSQL; it has to be installed. The tip is in two parts: the last row says when the database we already run is enough, and the line under the table says when a dedicated service earns its place. The documents themselves live elsewhere; the vector store holds the numbers and a pointer back. Handout: use the same embedding model for writing and for querying.',
-      },
-      {
-        title: 'Search engine: a copy that ranks',
-        term: 'Search engine',
-        define: 'A store built on inverted indexes that returns the best matches first, with typo tolerance and word stems.',
-        text: 'Which products contain these words, best match first, typos forgiven? Elasticsearch and OpenSearch.',
-        tab: tab('Search engine'),
-        code: {
-          title: 'What a query looks like: a search with a typo in it', lang: 'js', hl: [3],
-          text: `
-GET /products/_search
-{ "query": { "match": { "name": {
-    "query": "wireles mouse",
-    "fuzziness": "AUTO"
-} } } }`,
-        },
-        table: facts(
-          'Product or site search with typos and ranking. Log search.',
-          'The source of truth: it is fed from the main database and runs slightly behind.',
-          `Deep paging is slow there too, for the same reason as ${c('OFFSET')}.`,
-        ),
-        notes: 'The index of words from the start of this chapter, grown into a product. The highlighted line has a typo, and the search still finds the wireless mouse. It is always fed from the main database, so it runs slightly behind and can be rebuilt from it. Deep paging has the OFFSET problem from chapter 4: everything before the page is read and thrown away. Handout: field mappings are decided up front, and changing them means re-indexing. That was the last of the six.',
-      },
-    ],
-  },
-  {
     chapter: 7, title: 'OLTP and OLAP',
     slides: [
       {
@@ -4814,63 +4344,16 @@ GET /products/_search
     ],
   },
   {
-    chapter: 7, title: 'Further afield',
-    slides: [
-      {
-        title: 'The same idea, further afield',
-        skip: true,
-        text: 'One line each. The layout still follows the question.',
-        table: {
-          rows: [
-            ['Server metrics and logs', 'A time series store and a log store: Prometheus, Loki, the ELK stack. DevOps run these already.'],
-            ['Apps that work offline', 'SQLite on the phone, IndexedDB in the browser. Syncing later brings back two edits to one record.'],
-            ['Managed cloud versions', 'Cosmos DB, DynamoDB, Firestore: the same families, run for us.'],
-            ['Who is connected to whom', 'A graph database.'],
-          ],
-        },
-        notes: 'One line each, under a minute in total. Skip if late. A time series store keeps numbers over time. Loki indexes the labels and leaves the log text alone; Elasticsearch, in the ELK stack, indexes the text. Two edits to one record is the chapter 3 problem again.',
-      },
-    ],
-  },
-  {
-    chapter: 7, title: 'Before adding a database',
-    slides: [
-      {
-        title: 'Five questions before adding a database',
-        text: 'Each extra store is one more thing to secure, back up and monitor.',
-        table: {
-          rows: [
-            ['1. Shape', 'Related records, documents, key and value, events in time order, text, or meaning?'],
-            ['2. Questions', 'Which will be asked, and are they known in advance?'],
-            ['3. Never wrong', 'What must never be wrong? Money and stock need transactions.'],
-            ['4. Size', 'How much, how fast, and growing how?'],
-            ['5. Owner', 'Who backs it up, monitors it, is woken by it? Can the database we have do it well enough?'],
-          ],
-          hl: 4,
-        },
-        notes: 'The first four choose the kind of store. The fifth decides whether to add one at all: someone has to run it, and the database we already have may answer the question well enough. A JSON column, a full-text index or pgvector is often that answer.',
-      },
-    ],
-  },
-  {
     chapter: 7, title: 'Source of truth',
     slides: [
       {
         title: 'One source of truth',
         term: 'Source of truth',
         define: 'The one store where a fact is written, and which wins any disagreement. Every other store holds a copy derived from it.',
-        text: 'With several stores, an order still has one home. Every other store holds a copy made from it.',
-        viz: truth(0),
-        notes: 'The realistic end state for the Orders shop: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example. Each lane is one store, and time runs left to right. In this first view only the orders database has anything: every change starts there.',
-      },
-      {
-        title: 'Copies are fed one way',
-        term: 'One-way synchronization',
-        define: 'Copies are fed from the source of truth, either by change data capture, which reads the transaction log, or by events on a queue. The copies are eventually consistent and can be rebuilt.',
-        text: 'Redis and the search index never write back. They run slightly behind, and can be rebuilt from the source.',
+        text: 'With several stores, an order still has one home. Every other store holds a copy made from it, fed one way, and never writes back.',
         refs: ['BW-06'],
-        viz: truth(1),
-        notes: 'One direction only. Each change shows up in the copies a moment later: that is the replica lag of chapter 6 again, so the same frontend advice applies. Press 3: Redis restarts and comes back empty. Nothing is lost, because it is filled again from the orders database. The reverse does not work, and chapter 8 asks for a backup answer for every store that is a source of truth. BW-06 shows how the feeding is done with queues.',
+        viz: truth(0),
+        notes: 'The realistic end state for the Orders shop: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example. Each lane is one store, and time runs left to right. In this first view only the orders database has anything: every change starts there. Press 2: each change shows up in the copies a moment later, in one direction only. They are fed either by change data capture, which reads the transaction log, or by events on a queue, and BW-06 shows the queues. The copies are eventually consistent: that is the replica lag of chapter 6 again, so the same frontend advice applies. Press 3: Redis restarts and comes back empty. Nothing is lost, because it is filled again from the orders database. The reverse does not work, and chapter 8 asks for a backup answer for every store that is a source of truth.',
       },
     ],
   },
@@ -4888,11 +4371,10 @@ GET /products/_search
 return { ch7 };
 })();
 __m["js/deck/ch8.js"] = (() => {
-// Chapter 8. How this shows up in your job (9 minutes, planned without
-// "Where to go next", which is marked skip if late).
+// Chapter 8. How this shows up in your job (9 minutes).
 //
-// Backup and restore are drawn on timelines: what is kept, how a restore is put
-// together, and what the two recovery numbers measure.
+// Backup and restore are drawn on a timeline: what is kept, and how a restore
+// is put together.
 
 const seg = (from, to, text, tone) => ({ from, to, text, tone });
 
@@ -4924,26 +4406,6 @@ const RESTORE = {
       marks: [{ at: 86, text: '3. log replayed to 14:32', align: 'right' }],
       say: 'The last full backup, then the last differential, then the log replayed to one minute before the DELETE.',
     },
-  ],
-};
-
-// ---------- The two recovery numbers ----------
-const recovery = (earlier, last, text) => ({
-  lanes: [
-    { label: 'Backups', dots: [...earlier.map((x) => ({ at: x, text: earlier.length > 1 ? '' : 'backup', tone: 'dim' })), { at: last, text: earlier.length > 1 ? 'last' : 'last backup', tone: 'soft' }] },
-    { label: 'Database', segs: [seg(0, 54, 'running'), seg(54, 80, 'down', 'bad'), seg(80, 100, 'running again')] },
-  ],
-  marks: [{ at: 54, text: 'failure' }],
-  spans: [{ from: last, to: 54, text: 'RPO: data lost', side: 'left' }, { from: 54, to: 80, text: 'RTO: time down' }],
-  say: text,
-});
-const RPO_RTO = {
-  kind: 'lanes',
-  label: 'A failure on a timeline. The time from the last backup to the failure is the data lost, the RPO. The time from the failure until the database runs again is the RTO.',
-  note: 'Each system gets its own two numbers. If nobody can state them, that is the finding.',
-  views: [
-    { label: 'A backup every night', ...recovery([6], 30, 'RPO: how much recent data may be lost. RTO: how long until the system is back.') },
-    { label: 'A log backup every 15 minutes', ...recovery([9, 16, 23, 30, 37, 44], 51, 'More frequent backups shrink the RPO. The RTO shrinks only when the restore has been practised.') },
   ],
 };
 
@@ -4996,20 +4458,12 @@ const ch8 = [
         term: 'Point-in-time restore',
         define: 'Bringing a database back to its state at a chosen moment: the last full backup, then the last differential, then log backups replayed up to that minute.',
         text: 'Someone runs a bad DELETE on Wednesday at 14:33. The database can be brought back as it was at 14:32.',
-        viz: RESTORE,
-        notes: 'First view: what is taken, all week, before anything goes wrong. A full backup is everything. A differential is what changed since the full one. The striped lane is the transaction log again, the same log that made a commit durable in chapter 3, backed up every few minutes. Press 2 for the restore: three pieces, in order, stopping one minute before the DELETE. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back. The weekly schedule on screen is an example.',
-      },
-      {
-        title: 'Two numbers to know for every system',
-        term: 'RPO and RTO',
-        define: 'Recovery point objective: how much recent data may be lost. Recovery time objective: how long recovery may take.',
-        text: 'Every database and every extra store needs its own answers.',
         points: [
-          'Azure SQL: backups are automatic, kept for days to weeks.',
-          'SQL Server: we schedule them, and we watch that they ran.',
+          'RPO, recovery point objective: how much recent data may be lost.',
+          'RTO, recovery time objective: how long recovery may take.',
         ],
-        viz: RPO_RTO,
-        notes: 'RPO is recovery point objective: "we may lose the last five minutes". RTO is recovery time objective: "we are back within one hour". The left bracket is the RPO, the right one the RTO. Press 2: with a log backup every 15 minutes the left bracket almost disappears, and the right one has not moved, because restoring takes as long as it takes. Redis, MongoDB, Cassandra and the search index each have a different answer.',
+        viz: RESTORE,
+        notes: 'First view: what is taken, all week, before anything goes wrong. A full backup is everything. A differential is what changed since the full one. The striped lane is the transaction log again, the same log that made a commit durable in chapter 3, backed up every few minutes. Press 2 for the restore: three pieces, in order, stopping one minute before the DELETE. Azure SQL takes these backups automatically and keeps them for days to weeks. On SQL Server we schedule them ourselves. A restore usually creates a new database beside the damaged one; the application is then pointed at it, or the lost rows are copied back. The weekly schedule on screen is an example. The two numbers under the text belong to every restore plan. RPO: "we may lose the last five minutes". How often backups are taken sets it, so a log backup every 15 minutes means at most 15 minutes lost. RTO: "we are back within one hour". More frequent backups do not shorten it, because restoring takes as long as it takes. Every database and every extra store needs its own two numbers, and if nobody can state them, that is the finding.',
       },
       {
         title: 'A replica is not a backup',
@@ -5045,29 +4499,16 @@ const ch8 = [
         vote: 'Which one will you check first?',
       },
       {
-        title: 'Where to go next',
-        skip: true,
-        table: {
-          rows: [
-            ['Field guide', 'Debugging commands and expert tips for every database we run.'],
-            ['Videos', '“Primary Key vs Secondary Key” and “backend leaking Postgres database connections”'],
-            ['Practice', 'SQL Noir and SQL Murder Mystery: detective cases solved with queries'],
-            ['Next session', 'BW-06, Architecture Design: caching, queues and scaling the services around this data'],
-          ],
-        },
-        notes: 'Say when and where the field guide will be shared. It also holds the three topics cut for time: isolation levels, SQL Server against PostgreSQL, and covering indexes.',
-      },
-      {
         kind: 'checkpoint', title: 'The full map',
         know: 'The case is closed. You can read a database design and explain why a query is slow.',
         nextLabel: 'Next session',
         next: 'BW-06: how the services around this data fit together.',
-        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes, without "Where to go next". No minutes are spare: leave out slides marked skip if late to make room for questions.',
+        notes: 'Planned clock: 2:30, the hard stop. This chapter is planned at 9 minutes. The plan has no spare minutes: time for questions comes from chapters that finish early.',
       },
       {
         kind: 'statement', title: 'Questions',
         text: 'The demo database stays up: ask for any query, plan or lock you want to see.',
-        notes: 'Spare time. Extra demo scripts ready to run: X5 blocking with three windows, X6 row version, X7 deadlock, X8 Query Store.',
+        notes: 'Spare time. Extra demo scripts ready to run: X5 blocking with three windows, X6 row version, X7 deadlock, X8 Query Store. For practice after the session: SQL Noir and SQL Murder Mystery, detective cases solved with queries.',
       },
     ],
   },

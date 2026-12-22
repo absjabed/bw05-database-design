@@ -2,12 +2,12 @@
 //
 // The pictures are rows of data: one table with its rules, two tables joined
 // by a key, four tables walked from one order, what each SQL move does to six
-// rows, the top five customers as bars, the SSMS window, and two slides on
+// rows, the top five customers as bars, two slides on
 // joins (what each join type returns, and NULL),
 // four queries that take two steps (HAVING, a subquery, a CTE, UNION), and
 // one example each of a view, a stored procedure and a trigger.
 
-import { CASE, DEMO, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } from './case.js';
+import { CASE, MEASURED, CUSTOMERS, ORDERS, ORDERS_HEAD, PRODUCTS, LINES, fmt, code, lit } from './case.js';
 
 const cell = (t, tone, sub) => ({ t, tone, sub });
 
@@ -144,28 +144,6 @@ const TOP = {
   rows: TOP_FIVE.map(([id, n], i) => ({ label: `Customer ${id}`, value: n, tone: i === 0 ? 'accent' : '' })),
   say: 'Every other customer holds 48 to 50 orders.',
   note: MEASURED,
-};
-
-// ---------- The SSMS window ----------
-const SSMS = {
-  kind: 'window',
-  toolbar: ['New Query', 'Execute · F5', 'Include Actual Execution Plan · Ctrl+M'],
-  tree: ['BW05Demo', '  Tables', '    dbo.Customers', '    dbo.Orders', '      Columns', '      Keys', '      Indexes', '    dbo.OrderLines', '  Views', '  Programmability'],
-  query: 'SELECT OrderId, OrderDate, TotalAmount\nFROM dbo.Orders\nWHERE CustomerId = 4242;',
-  tabs: ['Results', 'Messages'],
-  out: [
-    'OrderId    OrderDate    TotalAmount\n  …          …            …\n  …          …            …',
-    `(${CASE.ordinary} rows affected)\nTable 'Orders'. Scan count 1, logical reads ${DEMO.scanReads}`,
-    'The plan is drawn here after the next query runs.',
-  ],
-  label: 'The SSMS window in five parts: the Object Explorer tree on the left, the query window, the Results and Messages tabs under it, and the execution plan button on the toolbar.',
-  views: [
-    { label: '1. Object Explorer', lit: 'tree', say: 'The tree on the left: databases, tables, columns, keys and indexes.' },
-    { label: '2. Query window', lit: 'query', say: 'Where the SQL is. Select one statement, press F5, and only that runs.' },
-    { label: '3. Results', lit: 'out', tab: 0, say: 'The rows that came back, as a grid.' },
-    { label: '4. Messages', lit: 'out', tab: 1, say: 'Row counts, errors, and how many pages the query read.' },
-    { label: '5. Plan button', lit: 'bar:2', tabs: ['Results', 'Messages', 'Execution plan'], tab: 2, say: 'Shows the route the database took. Press it once, then run a query.' },
-  ],
 };
 
 // ---------- Join types: the same two tables, five results ----------
@@ -504,17 +482,6 @@ ORDER BY OrderCount DESC;`,
         },
         viz: TOP,
         notes: `Fallback for L1 if SSMS did not cooperate. Pause here either way, because this is the clue of the chapter. The bars are the real result from the demo database: every other customer holds 48 to 50 orders (customer 4242, used in chapter 4, holds ${CASE.ordinary}); customer 7 holds ${fmt(CASE.bigCustomer)}. Do not explain yet why that matters. It comes back as the large customer in chapter 4 and as the hot shard in chapter 6. The other three queries are in the script for anyone who wants to run them later.`,
-      },
-    ],
-  },
-  {
-    chapter: 1, title: 'SSMS in one picture',
-    slides: [
-      {
-        title: 'Five places to look in SSMS',
-        text: 'PostgreSQL runs almost the same SQL. Its tool, pgAdmin, has the same five places.',
-        viz: SSMS,
-        notes: 'Keys 1 to 5 light the five places; point at the same ones on the real SSMS window if it is still on screen. The button is "Include Actual Execution Plan" on the toolbar, Ctrl+M. Nothing happens when it is pressed: the plan appears as a third tab with the next query that runs. The Messages text is what L3 prints in chapter 4. Messages and the plan button are used there. PostgreSQL: the same four moves in almost the same SQL, with psql or pgAdmin in place of SSMS. No detour here; the handout lists the differences.',
       },
     ],
   },

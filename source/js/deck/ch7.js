@@ -2,7 +2,7 @@
 //
 // Search is shown on the data itself: a sorted list, a list of words, a map of
 // meanings. The choice of a database starts from seven things the Orders shop
-// has to do, and each of the six stores is shown with a sample of its data.
+// has to do, then shows how many stores a system really runs.
 
 const c = (s) => `<code>${s}</code>`;
 
@@ -114,10 +114,6 @@ const GROWTH = {
   say: 'Each stage adds one store, for one reason.',
   note: 'Stack Overflow, one of the busiest developer sites, has served from three: SQL Server, Redis and Elasticsearch.',
 };
-
-// ---------- Six stores: a sample of the data, then three facts ----------
-const tab = (label) => ({ group: 'stores', label });
-const facts = (fits, wrong, tip, note) => ({ rows: [['Fits', fits], ['Wrong pick', wrong], ['Tip', tip]], ...(note ? { note } : {}) });
 
 // ---------- The same table, read by row and by column ----------
 const ORDERS_GRID = {
@@ -241,147 +237,6 @@ export const ch7 = [
     ],
   },
   {
-    chapter: 7, title: 'Six stores',
-    slides: [
-      {
-        title: 'SQL Server, Azure SQL: start here',
-        term: 'Relational database',
-        define: 'Tables, keys, SQL and ACID transactions. Also written RDBMS. The default choice for business data.',
-        text: 'Six stores we run, each in a system where it fits. Most systems need only this first one.',
-        tab: tab('Relational'),
-        code: {
-          title: 'What the data looks like: related tables, changed together', lang: 'sql',
-          text: `
-BEGIN TRANSACTION;
-  INSERT INTO Orders (OrderId, CustomerId, Total)
-  VALUES (1001, 42, 1250.00);
-  UPDATE Stock SET Qty = Qty - 1
-  WHERE ProductId = 7 AND Qty > 0;
-COMMIT;`,
-        },
-        table: facts(
-          'Orders, billing, bookings, HR or ERP: anything with money and related records.',
-          'Keeping logs or click events for ever in the same database.',
-          'Measure page reads, not seconds. Keep Query Store on.',
-        ),
-        notes: 'Six slides, about 45 seconds each: a sample of the data, where it fits, the wrong pick, one tip. The tabs above the sample jump between them. They are six different systems; no single product here runs all six. Where a project of our own uses a store, name it in place of the generic example. This first one is Act 1 on one slide. The longer list of tips for every store is in the field guide handout, part B.',
-      },
-      {
-        title: 'Redis: fast, and allowed to forget',
-        term: 'In-memory key-value store',
-        define: 'Data is kept in memory and fetched by one key. Extremely fast, with expiry built in. Used as a cache, for sessions and for counters.',
-        text: 'What needs an answer in under a millisecond, and can be lost without harm?',
-        refs: ['BW-03'],
-        tab: tab('Redis'),
-        code: {
-          title: 'What the data looks like: a key, a value, an expiry', lang: 'sh',
-          text: `
-SET login-code:42 "918273" EX 300    # gone after 300 seconds
-GET login-code:42                    # "918273"
-INCR calls:42:14:32                  # 17 calls this minute`,
-        },
-        table: facts(
-          'Login codes that expire in five minutes, sessions, API rate limiting, “drivers near me”.',
-          'The only copy of anything that matters: a restart can empty it.',
-          `Give every key an expiry. Never run ${c('KEYS *')} in production: one slow command blocks everyone.`,
-        ),
-        notes: 'Rate limiting was in BW-03. The headline is the whole design: it is fast because the data is in memory, and what is in memory can vanish on a restart. Redis runs one command at a time, which is why one slow command blocks everyone. Caching strategies belong to BW-06. Handout: SCAN in place of KEYS; a memory limit and an eviction policy chosen on purpose.',
-      },
-      {
-        title: 'MongoDB: one document, any shape',
-        term: 'Document database',
-        define: 'Stores each record as one JSON-like document, and documents in one collection may have different fields. One of the NoSQL families.',
-        text: 'What if each record has its own shape, and is read whole?',
-        tab: tab('MongoDB'),
-        code: {
-          title: 'What the data looks like: two products, different fields', lang: 'js',
-          text: `
-{ _id: 7,  name: "Thermal mug", price: 18.5,
-  capacityMl: 450, lid: "screw" }
-
-{ _id: 12, name: "Rain jacket", price: 64.0,
-  sizes: ["S", "M", "L"], waterproof: true }`,
-        },
-        table: facts(
-          'A catalogue where a mug and a jacket have different fields. Forms that all differ. Content management.',
-          'Heavily related data that needs reports across many collections.',
-          `Store together what is read together. Use ${c('explain()')} and look for a collection scan.`,
-        ),
-        notes: 'A mug has a capacity and a jacket has sizes. In tables that is many empty columns or many small tables; a document simply holds the fields it has. The wrong pick is the mirror image: data that is mostly relationships. explain() is the execution plan from chapter 4 under another name, and a collection scan is the table scan. From chapter 6: it can spread data across machines by a shard key.',
-      },
-      {
-        title: 'Cassandra: built for endless writes',
-        term: 'Wide-column database',
-        define: 'Rows are grouped by a partition key and spread over many machines. Built for very high write volume, read back by key.',
-        text: 'What if writes never stop, and every read goes by one key?',
-        tab: tab('Cassandra'),
-        code: {
-          title: 'What the data looks like: one table for one question', lang: 'sql', hl: [5],
-          text: `
-CREATE TABLE van_positions (
-  van_id int,
-  at     timestamp,
-  lat    double,  lon double,
-  PRIMARY KEY (van_id, at)     -- one van together, sorted by time
-) WITH CLUSTERING ORDER BY (at DESC);
-
-SELECT * FROM van_positions WHERE van_id = 12 LIMIT 100;`,
-        },
-        table: facts(
-          'Chat history, delivery tracking pings, sensor readings, audit trails.',
-          'Small data, ad hoc reports, anything that needs joins.',
-          `One table per query. Keep partitions bounded. Needing ${c('ALLOW FILTERING')} means the table is wrong.`,
-          'Discord kept billions of messages in it.',
-        ),
-        notes: 'The highlighted line is the design: all positions of one van are stored together, newest first, so "the last 100 positions of van 12" is one read from one place. Discord: its 2017 engineering post; it has since moved to another store of the same family, so "kept" is deliberate. From chapter 6: every node accepts writes and there is no single primary. A table is designed backwards from the one query it serves, and the partition key decides where a row lives. ALLOW FILTERING is Cassandra warning that it must read across partitions: the full scan of chapter 4.',
-      },
-      {
-        title: 'Vector search: Pinecone is one of several',
-        term: 'Vector database',
-        define: 'Stores embeddings and finds the nearest ones to a query. It can be a dedicated service or an extension of a relational database.',
-        text: 'What is nearest in meaning? PostgreSQL (with pgvector) and Azure SQL hold vectors too.',
-        tab: tab('Vector'),
-        code: {
-          title: 'What a query looks like: pgvector inside PostgreSQL', lang: 'sql', hl: [2],
-          text: `
-SELECT name
-FROM products
-ORDER BY embedding <=> $1    -- $1: the question, as numbers
-LIMIT 3;`,
-        },
-        table: facts(
-          '“Ask our documents” assistants for support or HR policy. Duplicate tickets. Search by meaning.',
-          'Exact lookups and filters. Being the home of the documents themselves.',
-          'Already on PostgreSQL with up to a few million vectors? pgvector keeps data and vectors in one database.',
-          'A dedicated service such as Pinecone earns its place at larger scale, or when nobody should have to run it.',
-        ),
-        notes: 'The map of meanings from the start of this chapter, as a query. The highlighted line sorts products by distance from the question and keeps the nearest three. pgvector is an extension to PostgreSQL; it has to be installed. The tip is in two parts: the last row says when the database we already run is enough, and the line under the table says when a dedicated service earns its place. The documents themselves live elsewhere; the vector store holds the numbers and a pointer back. Handout: use the same embedding model for writing and for querying.',
-      },
-      {
-        title: 'Search engine: a copy that ranks',
-        term: 'Search engine',
-        define: 'A store built on inverted indexes that returns the best matches first, with typo tolerance and word stems.',
-        text: 'Which products contain these words, best match first, typos forgiven? Elasticsearch and OpenSearch.',
-        tab: tab('Search engine'),
-        code: {
-          title: 'What a query looks like: a search with a typo in it', lang: 'js', hl: [3],
-          text: `
-GET /products/_search
-{ "query": { "match": { "name": {
-    "query": "wireles mouse",
-    "fuzziness": "AUTO"
-} } } }`,
-        },
-        table: facts(
-          'Product or site search with typos and ranking. Log search.',
-          'The source of truth: it is fed from the main database and runs slightly behind.',
-          `Deep paging is slow there too, for the same reason as ${c('OFFSET')}.`,
-        ),
-        notes: 'The index of words from the start of this chapter, grown into a product. The highlighted line has a typo, and the search still finds the wireless mouse. It is always fed from the main database, so it runs slightly behind and can be rebuilt from it. Deep paging has the OFFSET problem from chapter 4: everything before the page is read and thrown away. Handout: field mappings are decided up front, and changing them means re-indexing. That was the last of the six.',
-      },
-    ],
-  },
-  {
     chapter: 7, title: 'OLTP and OLAP',
     slides: [
       {
@@ -414,63 +269,16 @@ GET /products/_search
     ],
   },
   {
-    chapter: 7, title: 'Further afield',
-    slides: [
-      {
-        title: 'The same idea, further afield',
-        skip: true,
-        text: 'One line each. The layout still follows the question.',
-        table: {
-          rows: [
-            ['Server metrics and logs', 'A time series store and a log store: Prometheus, Loki, the ELK stack. DevOps run these already.'],
-            ['Apps that work offline', 'SQLite on the phone, IndexedDB in the browser. Syncing later brings back two edits to one record.'],
-            ['Managed cloud versions', 'Cosmos DB, DynamoDB, Firestore: the same families, run for us.'],
-            ['Who is connected to whom', 'A graph database.'],
-          ],
-        },
-        notes: 'One line each, under a minute in total. Skip if late. A time series store keeps numbers over time. Loki indexes the labels and leaves the log text alone; Elasticsearch, in the ELK stack, indexes the text. Two edits to one record is the chapter 3 problem again.',
-      },
-    ],
-  },
-  {
-    chapter: 7, title: 'Before adding a database',
-    slides: [
-      {
-        title: 'Five questions before adding a database',
-        text: 'Each extra store is one more thing to secure, back up and monitor.',
-        table: {
-          rows: [
-            ['1. Shape', 'Related records, documents, key and value, events in time order, text, or meaning?'],
-            ['2. Questions', 'Which will be asked, and are they known in advance?'],
-            ['3. Never wrong', 'What must never be wrong? Money and stock need transactions.'],
-            ['4. Size', 'How much, how fast, and growing how?'],
-            ['5. Owner', 'Who backs it up, monitors it, is woken by it? Can the database we have do it well enough?'],
-          ],
-          hl: 4,
-        },
-        notes: 'The first four choose the kind of store. The fifth decides whether to add one at all: someone has to run it, and the database we already have may answer the question well enough. A JSON column, a full-text index or pgvector is often that answer.',
-      },
-    ],
-  },
-  {
     chapter: 7, title: 'Source of truth',
     slides: [
       {
         title: 'One source of truth',
         term: 'Source of truth',
         define: 'The one store where a fact is written, and which wins any disagreement. Every other store holds a copy derived from it.',
-        text: 'With several stores, an order still has one home. Every other store holds a copy made from it.',
-        viz: truth(0),
-        notes: 'The realistic end state for the Orders shop: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example. Each lane is one store, and time runs left to right. In this first view only the orders database has anything: every change starts there.',
-      },
-      {
-        title: 'Copies are fed one way',
-        term: 'One-way synchronization',
-        define: 'Copies are fed from the source of truth, either by change data capture, which reads the transaction log, or by events on a queue. The copies are eventually consistent and can be rebuilt.',
-        text: 'Redis and the search index never write back. They run slightly behind, and can be rebuilt from the source.',
+        text: 'With several stores, an order still has one home. Every other store holds a copy made from it, fed one way, and never writes back.',
         refs: ['BW-06'],
-        viz: truth(1),
-        notes: 'One direction only. Each change shows up in the copies a moment later: that is the replica lag of chapter 6 again, so the same frontend advice applies. Press 3: Redis restarts and comes back empty. Nothing is lost, because it is filled again from the orders database. The reverse does not work, and chapter 8 asks for a backup answer for every store that is a source of truth. BW-06 shows how the feeding is done with queues.',
+        viz: truth(0),
+        notes: 'The realistic end state for the Orders shop: the orders database, with Redis and a search index beside it. Three stores, as in the Stack Overflow example. Each lane is one store, and time runs left to right. In this first view only the orders database has anything: every change starts there. Press 2: each change shows up in the copies a moment later, in one direction only. They are fed either by change data capture, which reads the transaction log, or by events on a queue, and BW-06 shows the queues. The copies are eventually consistent: that is the replica lag of chapter 6 again, so the same frontend advice applies. Press 3: Redis restarts and comes back empty. Nothing is lost, because it is filled again from the orders database. The reverse does not work, and chapter 8 asks for a backup answer for every store that is a source of truth.',
       },
     ],
   },

@@ -44,7 +44,7 @@ Clock times are minutes after the start: add them to the real start time before 
 | # | Chapter | Slides | First slide | Must end at | Orders table |
 |---|---|---|---|---|---|
 ${DECK.chapters.map((c) => { const mine = of(c.n); return `| ${c.n} | ${c.title} | ${mine.length} | ${mine[0]?.n ?? ''} | ${c.ends} | ${c.rows || ''} |${c.n === 4 ? `\n| | Break, 10 minutes | | | ${later(c.ends, 10)} | |` : ''}`; }).join('\n')}
-| | ${spare > 0 ? `Spare time and questions, ${spare} min` : 'No spare time: skip slides to make room for questions'} | | | 2:30 | |
+| | ${spare > 0 ? `Spare time and questions, ${spare} min` : 'No spare time in the plan: questions come out of chapter time'} | | | 2:30 | |
 
 ## What each chapter checks
 
@@ -54,7 +54,7 @@ Shown on the slide that closes the chapter before, and above the title of the ch
 |---|---|
 ${DECK.chapters.filter((c) => c.question).map((c) => `| ${c.n} | ${c.question} |`).join('\n')}
 
-If a chapter ends late, drop the "skip if late" slides first, then shorten chapter 7's store slides to their headlines.
+If a chapter ends late: on the pictures with buttons, show one or two views and move on, and keep the extra demo scripts for the questions at the end.
 
 ## Live in SSMS
 
