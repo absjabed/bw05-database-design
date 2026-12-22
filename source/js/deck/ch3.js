@@ -314,7 +314,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
         term: 'Concurrency: race condition',
         define: 'Concurrency: several transactions run at the same moment. A race condition: the result depends on which one happens to go first.',
         text: 'Two checkout requests arrive in the same second.',
-        live: 'L2-buyer-A.sql · L2-buyer-B.sql',
+        live: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 1',
         viz: race(0),
         notes: 'LIVE L2, part one. Read the picture left to right: one lane per buyer, and the stock row under them. Then switch to SSMS: two query windows side by side, A on the left, B on the right. Run reset first if unsure. Follow the step order in the scripts: A1, B1, A2, B2. Come back here after the result. If it does not work within 30 seconds, step through these four slides.',
       },
@@ -342,6 +342,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'Fix one: notice the clash',
+        script: 'X6-row-version.sql', steps: 'whole file', expect: 'Select nothing and press F5. Step 3 changes 0 rows and prints Conflict.',
         term: 'Optimistic locking',
         define: 'Also called optimistic concurrency. Take no lock. Keep a version on the row and update only if the version is still the one that was read. If someone else changed the row first, nothing is updated and the caller is told.',
         text: 'A version stamp changes on every update. B’s update finds a new stamp and changes nothing.',
@@ -373,7 +374,7 @@ catch (DbUpdateConcurrencyException)
         term: 'Pessimistic locking',
         define: 'Lock the row while reading it, so nobody else can change it until the transaction ends. Others wait their turn.',
         text: 'A takes an update lock when it reads. B waits until A commits, then sees 0.',
-        live: 'L2, part two',
+        live: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 2',
         viz: fix(1),
         code: { text: `
 SELECT Qty FROM Stock WITH (UPDLOCK, ROWLOCK)
@@ -382,6 +383,7 @@ WHERE ProductId = 1001;` },
       },
       {
         title: 'Often the best fix: one statement',
+        script: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 3', expect: 'Same two windows. Nobody waits, there is one sale, and B gets Sold out.',
         term: 'Atomic update',
         define: 'Check and change in a single statement. The lock lasts for that one statement, so there is no gap between reading and writing.',
         text: 'No gap between reading and writing to fall into. Then check that one row changed.',
@@ -428,6 +430,7 @@ WHERE ProductId = 1001 AND Qty > 0;
       },
       {
         title: 'One long job can queue a whole site',
+        script: 'X5-blocking.sql', steps: 'three windows', expect: 'Copy the WINDOW 2 and WINDOW 3 blocks into two new windows first. Window 2 hangs, and window 3 names window 1 as the blocker.',
         term: 'Blocking and lock escalation',
         define: 'Blocking: a transaction waits for a lock that another one holds. Lock escalation: when one statement holds thousands of row locks, SQL Server may replace them with a single table lock. The head blocker is the first in the queue that is not itself waiting.',
         text: 'The archive job marks thousands of old orders in one UPDATE. The job is the head blocker, and everything behind it is a symptom.',
@@ -459,6 +462,7 @@ WHERE ProductId = 1001 AND Qty > 0;
     slides: [
       {
         title: 'Deadlock: each holds what the other wants',
+        script: 'X7-deadlock-A.sql · X7-deadlock-B.sql', steps: 'A1, B1, A2, B2', expect: 'Two windows side by side. B2 fails with error 1205 after about 4 seconds, then A2 finishes.',
         term: 'Deadlock',
         define: 'Two transactions each hold a lock the other needs, so neither can continue. Ordinary blocking ends when the blocker commits. A deadlock never ends by itself.',
         text: 'A holds row 1 and wants row 2. B holds row 2 and wants row 1.',

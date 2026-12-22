@@ -27,6 +27,7 @@ const rows = (list, cells) => list.map((s) => `| ${cells(s).join(' | ')} |`).joi
 const minutes = (clock) => { const [h, m] = clock.split(':').map(Number); return h * 60 + m; };
 const spare = 150 - minutes(DECK.chapters.at(-1).ends);
 const live = slides.filter((s) => s.slide.live);
+const extras = slides.filter((s) => s.slide.script);
 const votes = slides.filter((s) => s.slide.vote);
 const skips = slides.filter((s) => s.slide.skip);
 const cards = slides.filter((s) => s.slide.board?.fresh);
@@ -57,11 +58,21 @@ If a chapter ends late, drop the "skip if late" slides first, then shorten chapt
 
 ## Live in SSMS
 
-| Slide | Script | Slide title |
-|---|---|---|
-${rows(live, (s) => [s.n, `\`${s.slide.live}\``, plain(s.slide.title)])}
+These are in the planned time. Each of these slides shows the file name above its title.
+
+| Slide | Script | Steps | Slide title |
+|---|---|---|---|
+${rows(live, (s) => [s.n, `\`${s.slide.live}\``, s.slide.steps || '', plain(s.slide.title)])}
 
 Rule: if a live moment does not work within 30 seconds, go to the next slide, which shows the result.
+
+## Extra scripts, not in the planned time
+
+Run one only if there is time or someone asks to see it. Each of these slides names its script in small print under the words, and the speaker notes repeat this line.
+
+| Slide | Script | Steps | Before, and what to expect | Slide title |
+|---|---|---|---|---|
+${rows(extras, (s) => [s.n, `\`${s.slide.script}\``, s.slide.steps || '', s.slide.expect || '', plain(s.slide.title)])}
 
 ## Chat votes
 

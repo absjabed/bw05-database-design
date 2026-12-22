@@ -58,6 +58,10 @@ npx serve source
 
 Then open `/deck.html`. The packed single file is rebuilt from `source/` with the packing script of the tool this was built with; if you only change words, editing a chapter file and repacking is all there is to it.
 
+## Demo scripts
+
+The session has a demo database with SQL scripts for SSMS. A slide that goes with a script names the file and the steps to run. The four planned live moments show it above the title ("Live in SSMS"). Extra scripts, which are run only if there is time or someone asks, are named in small print under the words ("Demo script"). The speaker notes of those slides start with the same line and say what the steps return, and `run-sheet.md` lists all of them. The demo database and its scripts are not in this repository.
+
 ## Numbers
 
 Page-read counts on the slides were measured on the session's demo database (SQL Server 2022, five million orders). The SQL on the join, NULL, HAVING, subquery, CTE, UNION, view, stored procedure and trigger slides was run on SQL Server 2022, and the rows shown are what came back. The pool size of 100 and the wait of 15 seconds are the .NET defaults; the traffic on that slide is an example, and the slide says so. The case file itself is a made-up story: its response times (2 ms, 40 ms, 9 s) are not measurements. The replica lag is drawn wide so that it can be seen, the staircase of scaling steps shows the order of cost only, and the EF Core log output is what EF Core is expected to print; those slides say so on screen. The weekly backup schedule and the map of meanings are examples. So are the sample rows in Act 1 (six orders, three customers, two products, and the three coupons of the join slides), the execution plan written as a table, and the ten requests on the slide that compares a slow query with blocking.

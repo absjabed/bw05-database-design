@@ -654,9 +654,14 @@ kbd { font: 560 11px var(--font-mono); padding: 1px 5px; border: 1px solid var(-
 .page__q b { display: block; margin-bottom: 0.3em; font-size: clamp(10px, 0.78vw, 13px); font-weight: 720; letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent-ink); }
 .page code, .cp code, .tbl code, .card code { padding: 1px 5px; border-radius: 5px; background: var(--paper-sunk); font: 560 0.88em var(--font-mono); letter-spacing: -0.01em; }
 .ref { display: inline-block; margin-left: 0.8em; padding: 0.1em 0.55em; border: 1px solid var(--line-strong); border-radius: 6px; font: 650 0.92em var(--font-mono); letter-spacing: 0; color: var(--ink-3); }
-.page__live { display: inline-flex; align-items: center; gap: 0.65em; margin: 0 0 1.1em; padding: 0.4em 0.9em; border-radius: 99px; background: var(--ink); color: var(--paper); font-size: clamp(11px, 0.92vw, 15px); font-weight: 720; letter-spacing: 0.07em; text-transform: uppercase; }
+.page__live { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.1em 0.65em; margin: 0 0 1.1em; padding: 0.4em 0.9em; border-radius: 1.3em; background: var(--ink); color: var(--paper); font-size: clamp(11px, 0.92vw, 15px); font-weight: 720; letter-spacing: 0.07em; text-transform: uppercase; }
 .page__live i { width: 0.62em; height: 0.62em; border-radius: 50%; background: var(--accent); animation: pulse 1.5s ease-in-out infinite; }
 .page__live code { padding: 0; background: none; font: 600 0.95em var(--font-mono); letter-spacing: 0; text-transform: none; opacity: 0.78; }
+.page__live span { font-weight: 620; letter-spacing: 0.03em; text-transform: none; opacity: 0.78; }
+/* A demo script that goes with the slide but is not a planned live moment: small print under the words. */
+.page__script { margin: 1.1em 0 0; font-size: clamp(11px, 0.9vw, 15px); color: var(--ink-3); }
+.page__script b { margin-right: 0.7em; font-size: 0.86em; font-weight: 720; letter-spacing: 0.09em; text-transform: uppercase; }
+.page__script code { margin-right: 0.6em; padding: 0.12em 0.5em; border: 1px solid var(--line-strong); border-radius: 6px; background: none; font: 600 0.95em var(--font-mono); color: var(--ink-2); }
 .page__vote { margin: 1.1em 0 0; max-width: 34ch; padding: 0.7em 0.95em; border: 1.5px dashed var(--accent); border-radius: 14px; font-size: clamp(14px, 1.2vw, 21px); line-height: 1.3; color: var(--ink); }
 .page__vote b { display: block; margin-bottom: 0.25em; font-size: 0.66em; letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent-ink); }
 .page__aside { margin: 1.1em 0 0; max-width: 36ch; font-size: clamp(13px, 1.08vw, 19px); font-style: italic; line-height: 1.35; color: var(--ink-3); }
@@ -1840,7 +1845,7 @@ ALTER TABLE Orders ADD FOREIGN KEY (CustomerId)
         term: 'SQL: WHERE, JOIN, GROUP BY',
         define: 'SQL states the result wanted, not the steps to get it. WHERE keeps the rows that match, JOIN follows a key into another table, GROUP BY folds rows into one line per group, ORDER BY sorts.',
         text: 'Each query asks the data one question.',
-        live: 'L1-tour.sql',
+        live: 'L1-tour.sql', steps: 'steps 1 to 4',
         viz: TOUR,
         aside: `${code('SELECT *')} is the reply-all of SQL: everyone gets everything, and nobody asked for it.`,
         notes: `LIVE L1. First show the four moves on the six sample rows with keys 1 to 4, then switch to SSMS and open L1-tour.sql. Say once that the demo database is a copy of December’s data: five million orders. The counter at the top follows the story of the table growing, so it still reads 1K here. Select one query at a time and press F5; read its question aloud first. The live filter uses 27 November, which has 2,763 orders. Before the third query, ask the chat to guess how many orders the busiest customer has. The answer, ${fmt(CASE.bigCustomer)}, is the clue to keep: it returns in chapters 4 and 6. The joke is optional: it fits when you point out that these queries name the columns they want. If SSMS does not answer within 30 seconds, go to the next slide, which shows the third query and its result.`,
@@ -1879,6 +1884,7 @@ ORDER BY OrderCount DESC;`,
     slides: [
       {
         title: 'The join type decides which rows come back',
+        script: 'X9-small-examples.sql', steps: 'part 1, step 1', expect: 'Run step 0 of part 1 first. It works in tempdb, so the demo database is not touched. The five joins return 2, 3, 3, 4 and 9 rows.',
         term: 'Join types: inner, outer, cross',
         define: 'An inner join returns only the pairs of rows that match. An outer join (left, right or full) also keeps the rows that have no match and fills the missing side with NULL. A cross join pairs every row with every row.',
         text: 'The tour used the plain join, which is an inner join. The types differ in what happens to a row with no match.',
@@ -1887,6 +1893,7 @@ ORDER BY OrderCount DESC;`,
       },
       {
         title: 'A join can count a row twice',
+        script: 'X9-small-examples.sql', steps: 'part 1, step 2', expect: 'Run step 0 of part 1 first. It works in tempdb, so the demo database is not touched. 125.00 after the join, 91.50 without it.',
         term: 'Join fan-out',
         define: 'A join to the many side of a relationship returns the row once per match. Sums and counts taken after the join then count it several times.',
         text: 'An order joined to its lines comes back once per line. A total taken after the join counts it once per line as well.',
@@ -1900,6 +1907,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
       },
       {
         title: 'NULL means unknown',
+        script: 'X9-small-examples.sql', steps: 'part 1, step 3', expect: 'Run step 0 of part 1 first. It works in tempdb, so the demo database is not touched. The five tests return 1003, then 1005, then no rows, then 1004, then 2 and 3.',
         term: 'NULL: three-valued logic',
         define: 'NULL marks a missing value. A comparison with NULL is neither true nor false: it is unknown, and WHERE keeps only the rows where the test is true. Test for a missing value with IS NULL.',
         text: 'Order 1004 has no coupon, so its CouponId is NULL: a missing value. Comparing anything with it gives unknown.',
@@ -1913,6 +1921,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
     slides: [
       {
         title: 'Some questions need two steps',
+        script: 'X9-small-examples.sql', steps: 'part 2, steps 1 to 3', expect: 'Run step 0 of part 2 first. It works in tempdb, so the demo database is not touched. Two groups, then the two orders above 309.92, then five stacked rows.',
         term: 'HAVING, subquery, UNION',
         define: 'HAVING filters groups after GROUP BY. A subquery is a query used inside another query. UNION stacks the rows of two queries into one result.',
         text: 'The four moves of the tour answer a question in one step. These three build an answer out of another answer.',
@@ -1921,6 +1930,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
       },
       {
         title: 'A CTE can be one step, a chain or a loop',
+        script: 'X9-small-examples.sql', steps: 'part 2, steps 4 to 6', expect: 'Run step 0 of part 2 first. It works in tempdb, so the demo database is not touched. Three customers by spend, then 42 with 1730.00, then four categories with their depth.',
         term: 'CTE: basic, chained, recursive',
         define: 'A CTE (common table expression) is a query given a name with WITH, for one statement. Several can be chained in one WITH, each reading the ones above it. A recursive CTE reads its own result, round after round, which is how SQL walks a tree.',
         text: 'WITH gives a step a name. One statement can hold one step, several in a row, or one that repeats on its own result.',
@@ -1934,6 +1944,7 @@ JOIN OrderLines AS l ON l.OrderId = o.OrderId;` },
     slides: [
       {
         title: 'A database also stores queries and code',
+        script: 'X9-small-examples.sql', steps: 'part 2, steps 7 to 9', expect: 'Run step 0 of part 2 first. It works in tempdb, so the demo database is not touched. Three orders of Kazi Traders, then order 1004 with coupon 3, then one row in PriceHistory.',
         term: 'Views, stored procedures, triggers',
         define: 'A view is a saved SELECT that is read like a table. A stored procedure is named SQL that the application calls with parameters. A trigger is SQL that the database runs by itself when rows of a table are inserted, updated or deleted.',
         text: 'Tables hold the data. These three hold a query or code, and SSMS lists them in the same tree as the tables.',
@@ -2825,7 +2836,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
         term: 'Concurrency: race condition',
         define: 'Concurrency: several transactions run at the same moment. A race condition: the result depends on which one happens to go first.',
         text: 'Two checkout requests arrive in the same second.',
-        live: 'L2-buyer-A.sql · L2-buyer-B.sql',
+        live: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 1',
         viz: race(0),
         notes: 'LIVE L2, part one. Read the picture left to right: one lane per buyer, and the stock row under them. Then switch to SSMS: two query windows side by side, A on the left, B on the right. Run reset first if unsure. Follow the step order in the scripts: A1, B1, A2, B2. Come back here after the result. If it does not work within 30 seconds, step through these four slides.',
       },
@@ -2853,6 +2864,7 @@ COMMIT;      -- or ROLLBACK: none of it happened`,
       },
       {
         title: 'Fix one: notice the clash',
+        script: 'X6-row-version.sql', steps: 'whole file', expect: 'Select nothing and press F5. Step 3 changes 0 rows and prints Conflict.',
         term: 'Optimistic locking',
         define: 'Also called optimistic concurrency. Take no lock. Keep a version on the row and update only if the version is still the one that was read. If someone else changed the row first, nothing is updated and the caller is told.',
         text: 'A version stamp changes on every update. B’s update finds a new stamp and changes nothing.',
@@ -2884,7 +2896,7 @@ catch (DbUpdateConcurrencyException)
         term: 'Pessimistic locking',
         define: 'Lock the row while reading it, so nobody else can change it until the transaction ends. Others wait their turn.',
         text: 'A takes an update lock when it reads. B waits until A commits, then sees 0.',
-        live: 'L2, part two',
+        live: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 2',
         viz: fix(1),
         code: { text: `
 SELECT Qty FROM Stock WITH (UPDLOCK, ROWLOCK)
@@ -2893,6 +2905,7 @@ WHERE ProductId = 1001;` },
       },
       {
         title: 'Often the best fix: one statement',
+        script: 'L2-buyer-A.sql · L2-buyer-B.sql', steps: 'part 3', expect: 'Same two windows. Nobody waits, there is one sale, and B gets Sold out.',
         term: 'Atomic update',
         define: 'Check and change in a single statement. The lock lasts for that one statement, so there is no gap between reading and writing.',
         text: 'No gap between reading and writing to fall into. Then check that one row changed.',
@@ -2939,6 +2952,7 @@ WHERE ProductId = 1001 AND Qty > 0;
       },
       {
         title: 'One long job can queue a whole site',
+        script: 'X5-blocking.sql', steps: 'three windows', expect: 'Copy the WINDOW 2 and WINDOW 3 blocks into two new windows first. Window 2 hangs, and window 3 names window 1 as the blocker.',
         term: 'Blocking and lock escalation',
         define: 'Blocking: a transaction waits for a lock that another one holds. Lock escalation: when one statement holds thousands of row locks, SQL Server may replace them with a single table lock. The head blocker is the first in the queue that is not itself waiting.',
         text: 'The archive job marks thousands of old orders in one UPDATE. The job is the head blocker, and everything behind it is a symptom.',
@@ -2970,6 +2984,7 @@ WHERE ProductId = 1001 AND Qty > 0;
     slides: [
       {
         title: 'Deadlock: each holds what the other wants',
+        script: 'X7-deadlock-A.sql · X7-deadlock-B.sql', steps: 'A1, B1, A2, B2', expect: 'Two windows side by side. B2 fails with error 1205 after about 4 seconds, then A2 finishes.',
         term: 'Deadlock',
         define: 'Two transactions each hold a lock the other needs, so neither can continue. Ordinary blocking ends when the blocker commits. A deadlock never ends by itself.',
         text: 'A holds row 1 and wants row 2. B holds row 2 and wants row 1.',
@@ -3318,7 +3333,7 @@ const ch4 = [
         title: 'The same query, before and after',
         term: 'Logical reads',
         define: 'One logical read is one 8 KB page read by the query. SET STATISTICS IO ON prints the count. It measures work done and does not change with server load.',
-        live: 'L3-scan-vs-seek.sql',
+        live: 'L3-scan-vs-seek.sql', steps: 'steps 1 to 5',
         vote: `How many pages will it read to find ${CASE.ordinary} orders?`,
         code: [
           { title: 'An ordinary customer', hl: [4], text: `
@@ -3388,6 +3403,7 @@ ON dbo.Orders (CustomerId);` },
     slides: [
       {
         title: 'The big customer breaks the fix',
+        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
         term: 'Selectivity and key lookups',
         define: 'Selectivity is the share of rows a filter keeps: the smaller, the more an index helps. Each index entry needs a key lookup, a trip back to the table for the other columns. With very many matches a scan is cheaper, and the optimizer chooses it.',
         text: 'Every index hit is a trip back to the table. With this many trips the database decides a scan is cheaper.',
@@ -3430,6 +3446,7 @@ ORDER BY OrderDate DESC;` },
     slides: [
       {
         title: 'A or B: orders from 2026',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 1A, 1B', expect: 'Run step 0 once. 12,563 against 2,397 page reads.',
         text: 'OrderDate has an index. Which query can use it?',
         vote: 'A or B?',
         code: [
@@ -3453,6 +3470,7 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'A or B: find an email',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 2A, 2B', expect: '41 against 892 page reads.',
         text: 'Email has an index.',
         vote: 'A or B?',
         code: [
@@ -3476,6 +3494,7 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'A or B: a reference number',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 3A, 3B', expect: '15,756 against 3 page reads.',
         skip: true,
         text: 'LegacyRef is a text column with an index.',
         vote: 'A or B?',
@@ -3506,6 +3525,7 @@ ORDER BY OrderDate DESC;` },
     slides: [
       {
         title: 'One page, 51 statements',
+        script: 'X4-n-plus-one.sql', steps: 'steps 1, 2', expect: 'Switch the execution plan off first (Ctrl+M). 51 statements, then 1, with the same 50 rows.',
         term: 'N+1 query problem',
         define: 'One query fetches a list of N rows, then one more query runs for each row. The fix is to fetch the related data in the same query.',
         text: 'One query for the page, then one more per order for its lines. Each is a network round trip.',
@@ -3552,6 +3572,7 @@ var page = await db.Orders
       },
       {
         title: 'OFFSET reads rows to throw them away',
+        script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: '3, then 1,103, then 4 page reads. Steps 2 and 3 return the same 50 rows.',
         term: 'Offset pagination',
         define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
@@ -3592,6 +3613,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
     slides: [
       {
         title: 'A database is “slow”: seven steps',
+        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3, X1 and X2 are at the top of both lists.',
         text: 'Each step is a question the database can answer.',
         refs: ['BW-06'],
         viz: ROUTINE,
@@ -5966,7 +5988,7 @@ function renderText({ slide, section }, dir) {
     question
       ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>${slide.term ? `<p class="page__eyebrow">${esc(slide.term)}</p>` : ''}`
       : (step || eyebrow || refs) && `<p class="page__eyebrow">${step ? `<span class="page__step">${esc(step)}${eyebrow ? ' · ' : ''}</span>` : ''}${esc(eyebrow)}${refs}</p>`,
-    slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
+    slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code>${slide.steps ? `<span>${esc(slide.steps)}</span>` : ''}</p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
     slide.points && `<ul class="page__points">${slide.points.map((p) => `<li><span>${p}</span></li>`).join('')}</ul>`,
@@ -5980,6 +6002,8 @@ function renderText({ slide, section }, dir) {
     slide.vote && `<p class="page__vote"><b>Chat vote</b>${slide.vote}</p>`,
     slide.aside && `<p class="page__aside">${slide.aside}</p>`,
     caveat && `<p class="page__caveat">${esc(caveat)}</p>`,
+    // A demo script that shows this slide but is not one of the planned live moments.
+    slide.script && `<p class="page__script"><b>Demo script</b><code>${esc(slide.script)}</code>${slide.steps ? esc(slide.steps) : ''}</p>`,
     // One line per entry; the first is the author's name.
     slide.byline && `<p class="page__byline">${[].concat(slide.byline)
       .map((line, i) => (i === 0 ? `<b>${esc(line)}</b>` : esc(line))).join('<br>')}</p>`,
@@ -6019,6 +6043,13 @@ function countTo(el, { value, unit = '', prefix = '', decimals = 0, roll = true 
 // the words sit above it, with the slide's code beside them. `wide` on a slide
 // asks for this layout, or refuses it.
 const isWide = (slide) => slide.wide ?? Boolean(slide.viz?.kind === 'lanes' && !slide.table && !slide.board && !slide.map && !slide.tab && !(Array.isArray(slide.code) && slide.code.length > 1));
+
+// Which script a slide goes with, said the same way in the notes and the handout:
+// `live` is a planned live moment, `script` an extra that is run only if there is time.
+const ssms = (slide) => {
+  const what = `${slide.live || slide.script}${slide.steps ? `, ${slide.steps}` : ''}.`;
+  return slide.live ? `Live in SSMS: ${what} ` : slide.script ? `Optional in SSMS, not in the planned time: ${what}${slide.expect ? ` ${slide.expect}` : ''} ` : '';
+};
 
 // ---------- Moving between slides ----------
 function go(i) {
@@ -6062,7 +6093,7 @@ function go(i) {
   $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
   $('.deck__progress i').style.width = `${((i + 1) / slides.length) * 100}%`;
   $('.deck__progress').setAttribute('aria-valuenow', i + 1);
-  $('[data-notes]').textContent = slide.notes || 'No notes for this slide.';
+  $('[data-notes]').textContent = (ssms(slide) + (slide.notes || '')) || 'No notes for this slide.';
   // The standard name of the slide's concept, and one line to say about it.
   const concept = $('[data-concept]');
   concept.hidden = !slide.term;
@@ -6203,7 +6234,7 @@ $('.handout').innerHTML = slides.map(({ slide, section }) => `
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
     ${slide.viz ? vizText(slide.viz).map((line) => `<p>${esc(line)}</p>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
-    ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');
+    ${slide.notes || ssms(slide) ? `<p class="handout__notes">${esc(ssms(slide) + (slide.notes || ''))}</p>` : ''}</li>`).join('');
 
 paintToggle($('[data-act="theme"]'));
 paintFavicon();

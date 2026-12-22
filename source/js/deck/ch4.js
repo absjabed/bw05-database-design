@@ -301,7 +301,7 @@ export const ch4 = [
         title: 'The same query, before and after',
         term: 'Logical reads',
         define: 'One logical read is one 8 KB page read by the query. SET STATISTICS IO ON prints the count. It measures work done and does not change with server load.',
-        live: 'L3-scan-vs-seek.sql',
+        live: 'L3-scan-vs-seek.sql', steps: 'steps 1 to 5',
         vote: `How many pages will it read to find ${CASE.ordinary} orders?`,
         code: [
           { title: 'An ordinary customer', hl: [4], text: `
@@ -371,6 +371,7 @@ ON dbo.Orders (CustomerId);` },
     slides: [
       {
         title: 'The big customer breaks the fix',
+        script: 'X2-large-customer.sql', steps: 'steps 1 to 4', expect: '93,363 page reads, 551,712 when the index is forced, then 166, then 3. The two indexes take about 7 and 12 seconds to build.',
         term: 'Selectivity and key lookups',
         define: 'Selectivity is the share of rows a filter keeps: the smaller, the more an index helps. Each index entry needs a key lookup, a trip back to the table for the other columns. With very many matches a scan is cheaper, and the optimizer chooses it.',
         text: 'Every index hit is a trip back to the table. With this many trips the database decides a scan is cheaper.',
@@ -413,6 +414,7 @@ ORDER BY OrderDate DESC;` },
     slides: [
       {
         title: 'A or B: orders from 2026',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 1A, 1B', expect: 'Run step 0 once. 12,563 against 2,397 page reads.',
         text: 'OrderDate has an index. Which query can use it?',
         vote: 'A or B?',
         code: [
@@ -436,6 +438,7 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'A or B: find an email',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 2A, 2B', expect: '41 against 892 page reads.',
         text: 'Email has an index.',
         vote: 'A or B?',
         code: [
@@ -459,6 +462,7 @@ ORDER BY OrderDate DESC;` },
       },
       {
         title: 'A or B: a reference number',
+        script: 'X1-defeat-an-index.sql', steps: 'steps 3A, 3B', expect: '15,756 against 3 page reads.',
         skip: true,
         text: 'LegacyRef is a text column with an index.',
         vote: 'A or B?',
@@ -489,6 +493,7 @@ ORDER BY OrderDate DESC;` },
     slides: [
       {
         title: 'One page, 51 statements',
+        script: 'X4-n-plus-one.sql', steps: 'steps 1, 2', expect: 'Switch the execution plan off first (Ctrl+M). 51 statements, then 1, with the same 50 rows.',
         term: 'N+1 query problem',
         define: 'One query fetches a list of N rows, then one more query runs for each row. The fix is to fetch the related data in the same query.',
         text: 'One query for the page, then one more per order for its lines. Each is a network round trip.',
@@ -535,6 +540,7 @@ var page = await db.Orders
       },
       {
         title: 'OFFSET reads rows to throw them away',
+        script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: '3, then 1,103, then 4 page reads. Steps 2 and 3 return the same 50 rows.',
         term: 'Offset pagination',
         define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
@@ -575,6 +581,7 @@ ORDER BY OrderDate DESC   -- TOP (50)` },
     slides: [
       {
         title: 'A database is “slow”: seven steps',
+        script: 'X8-query-store.sql', steps: 'steps 1 to 3', expect: 'Run it after the other scripts. The scans from L3, X1 and X2 are at the top of both lists.',
         text: 'Each step is a question the database can answer.',
         refs: ['BW-06'],
         viz: ROUTINE,

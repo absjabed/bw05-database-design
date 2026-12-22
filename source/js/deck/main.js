@@ -121,7 +121,7 @@ function renderText({ slide, section }, dir) {
     question
       ? `<p class="page__q"><b>Chapter ${chapter.n} of ${CHAPTERS.length - 1} · We check${refs}</b>${esc(question)}</p>${slide.term ? `<p class="page__eyebrow">${esc(slide.term)}</p>` : ''}`
       : (step || eyebrow || refs) && `<p class="page__eyebrow">${step ? `<span class="page__step">${esc(step)}${eyebrow ? ' · ' : ''}</span>` : ''}${esc(eyebrow)}${refs}</p>`,
-    slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code></p>`,
+    slide.live && `<p class="page__live"><i></i>Live in SSMS<code>${esc(slide.live)}</code>${slide.steps ? `<span>${esc(slide.steps)}</span>` : ''}</p>`,
     `<h1>${esc(slide.title)}</h1>`,
     slide.text && `<p class="page__text">${slide.text}</p>`,
     slide.points && `<ul class="page__points">${slide.points.map((p) => `<li><span>${p}</span></li>`).join('')}</ul>`,
@@ -135,6 +135,8 @@ function renderText({ slide, section }, dir) {
     slide.vote && `<p class="page__vote"><b>Chat vote</b>${slide.vote}</p>`,
     slide.aside && `<p class="page__aside">${slide.aside}</p>`,
     caveat && `<p class="page__caveat">${esc(caveat)}</p>`,
+    // A demo script that shows this slide but is not one of the planned live moments.
+    slide.script && `<p class="page__script"><b>Demo script</b><code>${esc(slide.script)}</code>${slide.steps ? esc(slide.steps) : ''}</p>`,
     // One line per entry; the first is the author's name.
     slide.byline && `<p class="page__byline">${[].concat(slide.byline)
       .map((line, i) => (i === 0 ? `<b>${esc(line)}</b>` : esc(line))).join('<br>')}</p>`,
@@ -174,6 +176,13 @@ function countTo(el, { value, unit = '', prefix = '', decimals = 0, roll = true 
 // the words sit above it, with the slide's code beside them. `wide` on a slide
 // asks for this layout, or refuses it.
 const isWide = (slide) => slide.wide ?? Boolean(slide.viz?.kind === 'lanes' && !slide.table && !slide.board && !slide.map && !slide.tab && !(Array.isArray(slide.code) && slide.code.length > 1));
+
+// Which script a slide goes with, said the same way in the notes and the handout:
+// `live` is a planned live moment, `script` an extra that is run only if there is time.
+const ssms = (slide) => {
+  const what = `${slide.live || slide.script}${slide.steps ? `, ${slide.steps}` : ''}.`;
+  return slide.live ? `Live in SSMS: ${what} ` : slide.script ? `Optional in SSMS, not in the planned time: ${what}${slide.expect ? ` ${slide.expect}` : ''} ` : '';
+};
 
 // ---------- Moving between slides ----------
 function go(i) {
@@ -217,7 +226,7 @@ function go(i) {
   $('[data-count]').textContent = `${i + 1} / ${slides.length}`;
   $('.deck__progress i').style.width = `${((i + 1) / slides.length) * 100}%`;
   $('.deck__progress').setAttribute('aria-valuenow', i + 1);
-  $('[data-notes]').textContent = slide.notes || 'No notes for this slide.';
+  $('[data-notes]').textContent = (ssms(slide) + (slide.notes || '')) || 'No notes for this slide.';
   // The standard name of the slide's concept, and one line to say about it.
   const concept = $('[data-concept]');
   concept.hidden = !slide.term;
@@ -358,7 +367,7 @@ $('.handout').innerHTML = slides.map(({ slide, section }) => `
     ${slide.code ? [].concat(slide.code).map((c) => `<pre>${esc(c.text.trim())}</pre>`).join('') : ''}
     ${slide.viz ? vizText(slide.viz).map((line) => `<p>${esc(line)}</p>`).join('') : ''}
     ${slide.table ? `<table>${slide.table.head ? `<tr>${slide.table.head.map((h) => `<th>${h}</th>`).join('')}</tr>` : ''}${slide.table.rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>` : ''}
-    ${slide.notes ? `<p class="handout__notes">${esc(slide.notes)}</p>` : ''}</li>`).join('');
+    ${slide.notes || ssms(slide) ? `<p class="handout__notes">${esc(ssms(slide) + (slide.notes || ''))}</p>` : ''}</li>`).join('');
 
 paintToggle($('[data-act="theme"]'));
 paintFavicon();
