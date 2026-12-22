@@ -160,14 +160,6 @@ const UPKEEP = {
   ],
 };
 
-// ---------- A or B: measured ----------
-const versus = (a, b, winner, say) => ({
-  kind: 'bars', title: 'Pages read',
-  label: `Query A reads ${fmt(a.value)} pages and query B reads ${fmt(b.value)}.`,
-  rows: [{ label: 'A', ...a, tone: winner === 'A' ? 'accent' : '' }, { label: 'B', ...b, tone: winner === 'B' ? 'accent' : '' }],
-  say, note: MEASURED,
-});
-
 // ---------- Round trips ----------
 const trips = (at) => ({
   kind: 'lanes', at, title: 'Trips to the database for one page',
@@ -199,22 +191,12 @@ const TARGET = 6;
 const strip = (toneOf) => [PAGES.map((t, i) => cell(t, toneOf(i)))];
 const paging = (at) => ({
   at, title: `Customer 7: ${fmt(CASE.bigCustomer)} orders, newest first, ${CASE.page} to a page`,
-  label: 'The pages of a long sorted list. OFFSET reads every page before the one it wants and throws those rows away. Keyset paging seeks straight to the page.',
+  label: 'The pages of a long sorted list. OFFSET reads every page before the one it wants and throws those rows away.',
   views: [
     { label: 'Page 1', kind: 'cells', side: ['Page'], rows: strip((i) => (i === 0 ? 'hit' : '')), say: `The first page is the first ${CASE.page} entries of the sorted list.` },
     {
       label: 'OFFSET', kind: 'cells', side: ['Page'], rows: strip((i) => (i === TARGET ? 'hit' : i < TARGET ? 'soft' : 'out')),
       say: `To show page 3,001 the database reads ${fmt(DEEP + CASE.page)} rows and returns ${CASE.page}. It has to count its way there.`,
-    },
-    {
-      label: 'Keyset', kind: 'cells', side: ['Page'], rows: strip((i) => (i === TARGET ? 'hit' : 'out')),
-      say: `The client says where it stopped. The index seeks there and reads ${CASE.page} rows.`,
-    },
-    {
-      label: 'Measured', kind: 'bars', title: `Pages read to return the same ${CASE.page} rows`,
-      rows: [{ label: `OFFSET ${fmt(DEEP)}`, value: DEMO.offsetReads }, { label: 'Keyset', value: DEMO.keysetReads, tone: 'accent' }],
-      say: 'Every keyset page costs the same, however deep it is.',
-      note: `${MEASURED} Both use the index on customer and date.`,
     },
   ],
 });
@@ -410,85 +392,6 @@ ORDER BY OrderDate DESC;` },
     ],
   },
   {
-    chapter: 4, title: 'Sargable queries',
-    slides: [
-      {
-        title: 'A or B: orders from 2026',
-        script: 'X1-defeat-an-index.sql', steps: 'steps 1A, 1B', expect: 'Run step 0 once. 12,563 against 2,397 page reads.',
-        text: 'OrderDate has an index. Which query can use it?',
-        vote: 'A or B?',
-        code: [
-          { title: 'A', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE YEAR(OrderDate) = 2026;` },
-          { title: 'B', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE OrderDate >= '2026-01-01'\n  AND OrderDate <  '2027-01-01';` },
-        ],
-        notes: 'Chat vote, then next slide. Keep these three pairs brisk: about 30 seconds each.',
-      },
-      {
-        title: 'B: a function hides the column',
-        term: 'Sargable predicate',
-        define: 'Sargable (from search argument) means a filter can be answered with an index seek. Wrapping the indexed column in a function or a calculation makes it non-sargable: the value must be computed for every row.',
-        text: 'A must compute YEAR() for every row before it can compare. B names a range, and a sorted index is built for ranges.',
-        codeFirst: true,
-        code: [
-          { title: 'A · scan', text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE YEAR(OrderDate) = 2026;` },
-          { title: 'B · seek', hl: [2, 3], text: `SELECT COUNT(*) FROM dbo.Orders\nWHERE OrderDate >= '2026-01-01'\n  AND OrderDate <  '2027-01-01';` },
-        ],
-        viz: versus({ sub: 'the whole index', value: 12563 }, { sub: 'only the 2026 part', value: 2397 }, 'B', 'Same answer from both: 964,088 orders.'),
-        notes: 'Rule: leave the indexed column bare on one side of the comparison. Demo script X1 has all three pairs with page reads. Measured: A reads 12,563 pages, the whole index. B reads 2,397, only the 2026 part. Same answer: 964,088 orders.',
-      },
-      {
-        title: 'A or B: find an email',
-        script: 'X1-defeat-an-index.sql', steps: 'steps 2A, 2B', expect: '41 against 892 page reads.',
-        text: 'Email has an index.',
-        vote: 'A or B?',
-        code: [
-          { title: 'A', text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE 'jab%';` },
-          { title: 'B', text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE '%jab%';` },
-        ],
-        notes: 'Chat vote, then next slide.',
-      },
-      {
-        title: 'A: sorted lists help with beginnings',
-        term: 'Leading wildcard',
-        define: 'LIKE with the wildcard at the end is a range and can seek. A wildcard at the start cannot, because the index is sorted by the beginning of the value.',
-        text: 'A phone book finds everyone whose name starts with “Jab”. It cannot find everyone whose name contains it.',
-        codeFirst: true,
-        code: [
-          { title: 'A · seek', hl: [2], text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE 'jab%';` },
-          { title: 'B · scan', text: `SELECT * FROM dbo.Customers\nWHERE Email LIKE '%jab%';` },
-        ],
-        viz: versus({ sub: 'starts with', value: 41 }, { sub: 'contains: the whole index', value: 892 }, 'A', 'B has to look at every entry.'),
-        notes: 'This is the first suspect again: the tag filter runs LIKE \'%sale%\'. Chapter 7 shows what "contains" needs instead. Measured in X1: A reads 41 pages, B reads 892, the whole index. The tag filter in the same script also matches "wholesale": slow and wrong.',
-      },
-      {
-        title: 'A or B: a reference number',
-        script: 'X1-defeat-an-index.sql', steps: 'steps 3A, 3B', expect: '15,756 against 3 page reads.',
-        skip: true,
-        text: 'LegacyRef is a text column with an index.',
-        vote: 'A or B?',
-        code: [
-          { title: 'A', text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = 1234567;` },
-          { title: 'B', text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = '1234567';` },
-        ],
-        notes: 'Chat vote, then next slide. The only difference is the quotes.',
-      },
-      {
-        title: 'B: compare like with like',
-        term: 'Implicit conversion',
-        define: 'Comparing a column with a value of a different type makes the database convert the column in every row first, so the index cannot be used for a seek.',
-        skip: true,
-        text: 'A compares text with a number, so every row is converted first. The plan shows it as a yellow warning.',
-        codeFirst: true,
-        code: [
-          { title: 'A · scan, with a warning', text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = 1234567;` },
-          { title: 'B · seek', hl: [2], text: `SELECT * FROM dbo.Orders\nWHERE LegacyRef = '1234567';` },
-        ],
-        viz: versus({ sub: 'text compared with a number', value: 15756 }, { sub: 'text compared with text', value: 3 }, 'B', 'Two quote marks are the whole difference.'),
-        notes: 'In application code this happens when a parameter is sent with the wrong type. It is number four on the five-things list. Measured in X1: A reads 15,756 pages, B reads 3.',
-      },
-    ],
-  },
-  {
     chapter: 4, title: 'N+1 queries',
     slides: [
       {
@@ -540,7 +443,7 @@ var page = await db.Orders
       },
       {
         title: 'OFFSET reads rows to throw them away',
-        script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: '3, then 1,103, then 4 page reads. Steps 2 and 3 return the same 50 rows.',
+        script: 'X3-paging.sql', steps: 'steps 1 to 3', expect: 'Page 1 costs 3 page reads and the deep page 1,103. Step 3 is the keyset query: the same 50 rows in 4 page reads.',
         term: 'Offset pagination',
         define: 'Skip N rows, return the next page. Simple, and it can jump to any page, but the database reads and discards every skipped row, so deep pages are slow.',
         text: `A deep page of the large customer: ${fmt(DEEP + CASE.page)} rows read, ${CASE.page} returned.`,
@@ -549,19 +452,7 @@ var page = await db.Orders
 ORDER BY OrderDate DESC
 OFFSET ${DEEP} ROWS
 FETCH NEXT ${CASE.page} ROWS ONLY;` },
-        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}.`,
-      },
-      {
-        title: 'Keyset: start after the last one seen',
-        term: 'Keyset pagination',
-        define: 'Also called seek or cursor pagination. The client sends the last value it saw and the query continues after it with an index seek. Every page costs the same, but there is no jumping to page 37.',
-        text: 'The client says where it stopped. The index seeks there. Every page costs the same.',
-        viz: paging(2),
-        code: { text: `
-WHERE CustomerId = 7
-  AND OrderDate < @lastSeenDate
-ORDER BY OrderDate DESC   -- TOP (50)` },
-        notes: `Needs the index on customer and date from a few slides ago. Fits infinite scroll and "load more"; it cannot jump to "page 37". Real code adds OrderId as a tie-breaker for equal dates: demo script X3. Press 4 for the measurement: the same 50 rows as the OFFSET query, in ${DEMO.keysetReads} page reads instead of ${fmt(DEMO.offsetReads)}.`,
+        notes: `The database cannot jump to row 150,000: it has to count its way there. Page 1 is fast, page 3,001 is slow, and search engines have the same problem. Measured in X3, with the best index in place: page 1 costs 3 page reads, this page ${fmt(DEMO.offsetReads)}. If asked for the fix: keyset pagination. The client sends the last date it saw and the query continues after it with an index seek, so every page costs the same, ${DEMO.keysetReads} page reads here. It suits "load more" and infinite scroll, and it cannot jump to page 37.`,
       },
     ],
   },

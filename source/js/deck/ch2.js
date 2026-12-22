@@ -542,7 +542,7 @@ CREATE TABLE ProductCategories (
         title: 'First suspect: the table design',
         text: `The page’s ${code('?tag=sale')} filter runs ${code("LIKE '%sale%'")} on that column. Each row has to be opened and checked.`,
         board: { turned: 1, fresh: 1 },
-        notes: 'A partner in crime: it only bites when the tag filter is used, and it cannot explain a page that is slow without the filter. A search that starts with a wildcard cannot use an ordinary index; chapter 4 shows why with a phone book. It is slow and it is wrong: it matches "wholesale" too. The repair is the many-to-many from the start of this chapter: a Tags table and a link table.',
+        notes: 'A partner in crime: it only bites when the tag filter is used, and it cannot explain a page that is slow without the filter. A search that starts with a wildcard cannot use an ordinary index, because an index is sorted by the start of the value, like a phone book. It is slow and it is wrong: it matches "wholesale" too. The repair is the many-to-many from the start of this chapter: a Tags table and a link table.',
       },
       {
         kind: 'checkpoint', title: 'Each fact once, copies on purpose',
